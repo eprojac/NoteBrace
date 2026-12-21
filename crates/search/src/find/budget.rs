@@ -2,7 +2,7 @@
 //! pattern ends in an error instead of a hang, and a background search can be cancelled in the middle.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 /// What one search may cost and how much it may return.
 #[derive(Clone, Copy, Debug)]

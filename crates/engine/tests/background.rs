@@ -4,7 +4,7 @@ mod common;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use common::{Ed, folder};
 #[cfg(unix)]

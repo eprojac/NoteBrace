@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, Once, OnceLock, PoisonError};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use eframe::egui_wgpu::{RendererOptions, WgpuSetup, WgpuSetupExisting, wgpu};
 use egui::{Color32, Event, Modifiers, PointerButton, Pos2, Rect, Vec2, vec2};

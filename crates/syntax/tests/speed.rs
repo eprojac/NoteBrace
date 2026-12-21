@@ -1,6 +1,6 @@
 //! Speed, measured on demand: `cargo test -p notebrace-syntax --test speed -- --ignored --nocapture`.
 
-use std::time::Instant;
+use web_time::Instant;
 
 use notebrace_syntax::{initial_state, lex_line, registry};
 

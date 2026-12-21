@@ -15,6 +15,21 @@ pub(crate) fn of_path(path: &Path) -> Option<String> {
     of_windows(path.to_str()?)
 }
 
+/// `path` as an address, in a browser page, whose files have paths of a page's own.
+#[cfg(not(any(unix, windows)))]
+pub(crate) fn of_path(path: &Path) -> Option<String> {
+    let text = path.to_str()?;
+    path.has_root().then(|| format!("file://{}", encode(text.as_bytes())))
+}
+
+/// The path an address stands for, in a browser page.
+#[cfg(not(any(unix, windows)))]
+pub(crate) fn to_path(address: &str) -> Option<PathBuf> {
+    let (host, path) = split(address)?;
+    let path = String::from_utf8(path).ok()?;
+    (host.is_empty() && path.starts_with('/') && !path.contains('\0')).then(|| PathBuf::from(path))
+}
+
 /// The path an address stands for. Nothing for anything that is not a file of this computer.
 #[cfg(unix)]
 pub(crate) fn to_path(address: &str) -> Option<PathBuf> {

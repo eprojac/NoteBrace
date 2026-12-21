@@ -21,12 +21,17 @@ impl<T: Send + 'static> Job<T> {
         let (results, inbox) = channel();
         let (stop, read) = (Arc::new(AtomicBool::new(false)), Arc::new(AtomicU64::new(0)));
         let worker = Worker { results, stop: stop.clone(), read: read.clone(), wake: wake.clone() };
-        // Without a thread nothing is sent, and the job counts as done.
-        let _ = std::thread::Builder::new().name("bytes".into()).spawn(move || {
+        let run = move || {
             work(&worker);
             drop(worker);
             wake();
-        });
+        };
+        // A web page has one thread: the work is done before the job is handed out.
+        #[cfg(target_family = "wasm")]
+        run();
+        // Without a thread nothing is sent, and the job counts as done.
+        #[cfg(not(target_family = "wasm"))]
+        let _ = std::thread::Builder::new().name("bytes".into()).spawn(run);
         Job { results: inbox, stop, read, done: false }
     }
 

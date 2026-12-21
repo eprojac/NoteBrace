@@ -524,7 +524,7 @@ fn near(s: &Session, front: Option<&Path>) -> Vec<PathBuf> {
     for g in &s.groups {
         near.extend(g.recent.iter().filter_map(|v| s.doc_of(*v)?.path.clone()));
     }
-    near.extend(s.recent_files.iter().filter(|p| p.exists()).cloned());
+    near.extend(s.recent_files.iter().filter(|p| notebrace_files::fs::exists(p)).cloned());
     let mut seen = HashSet::new();
     near.retain(|p| seen.insert(p.clone()));
     if let Some(i) = near.iter().position(|p| Some(p.as_path()) == front) {
@@ -541,9 +541,9 @@ fn named(s: &Session, query: &str) -> Option<PathBuf> {
         None => PathBuf::from(query),
     };
     if path.is_absolute() {
-        return path.is_file().then(|| crate::open::absolute(&path));
+        return notebrace_files::fs::is_file(&path).then(|| crate::open::absolute(&path));
     }
-    let below = query.contains(is_separator).then(|| s.project.roots().into_iter().map(|r| r.join(&path)).find(|p| p.is_file()));
+    let below = query.contains(is_separator).then(|| s.project.roots().into_iter().map(|r| r.join(&path)).find(|p| notebrace_files::fs::is_file(p)));
     below.flatten().map(|p| crate::open::absolute(&p))
 }
 
@@ -586,7 +586,12 @@ fn files(s: &Session, p: &Palette, query: &str) -> Vec<Item> {
             .collect()
     };
     // Tens of thousands of names are looked through on several threads, between two keys.
+    #[cfg(not(target_family = "wasm"))]
     const PART: usize = 4000;
+    // A web page has one thread.
+    #[cfg(target_family = "wasm")]
+    found.extend(score(0, &index));
+    #[cfg(not(target_family = "wasm"))]
     std::thread::scope(|scope| {
         let parts: Vec<_> = index.chunks(PART).enumerate().skip(1).map(|(i, part)| scope.spawn(move || score(i * PART, part))).collect();
         found.extend(score(0, index.get(..PART.min(index.len())).unwrap_or_default()));
@@ -741,7 +746,7 @@ impl Session {
             self.activate(view);
             return Some(view);
         }
-        std::fs::metadata(&path).ok().filter(|m| m.len() <= PEEK_LIMIT)?;
+        notebrace_files::fs::len(&path).ok().filter(|len| *len <= PEEK_LIMIT)?;
         let doc = self.load_doc(&path, None).ok()?;
         let view = self.add_view(doc, self.focused);
         self.change_view(view, |v| v.preview = true);
@@ -875,7 +880,7 @@ impl Session {
 
     fn open_chosen(&mut self, path: &Path, how: How) -> Option<ViewId> {
         let before = self.active_view();
-        if !path.exists() && self.doc_with_path(path).is_none() {
+        if !notebrace_files::fs::exists(path) && self.doc_with_path(path).is_none() {
             self.complain(format!("{} is not there any more", shown_path(self, path)));
             self.bg.names_changed();
             return None;

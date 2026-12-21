@@ -12,6 +12,7 @@ description = "The editing session and its commands: every action is a command"
 workspace = true
 
 [dependencies]
+web-time.workspace = true
 notebrace-text.workspace = true
 notebrace-syntax.workspace = true
 notebrace-search.workspace = true

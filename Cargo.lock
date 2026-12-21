@@ -1602,6 +1602,7 @@ dependencies = [
  "egui-wgpu",
  "egui-winit",
  "egui_glow",
+ "glow",
  "glutin",
  "glutin-winit",
  "image",
@@ -3415,6 +3416,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "unicode-segmentation",
+ "web-time",
  "winresource",
 ]
 
@@ -3429,11 +3431,13 @@ dependencies = [
  "craft-platform",
  "encoding_rs",
  "log",
+ "notebrace-memory",
  "rustix 1.1.6",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
+ "web-time",
  "winresource",
 ]
 
@@ -3465,6 +3469,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "notebrace-memory"
+version = "0.1.0"
+dependencies = [
+ "web-time",
+]
+
+[[package]]
 name = "notebrace-search"
 version = "0.1.0"
 dependencies = [
@@ -3473,9 +3484,11 @@ dependencies = [
  "fancy-regex",
  "ignore",
  "log",
+ "notebrace-memory",
  "regex",
  "regex-automata",
  "tempfile",
+ "web-time",
 ]
 
 [[package]]
@@ -3487,6 +3500,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "toml",
+ "web-time",
 ]
 
 [[package]]
@@ -3498,6 +3512,7 @@ dependencies = [
  "regex-automata",
  "serde",
  "toml",
+ "web-time",
 ]
 
 [[package]]
@@ -3509,6 +3524,7 @@ dependencies = [
  "serde_json",
  "unicode-segmentation",
  "unicode-width",
+ "web-time",
 ]
 
 [[package]]
@@ -3537,6 +3553,7 @@ dependencies = [
  "tempfile",
  "unicode-segmentation",
  "unicode-width",
+ "web-time",
 ]
 
 [[package]]
@@ -3563,6 +3580,7 @@ dependencies = [
  "serde_json",
  "skrifa",
  "tempfile",
+ "web-time",
  "winresource",
 ]
 
@@ -3577,6 +3595,26 @@ dependencies = [
  "serde",
  "serde_json",
  "unicode-width",
+ "web-time",
+]
+
+[[package]]
+name = "notebrace-web"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "js-sys",
+ "log",
+ "notebrace-config",
+ "notebrace-engine",
+ "notebrace-files",
+ "notebrace-ui",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]
@@ -5185,6 +5223,9 @@ name = "similar"
 version = "2.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bbbb5d9659141646ae647b42fe094daf6c6192d1620870b449d9557f748b2daa"
+dependencies = [
+ "web-time",
+]
 
 [[package]]
 name = "similar"

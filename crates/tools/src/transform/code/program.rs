@@ -3,6 +3,8 @@
 //! A program gets the text on its standard input and the name of the file, so that the settings beside
 //! the file count. It is started in its own folder, not in the one of the file: a project must not be
 //! able to say which program runs.
+// A web page has none of these programs: only `format` is there, and says so.
+#![cfg_attr(target_family = "wasm", allow(dead_code, unused_imports))]
 
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -33,7 +35,14 @@ pub(super) fn name(code: Code) -> Option<&'static str> {
     }
 }
 
+/// A web page starts no programs.
+#[cfg(target_family = "wasm")]
+pub(super) fn format(_: &str, _: Code, _: &Style, _: &OsStr) -> Option<Result<Made, Trouble>> {
+    None
+}
+
 /// `None` when there is no such program in the folders of `path`, or when it does not work here.
+#[cfg(not(target_family = "wasm"))]
 pub(super) fn format(text: &str, code: Code, style: &Style, path: &OsStr) -> Option<Result<Made, Trouble>> {
     let by = name(code)?;
     let program = find(by, &std::env::split_paths(path).collect::<Vec<_>>(), &style.projects)?;

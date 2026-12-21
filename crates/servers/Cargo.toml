@@ -10,6 +10,7 @@ description = "Language servers: which there are, and talking to them"
 workspace = true
 
 [dependencies]
+web-time.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 toml.workspace = true

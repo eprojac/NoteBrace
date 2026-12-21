@@ -11,6 +11,7 @@ description = "Syntax highlighting: the line lexer, the language definitions and
 workspace = true
 
 [dependencies]
+web-time.workspace = true
 regex.workspace = true
 regex-automata.workspace = true
 serde.workspace = true

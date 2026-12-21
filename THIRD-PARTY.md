@@ -56,14 +56,16 @@ test NoteBrace are not in it.
 | [ab_glyph_rasterizer](https://crates.io/crates/ab_glyph_rasterizer/0.1.10) | 0.1.10 | Apache-2.0 | Linux |
 | [accesskit](https://crates.io/crates/accesskit/0.25.1) | 0.25.1 | MIT OR Apache-2.0 | all |
 | [accesskit_atspi_common](https://crates.io/crates/accesskit_atspi_common/0.21.0) | 0.21.0 | MIT OR Apache-2.0 | Linux |
-| [accesskit_consumer](https://crates.io/crates/accesskit_consumer/0.39.1) | 0.39.1 | MIT OR Apache-2.0 | all |
+| [accesskit_consumer](https://crates.io/crates/accesskit_consumer/0.39.1) | 0.39.1 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [accesskit_macos](https://crates.io/crates/accesskit_macos/0.27.1) | 0.27.1 | MIT OR Apache-2.0 | macOS |
 | [accesskit_unix](https://crates.io/crates/accesskit_unix/0.24.0) | 0.24.0 | MIT OR Apache-2.0 | Linux |
 | [accesskit_windows](https://crates.io/crates/accesskit_windows/0.35.1) | 0.35.1 | MIT OR Apache-2.0 | Windows |
-| [accesskit_winit](https://crates.io/crates/accesskit_winit/0.34.1) | 0.34.1 | Apache-2.0 | all |
+| [accesskit_winit](https://crates.io/crates/accesskit_winit/0.34.1) | 0.34.1 | Apache-2.0 | macOS, Linux, Windows |
 | [adler2](https://crates.io/crates/adler2/2.0.1) | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | all |
 | [ahash](https://crates.io/crates/ahash/0.8.12) | 0.8.12 | MIT OR Apache-2.0 | all |
 | [aho-corasick](https://crates.io/crates/aho-corasick/1.1.5) | 1.1.5 | Unlicense OR MIT | all |
+| [alloc-no-stdlib](https://crates.io/crates/alloc-no-stdlib/3.0.0) | 3.0.0 | BSD-3-Clause | the web |
+| [alloc-stdlib](https://crates.io/crates/alloc-stdlib/0.3.0) | 0.3.0 | BSD-3-Clause | the web |
 | [allocator-api2](https://crates.io/crates/allocator-api2/0.2.21) | 0.2.21 | MIT OR Apache-2.0 | all |
 | [anstream](https://crates.io/crates/anstream/1.0.1) | 1.0.1 | MIT OR Apache-2.0 | all |
 | [anstyle](https://crates.io/crates/anstyle/1.0.15) | 1.0.15 | MIT OR Apache-2.0 | all |
@@ -71,12 +73,12 @@ test NoteBrace are not in it.
 | [anstyle-query](https://crates.io/crates/anstyle-query/1.1.6) | 1.1.6 | MIT OR Apache-2.0 | all |
 | [anstyle-wincon](https://crates.io/crates/anstyle-wincon/3.0.12) | 3.0.12 | MIT OR Apache-2.0 | Windows |
 | [anyhow](https://crates.io/crates/anyhow/1.0.105) | 1.0.105 | MIT OR Apache-2.0 | all |
-| [arboard](https://crates.io/crates/arboard/3.7.0) | 3.7.0 | MIT OR Apache-2.0 | all |
+| [arboard](https://crates.io/crates/arboard/3.7.0) | 3.7.0 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [arc-swap](https://crates.io/crates/arc-swap/1.9.5) | 1.9.5 | MIT OR Apache-2.0 | all |
 | [arrayref](https://crates.io/crates/arrayref/0.3.9) | 0.3.9 | BSD-2-Clause | Linux |
 | [arrayvec](https://crates.io/crates/arrayvec/0.7.8) | 0.7.8 | MIT OR Apache-2.0 | all |
 | [as-raw-xcb-connection](https://crates.io/crates/as-raw-xcb-connection/1.0.1) | 1.0.1 | MIT OR Apache-2.0 | Linux |
-| [ash](https://crates.io/crates/ash/0.38.0+1.3.281) | 0.38.0+1.3.281 | MIT OR Apache-2.0 | all |
+| [ash](https://crates.io/crates/ash/0.38.0+1.3.281) | 0.38.0+1.3.281 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [async-broadcast](https://crates.io/crates/async-broadcast/0.7.2) | 0.7.2 | MIT OR Apache-2.0 | Linux |
 | [async-channel](https://crates.io/crates/async-channel/2.5.0) | 2.5.0 | Apache-2.0 OR MIT | Linux |
 | [async-executor](https://crates.io/crates/async-executor/1.14.1) | 1.14.1 | Apache-2.0 OR MIT | Linux |
@@ -104,6 +106,7 @@ test NoteBrace are not in it.
 | [block2](https://crates.io/crates/block2/0.6.2) | 0.6.2 | MIT | macOS |
 | [blocking](https://crates.io/crates/blocking/1.7.0) | 1.7.0 | Apache-2.0 OR MIT | Linux |
 | [boxcar](https://crates.io/crates/boxcar/0.2.14) | 0.2.14 | MIT | all |
+| [brotli-decompressor](https://crates.io/crates/brotli-decompressor/6.3.1) | 6.3.1 | BSD-3-Clause OR MIT | the web |
 | [bstr](https://crates.io/crates/bstr/1.14.0) | 1.14.0 | MIT OR Apache-2.0 | all |
 | [bumpalo](https://crates.io/crates/bumpalo/3.20.3) | 3.20.3 | MIT OR Apache-2.0 | all |
 | [bytemuck](https://crates.io/crates/bytemuck/1.25.2) | 1.25.2 | Zlib OR Apache-2.0 OR MIT | all |
@@ -143,7 +146,7 @@ test NoteBrace are not in it.
 | [core_maths](https://crates.io/crates/core_maths/0.1.1) | 0.1.1 | MIT | all |
 | [countme](https://crates.io/crates/countme/3.0.1) | 3.0.1 | MIT OR Apache-2.0 | all |
 | [cow-utils](https://crates.io/crates/cow-utils/0.1.3) | 0.1.3 | MIT | all |
-| [cpufeatures](https://crates.io/crates/cpufeatures/0.2.17) | 0.2.17 | MIT OR Apache-2.0 | all |
+| [cpufeatures](https://crates.io/crates/cpufeatures/0.2.17) | 0.2.17 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [cpufeatures](https://crates.io/crates/cpufeatures/0.3.2) | 0.3.2 | MIT OR Apache-2.0 | Linux, Windows |
 | [crc32fast](https://crates.io/crates/crc32fast/1.5.2) | 1.5.2 | MIT OR Apache-2.0 | all |
 | [crossbeam-channel](https://crates.io/crates/crossbeam-channel/0.5.17) | 0.5.17 | MIT OR Apache-2.0 | macOS |
@@ -157,8 +160,8 @@ test NoteBrace are not in it.
 | [dashmap](https://crates.io/crates/dashmap/6.2.1) | 6.2.1 | MIT | all |
 | [derive-where](https://crates.io/crates/derive-where/1.7.0) | 1.7.0 | MIT OR Apache-2.0 | all |
 | [digest](https://crates.io/crates/digest/0.10.7) | 0.10.7 | MIT OR Apache-2.0 | all |
-| [dirs](https://crates.io/crates/dirs/7.0.0) | 7.0.0 | MIT OR Apache-2.0 | all |
-| [dirs-sys](https://crates.io/crates/dirs-sys/0.5.0) | 0.5.0 | MIT OR Apache-2.0 | all |
+| [dirs](https://crates.io/crates/dirs/7.0.0) | 7.0.0 | MIT OR Apache-2.0 | macOS, Linux, Windows |
+| [dirs-sys](https://crates.io/crates/dirs-sys/0.5.0) | 0.5.0 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [dispatch](https://crates.io/crates/dispatch/0.2.0) | 0.2.0 | MIT | macOS |
 | [dispatch2](https://crates.io/crates/dispatch2/0.3.1) | 0.3.1 | Zlib OR Apache-2.0 OR MIT | macOS |
 | [displaydoc](https://crates.io/crates/displaydoc/0.2.7) | 0.2.7 | MIT OR Apache-2.0 | all |
@@ -199,13 +202,13 @@ test NoteBrace are not in it.
 | [foreign-types](https://crates.io/crates/foreign-types/0.5.0) | 0.5.0 | MIT OR Apache-2.0 | macOS |
 | [foreign-types-macros](https://crates.io/crates/foreign-types-macros/0.2.4) | 0.2.4 | MIT OR Apache-2.0 | macOS |
 | [foreign-types-shared](https://crates.io/crates/foreign-types-shared/0.3.1) | 0.3.1 | MIT OR Apache-2.0 | macOS |
-| [form_urlencoded](https://crates.io/crates/form_urlencoded/1.2.3) | 1.2.3 | MIT OR Apache-2.0 | all |
-| [futures-core](https://crates.io/crates/futures-core/0.3.34) | 0.3.34 | MIT OR Apache-2.0 | Linux |
+| [form_urlencoded](https://crates.io/crates/form_urlencoded/1.2.3) | 1.2.3 | MIT OR Apache-2.0 | macOS, Linux, Windows |
+| [futures-core](https://crates.io/crates/futures-core/0.3.34) | 0.3.34 | MIT OR Apache-2.0 | Linux, the web |
 | [futures-io](https://crates.io/crates/futures-io/0.3.34) | 0.3.34 | MIT OR Apache-2.0 | Linux |
 | [futures-lite](https://crates.io/crates/futures-lite/2.6.1) | 2.6.1 | Apache-2.0 OR MIT | Linux |
-| [futures-macro](https://crates.io/crates/futures-macro/0.3.34) | 0.3.34 | MIT OR Apache-2.0 | Linux |
-| [futures-task](https://crates.io/crates/futures-task/0.3.34) | 0.3.34 | MIT OR Apache-2.0 | Linux |
-| [futures-util](https://crates.io/crates/futures-util/0.3.34) | 0.3.34 | MIT OR Apache-2.0 | Linux |
+| [futures-macro](https://crates.io/crates/futures-macro/0.3.34) | 0.3.34 | MIT OR Apache-2.0 | Linux, the web |
+| [futures-task](https://crates.io/crates/futures-task/0.3.34) | 0.3.34 | MIT OR Apache-2.0 | Linux, the web |
+| [futures-util](https://crates.io/crates/futures-util/0.3.34) | 0.3.34 | MIT OR Apache-2.0 | Linux, the web |
 | [generic-array](https://crates.io/crates/generic-array/0.14.7) | 0.14.7 | MIT | all |
 | [get-size-derive2](https://crates.io/crates/get-size-derive2/0.10.3) | 0.10.3 | MIT OR Apache-2.0 | all |
 | [get-size2](https://crates.io/crates/get-size2/0.10.3) | 0.10.3 | MIT OR Apache-2.0 | all |
@@ -216,18 +219,18 @@ test NoteBrace are not in it.
 | [glob](https://crates.io/crates/glob/0.3.4) | 0.3.4 | MIT OR Apache-2.0 | all |
 | [globset](https://crates.io/crates/globset/0.4.22) | 0.4.22 | Unlicense OR MIT | all |
 | [glow](https://crates.io/crates/glow/0.17.0) | 0.17.0 | MIT OR Apache-2.0 OR Zlib | all |
-| [glutin](https://crates.io/crates/glutin/0.32.3) | 0.32.3 | Apache-2.0 | all |
-| [glutin-winit](https://crates.io/crates/glutin-winit/0.5.0) | 0.5.0 | MIT | all |
+| [glutin](https://crates.io/crates/glutin/0.32.3) | 0.32.3 | Apache-2.0 | macOS, Linux, Windows |
+| [glutin-winit](https://crates.io/crates/glutin-winit/0.5.0) | 0.5.0 | MIT | macOS, Linux, Windows |
 | [glutin_egl_sys](https://crates.io/crates/glutin_egl_sys/0.7.1) | 0.7.1 | Apache-2.0 | Linux, Windows |
 | [glutin_glx_sys](https://crates.io/crates/glutin_glx_sys/0.6.1) | 0.6.1 | Apache-2.0 | Linux |
 | [glutin_wgl_sys](https://crates.io/crates/glutin_wgl_sys/0.6.1) | 0.6.1 | Apache-2.0 | Windows |
-| [gpu-allocator](https://crates.io/crates/gpu-allocator/0.28.0) | 0.28.0 | MIT OR Apache-2.0 | all |
+| [gpu-allocator](https://crates.io/crates/gpu-allocator/0.28.0) | 0.28.0 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [guillotiere](https://crates.io/crates/guillotiere/0.7.0) | 0.7.0 | MIT OR Apache-2.0 | all |
 | [half](https://crates.io/crates/half/2.7.1) | 2.7.1 | MIT OR Apache-2.0 | all |
 | [harfrust](https://crates.io/crates/harfrust/0.12.0) | 0.12.0 | MIT | all |
 | [hashbrown](https://crates.io/crates/hashbrown/0.14.5) | 0.14.5 | MIT OR Apache-2.0 | all |
 | [hashbrown](https://crates.io/crates/hashbrown/0.15.5) | 0.15.5 | MIT OR Apache-2.0 | all |
-| [hashbrown](https://crates.io/crates/hashbrown/0.16.1) | 0.16.1 | MIT OR Apache-2.0 | all |
+| [hashbrown](https://crates.io/crates/hashbrown/0.16.1) | 0.16.1 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [hashbrown](https://crates.io/crates/hashbrown/0.17.1) | 0.17.1 | MIT OR Apache-2.0 | all |
 | [hashlink](https://crates.io/crates/hashlink/0.12.3) | 0.12.3 | MIT OR Apache-2.0 | all |
 | [heck](https://crates.io/crates/heck/0.5.0) | 0.5.0 | MIT OR Apache-2.0 | all |
@@ -250,8 +253,8 @@ test NoteBrace are not in it.
 | [icu_provider_adapters](https://crates.io/crates/icu_provider_adapters/2.3.0) | 2.3.0 | Unicode-3.0 | all |
 | [icu_provider_blob](https://crates.io/crates/icu_provider_blob/2.3.0) | 2.3.0 | Unicode-3.0 | all |
 | [icu_time](https://crates.io/crates/icu_time/2.3.0) | 2.3.0 | Unicode-3.0 | all |
-| [idna](https://crates.io/crates/idna/1.1.0) | 1.1.0 | MIT OR Apache-2.0 | all |
-| [idna_adapter](https://crates.io/crates/idna_adapter/1.2.2) | 1.2.2 | Apache-2.0 OR MIT | all |
+| [idna](https://crates.io/crates/idna/1.1.0) | 1.1.0 | MIT OR Apache-2.0 | macOS, Linux, Windows |
+| [idna_adapter](https://crates.io/crates/idna_adapter/1.2.2) | 1.2.2 | Apache-2.0 OR MIT | macOS, Linux, Windows |
 | [ignore](https://crates.io/crates/ignore/0.4.35) | 0.4.35 | Unlicense OR MIT | all |
 | [image](https://crates.io/crates/image/0.25.10) | 0.25.10 | MIT OR Apache-2.0 | all |
 | [image-webp](https://crates.io/crates/image-webp/0.2.5) | 0.2.5 | MIT OR Apache-2.0 | all |
@@ -265,13 +268,14 @@ test NoteBrace are not in it.
 | [is_terminal_polyfill](https://crates.io/crates/is_terminal_polyfill/1.70.2) | 1.70.2 | MIT OR Apache-2.0 | all |
 | [itertools](https://crates.io/crates/itertools/0.15.0) | 0.15.0 | MIT OR Apache-2.0 | all |
 | [itoa](https://crates.io/crates/itoa/1.0.18) | 1.0.18 | MIT OR Apache-2.0 | all |
+| [js-sys](https://crates.io/crates/js-sys/0.3.106) | 0.3.106 | MIT OR Apache-2.0 | the web |
 | [keyboard-types](https://crates.io/crates/keyboard-types/0.8.3) | 0.8.3 | MIT OR Apache-2.0 | macOS |
-| [khronos-egl](https://crates.io/crates/khronos-egl/6.0.0) | 6.0.0 | MIT OR Apache-2.0 | all |
+| [khronos-egl](https://crates.io/crates/khronos-egl/6.0.0) | 6.0.0 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [kurbo](https://crates.io/crates/kurbo/0.13.1) | 0.13.1 | Apache-2.0 OR MIT | all |
 | [lax-core](https://crates.io/crates/lax-core/0.3.0) | 0.3.0 | MIT | all |
 | [lax-markup](https://crates.io/crates/lax-markup/0.3.2) | 0.3.2 | MIT | all |
-| [libc](https://crates.io/crates/libc/0.2.191) | 0.2.191 | MIT OR Apache-2.0 | all |
-| [libloading](https://crates.io/crates/libloading/0.8.9) | 0.8.9 | ISC | all |
+| [libc](https://crates.io/crates/libc/0.2.191) | 0.2.191 | MIT OR Apache-2.0 | macOS, Linux, Windows |
+| [libloading](https://crates.io/crates/libloading/0.8.9) | 0.8.9 | ISC | macOS, Linux, Windows |
 | [libm](https://crates.io/crates/libm/0.2.16) | 0.2.16 | MIT | all |
 | [linebender_resource_handle](https://crates.io/crates/linebender_resource_handle/0.1.1) | 0.1.1 | Apache-2.0 OR MIT | all |
 | [linux-raw-sys](https://crates.io/crates/linux-raw-sys/0.12.1) | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | Linux |
@@ -299,8 +303,8 @@ test NoteBrace are not in it.
 | [nohash-hasher](https://crates.io/crates/nohash-hasher/0.2.0) | 0.2.0 | Apache-2.0 OR MIT | all |
 | [nom](https://crates.io/crates/nom/8.0.0) | 8.0.0 | MIT | Linux |
 | [nonmax](https://crates.io/crates/nonmax/0.5.5) | 0.5.5 | MIT OR Apache-2.0 | all |
-| [notify](https://crates.io/crates/notify/9.0.0) | 9.0.0 | CC0-1.0 | all |
-| [notify-types](https://crates.io/crates/notify-types/2.3.1) | 2.3.1 | MIT OR Apache-2.0 | all |
+| [notify](https://crates.io/crates/notify/9.0.0) | 9.0.0 | CC0-1.0 | macOS, Linux, Windows |
+| [notify-types](https://crates.io/crates/notify-types/2.3.1) | 2.3.1 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [num-bigint](https://crates.io/crates/num-bigint/0.5.1) | 0.5.1 | MIT OR Apache-2.0 | all |
 | [num-integer](https://crates.io/crates/num-integer/0.1.47) | 0.1.47 | MIT OR Apache-2.0 | all |
 | [num-traits](https://crates.io/crates/num-traits/0.2.19) | 0.2.19 | MIT OR Apache-2.0 | all |
@@ -326,7 +330,7 @@ test NoteBrace are not in it.
 | [objc2-uniform-type-identifiers](https://crates.io/crates/objc2-uniform-type-identifiers/0.3.2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | macOS |
 | [once_cell](https://crates.io/crates/once_cell/1.21.4) | 1.21.4 | MIT OR Apache-2.0 | all |
 | [once_cell_polyfill](https://crates.io/crates/once_cell_polyfill/1.70.2) | 1.70.2 | MIT OR Apache-2.0 | Windows |
-| [option-ext](https://crates.io/crates/option-ext/0.2.0) | 0.2.0 | MPL-2.0 | all |
+| [option-ext](https://crates.io/crates/option-ext/0.2.0) | 0.2.0 | MPL-2.0 | macOS, Linux, Windows |
 | [ordered-float](https://crates.io/crates/ordered-float/5.5.0) | 5.5.0 | MIT | all |
 | [ordered-stream](https://crates.io/crates/ordered-stream/0.2.0) | 0.2.0 | MIT OR Apache-2.0 | Linux |
 | [ordermap](https://crates.io/crates/ordermap/1.2.2) | 1.2.2 | Apache-2.0 OR MIT | all |
@@ -348,18 +352,20 @@ test NoteBrace are not in it.
 | [phf_generator](https://crates.io/crates/phf_generator/0.14.0) | 0.14.0 | MIT | Linux |
 | [phf_macros](https://crates.io/crates/phf_macros/0.14.0) | 0.14.0 | MIT | Linux |
 | [phf_shared](https://crates.io/crates/phf_shared/0.14.0) | 0.14.0 | MIT | Linux |
+| [pin-project](https://crates.io/crates/pin-project/1.1.13) | 1.1.13 | Apache-2.0 OR MIT | the web |
+| [pin-project-internal](https://crates.io/crates/pin-project-internal/1.1.13) | 1.1.13 | Apache-2.0 OR MIT | the web |
 | [pin-project-lite](https://crates.io/crates/pin-project-lite/0.2.19) | 0.2.19 | Apache-2.0 OR MIT | all |
 | [piper](https://crates.io/crates/piper/0.2.5) | 0.2.5 | MIT OR Apache-2.0 | Linux |
 | [png](https://crates.io/crates/png/0.18.1) | 0.18.1 | MIT OR Apache-2.0 | all |
-| [poll-promise](https://crates.io/crates/poll-promise/0.3.0) | 0.3.0 | MIT OR Apache-2.0 | all |
+| [poll-promise](https://crates.io/crates/poll-promise/0.3.0) | 0.3.0 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [polling](https://crates.io/crates/polling/3.11.0) | 3.11.0 | Apache-2.0 OR MIT | Linux |
 | [pollster](https://crates.io/crates/pollster/0.4.0) | 0.4.0 | Apache-2.0 OR MIT | Linux |
-| [pollster](https://crates.io/crates/pollster/1.0.1) | 1.0.1 | Apache-2.0 OR MIT | all |
+| [pollster](https://crates.io/crates/pollster/1.0.1) | 1.0.1 | Apache-2.0 OR MIT | macOS, Linux, Windows |
 | [polycool](https://crates.io/crates/polycool/0.4.0) | 0.4.0 | MIT OR Apache-2.0 | all |
 | [portable-atomic](https://crates.io/crates/portable-atomic/1.15.0) | 1.15.0 | Apache-2.0 OR MIT | all |
 | [postcard](https://crates.io/crates/postcard/1.1.3) | 1.1.3 | MIT OR Apache-2.0 | all |
 | [potential_utf](https://crates.io/crates/potential_utf/0.1.6) | 0.1.6 | Unicode-3.0 | all |
-| [presser](https://crates.io/crates/presser/0.3.1) | 0.3.1 | MIT OR Apache-2.0 | all |
+| [presser](https://crates.io/crates/presser/0.3.1) | 0.3.1 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [proc-macro-crate](https://crates.io/crates/proc-macro-crate/3.5.0) | 3.5.0 | MIT OR Apache-2.0 | all |
 | [proc-macro-utils](https://crates.io/crates/proc-macro-utils/0.10.0) | 0.10.0 | MIT OR Apache-2.0 | all |
 | [proc-macro2](https://crates.io/crates/proc-macro2/1.0.107) | 1.0.107 | MIT OR Apache-2.0 | all |
@@ -381,8 +387,8 @@ test NoteBrace are not in it.
 | [regex](https://crates.io/crates/regex/1.13.1) | 1.13.1 | MIT OR Apache-2.0 | all |
 | [regex-automata](https://crates.io/crates/regex-automata/0.4.18) | 0.4.18 | MIT OR Apache-2.0 | all |
 | [regex-syntax](https://crates.io/crates/regex-syntax/0.8.11) | 0.8.11 | MIT OR Apache-2.0 | all |
-| [renderdoc-sys](https://crates.io/crates/renderdoc-sys/1.1.0) | 1.1.0 | MIT OR Apache-2.0 | all |
-| [rfd](https://crates.io/crates/rfd/0.17.2) | 0.17.2 | MIT | all |
+| [renderdoc-sys](https://crates.io/crates/renderdoc-sys/1.1.0) | 1.1.0 | MIT OR Apache-2.0 | macOS, Linux, Windows |
+| [rfd](https://crates.io/crates/rfd/0.17.2) | 0.17.2 | MIT | macOS, Linux, Windows |
 | [ropey](https://crates.io/crates/ropey/1.6.1) | 1.6.1 | MIT | all |
 | [ruff_annotate_snippets](https://crates.io/crates/ruff_annotate_snippets/0.0.9) | 0.0.9 | MIT OR Apache-2.0 | all |
 | [ruff_cache](https://crates.io/crates/ruff_cache/0.0.9) | 0.0.9 | MIT | all |
@@ -413,6 +419,7 @@ test NoteBrace are not in it.
 | [sctk-adwaita](https://crates.io/crates/sctk-adwaita/0.10.1) | 0.10.1 | MIT | Linux |
 | [seahash](https://crates.io/crates/seahash/4.1.0) | 4.1.0 | MIT | all |
 | [self_cell](https://crates.io/crates/self_cell/1.3.0) | 1.3.0 | Apache-2.0 OR GPL-2.0-only | all |
+| [send_wrapper](https://crates.io/crates/send_wrapper/0.6.0) | 0.6.0 | MIT OR Apache-2.0 | the web |
 | [serde](https://crates.io/crates/serde/1.0.230) | 1.0.230 | MIT OR Apache-2.0 | all |
 | [serde_core](https://crates.io/crates/serde_core/1.0.230) | 1.0.230 | MIT OR Apache-2.0 | all |
 | [serde_derive](https://crates.io/crates/serde_derive/1.0.230) | 1.0.230 | MIT OR Apache-2.0 | all |
@@ -422,12 +429,13 @@ test NoteBrace are not in it.
 | [sha2](https://crates.io/crates/sha2/0.10.9) | 0.10.9 | MIT OR Apache-2.0 | all |
 | [signal-hook-registry](https://crates.io/crates/signal-hook-registry/1.4.8) | 1.4.8 | MIT OR Apache-2.0 | Linux |
 | [simd-adler32](https://crates.io/crates/simd-adler32/0.3.10) | 0.3.10 | MIT | all |
-| [simdutf8](https://crates.io/crates/simdutf8/0.1.5) | 0.1.5 | MIT OR Apache-2.0 | all |
+| [simdutf8](https://crates.io/crates/simdutf8/0.1.5) | 0.1.5 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [similar](https://crates.io/crates/similar/2.7.0) | 2.7.0 | Apache-2.0 | all |
 | [similar](https://crates.io/crates/similar/3.3.0) | 3.3.0 | Apache-2.0 | all |
 | [siphasher](https://crates.io/crates/siphasher/1.0.4) | 1.0.4 | MIT OR Apache-2.0 | Linux |
 | [skrifa](https://crates.io/crates/skrifa/0.44.0) | 0.44.0 | MIT OR Apache-2.0 | all |
-| [slab](https://crates.io/crates/slab/0.4.12) | 0.4.12 | MIT | Linux |
+| [slab](https://crates.io/crates/slab/0.4.12) | 0.4.12 | MIT | Linux, the web |
+| [slotmap](https://crates.io/crates/slotmap/1.1.1) | 1.1.1 | Zlib | the web |
 | [smallvec](https://crates.io/crates/smallvec/1.16.2) | 1.16.2 | MIT OR Apache-2.0 | all |
 | [smithay-client-toolkit](https://crates.io/crates/smithay-client-toolkit/0.19.2) | 0.19.2 | MIT | Linux |
 | [smithay-client-toolkit](https://crates.io/crates/smithay-client-toolkit/0.20.0) | 0.20.0 | MIT | Linux |
@@ -483,10 +491,10 @@ test NoteBrace are not in it.
 | [unicode-ident](https://crates.io/crates/unicode-ident/1.0.26) | 1.0.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | all |
 | [unicode-normalization](https://crates.io/crates/unicode-normalization/0.1.26) | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | all |
 | [unicode-properties](https://crates.io/crates/unicode-properties/0.1.4) | 0.1.4 | MIT OR Apache-2.0 | all |
-| [unicode-script](https://crates.io/crates/unicode-script/0.5.9) | 0.5.9 | MIT OR Apache-2.0 | all |
+| [unicode-script](https://crates.io/crates/unicode-script/0.5.9) | 0.5.9 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [unicode-segmentation](https://crates.io/crates/unicode-segmentation/1.13.3) | 1.13.3 | MIT OR Apache-2.0 | all |
 | [unicode-width](https://crates.io/crates/unicode-width/0.2.2) | 0.2.2 | MIT OR Apache-2.0 | all |
-| [url](https://crates.io/crates/url/2.5.9) | 2.5.9 | MIT OR Apache-2.0 | all |
+| [url](https://crates.io/crates/url/2.5.9) | 2.5.9 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [utf16_iter](https://crates.io/crates/utf16_iter/1.0.5) | 1.0.5 | Apache-2.0 OR MIT | all |
 | [utf8_iter](https://crates.io/crates/utf8_iter/1.0.4) | 1.0.4 | Apache-2.0 OR MIT | all |
 | [utf8parse](https://crates.io/crates/utf8parse/0.2.2) | 0.2.2 | Apache-2.0 OR MIT | all |
@@ -494,6 +502,11 @@ test NoteBrace are not in it.
 | [vello_common](https://crates.io/crates/vello_common/0.2.0) | 0.2.0 | Apache-2.0 OR MIT | all |
 | [vello_cpu](https://crates.io/crates/vello_cpu/0.2.0) | 0.2.0 | Apache-2.0 OR MIT | all |
 | [walkdir](https://crates.io/crates/walkdir/2.5.0) | 2.5.0 | Unlicense OR MIT | all |
+| [wasm-bindgen](https://crates.io/crates/wasm-bindgen/0.2.129) | 0.2.129 | MIT OR Apache-2.0 | the web |
+| [wasm-bindgen-futures](https://crates.io/crates/wasm-bindgen-futures/0.4.79) | 0.4.79 | MIT OR Apache-2.0 | the web |
+| [wasm-bindgen-macro](https://crates.io/crates/wasm-bindgen-macro/0.2.129) | 0.2.129 | MIT OR Apache-2.0 | the web |
+| [wasm-bindgen-macro-support](https://crates.io/crates/wasm-bindgen-macro-support/0.2.129) | 0.2.129 | MIT OR Apache-2.0 | the web |
+| [wasm-bindgen-shared](https://crates.io/crates/wasm-bindgen-shared/0.2.129) | 0.2.129 | MIT OR Apache-2.0 | the web |
 | [wayland-backend](https://crates.io/crates/wayland-backend/0.3.17) | 0.3.17 | MIT | Linux |
 | [wayland-client](https://crates.io/crates/wayland-client/0.31.15) | 0.31.15 | MIT | Linux |
 | [wayland-csd-frame](https://crates.io/crates/wayland-csd-frame/0.3.0) | 0.3.0 | MIT | Linux |
@@ -504,12 +517,14 @@ test NoteBrace are not in it.
 | [wayland-protocols-wlr](https://crates.io/crates/wayland-protocols-wlr/0.3.12) | 0.3.12 | MIT | Linux |
 | [wayland-scanner](https://crates.io/crates/wayland-scanner/0.31.11) | 0.31.11 | MIT | Linux |
 | [wayland-sys](https://crates.io/crates/wayland-sys/0.31.11) | 0.31.11 | MIT | macOS, Linux |
+| [web-sys](https://crates.io/crates/web-sys/0.3.106) | 0.3.106 | MIT OR Apache-2.0 | the web |
 | [web-time](https://crates.io/crates/web-time/1.1.0) | 1.1.0 | MIT OR Apache-2.0 | all |
-| [webbrowser](https://crates.io/crates/webbrowser/1.2.6) | 1.2.6 | MIT OR Apache-2.0 | all |
+| [webbrowser](https://crates.io/crates/webbrowser/1.2.6) | 1.2.6 | MIT OR Apache-2.0 | macOS, Linux, Windows |
 | [weezl](https://crates.io/crates/weezl/0.1.12) | 0.1.12 | MIT OR Apache-2.0 | all |
 | [wgpu](https://crates.io/crates/wgpu/30.0.1) | 30.0.1 | MIT OR Apache-2.0 | all |
 | [wgpu-core](https://crates.io/crates/wgpu-core/30.0.1) | 30.0.1 | MIT OR Apache-2.0 | all |
 | [wgpu-core-deps-apple](https://crates.io/crates/wgpu-core-deps-apple/30.0.1) | 30.0.1 | MIT OR Apache-2.0 | macOS |
+| [wgpu-core-deps-wasm](https://crates.io/crates/wgpu-core-deps-wasm/30.0.1) | 30.0.1 | MIT OR Apache-2.0 | the web |
 | [wgpu-core-deps-windows-linux-android](https://crates.io/crates/wgpu-core-deps-windows-linux-android/30.0.1) | 30.0.1 | MIT OR Apache-2.0 | Linux, Windows |
 | [wgpu-hal](https://crates.io/crates/wgpu-hal/30.0.1) | 30.0.1 | MIT OR Apache-2.0 | all |
 | [wgpu-naga-bridge](https://crates.io/crates/wgpu-naga-bridge/30.0.1) | 30.0.1 | MIT OR Apache-2.0 | all |
@@ -543,7 +558,7 @@ test NoteBrace are not in it.
 | [xcursor](https://crates.io/crates/xcursor/0.3.11) | 0.3.11 | MIT | Linux |
 | [xkbcommon-dl](https://crates.io/crates/xkbcommon-dl/0.4.2) | 0.4.2 | MIT | Linux |
 | [xkeysym](https://crates.io/crates/xkeysym/0.2.1) | 0.2.1 | MIT OR Apache-2.0 OR Zlib | Linux |
-| [xxhash-rust](https://crates.io/crates/xxhash-rust/0.8.21) | 0.8.21 | BSL-1.0 | all |
+| [xxhash-rust](https://crates.io/crates/xxhash-rust/0.8.21) | 0.8.21 | BSL-1.0 | macOS, Linux, Windows |
 | [yeslogic-fontconfig-sys](https://crates.io/crates/yeslogic-fontconfig-sys/6.0.2) | 6.0.2 | MIT | Linux |
 | [yoke](https://crates.io/crates/yoke/0.8.4) | 0.8.4 | Unicode-3.0 | all |
 | [yoke-derive](https://crates.io/crates/yoke-derive/0.8.4) | 0.8.4 | Unicode-3.0 | all |

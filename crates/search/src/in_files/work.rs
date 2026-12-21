@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
+use std::sync::mpsc::{Receiver, sync_channel};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::thread::Builder;
 use std::time::Duration;
@@ -111,11 +111,20 @@ pub(super) fn start_on(thread: Builder, request: Request, wake: Wake) -> Result<
     }
     let finder = Finder::new(&request.pattern, &request.options)?;
     let shared = Arc::new(Shared::default());
-    let worker = shared.clone();
-    thread
-        .name("find-in-files".into())
-        .spawn(move || run(&request, &finder, &worker, &wake))
-        .map_err(|error| format!("The search cannot start: {error}"))?;
+    // A web page has no threads: the search is over before this returns.
+    #[cfg(target_family = "wasm")]
+    {
+        drop(thread);
+        run(&request, &finder, &shared, &wake);
+    }
+    #[cfg(not(target_family = "wasm"))]
+    {
+        let worker = shared.clone();
+        thread
+            .name("find-in-files".into())
+            .spawn(move || run(&request, &finder, &worker, &wake))
+            .map_err(|error| format!("The search cannot start: {error}"))?;
+    }
     Ok(Job { shared })
 }
 
@@ -126,18 +135,29 @@ enum Task {
 }
 
 fn run(request: &Request, finder: &Finder, shared: &Shared, wake: &Wake) {
-    let threads = std::thread::available_parallelism().map_or(2, usize::from).min(MAX_THREADS);
-    let (send, receive) = sync_channel::<Task>(QUEUE);
-    let receive = Mutex::new(receive);
-    std::thread::scope(|scope| {
-        for _ in 0..threads {
-            let finder = finder.clone();
-            let receive = &receive;
-            scope.spawn(move || work(request, &finder, receive, shared, wake));
-        }
-        feed(request, shared, &send);
-        drop(send); // the threads end when the queue is empty
-    });
+    #[cfg(target_family = "wasm")]
+    {
+        // First every file, then each one: the queue has no end.
+        let (send, receive) = std::sync::mpsc::channel::<Task>();
+        feed(request, shared, &|task| _ = send.send(task));
+        drop(send);
+        work(request, finder, &Mutex::new(receive), shared, wake);
+    }
+    #[cfg(not(target_family = "wasm"))]
+    {
+        let threads = std::thread::available_parallelism().map_or(2, usize::from).min(MAX_THREADS);
+        let (send, receive) = sync_channel::<Task>(QUEUE);
+        let receive = Mutex::new(receive);
+        std::thread::scope(|scope| {
+            for _ in 0..threads {
+                let finder = finder.clone();
+                let receive = &receive;
+                scope.spawn(move || work(request, &finder, receive, shared, wake));
+            }
+            feed(request, shared, &|task| _ = send.send(task));
+            drop(send); // the threads end when the queue is empty
+        });
+    }
     let cancelled = shared.cancelled.load(Ordering::Relaxed);
     let (slow, problem) = std::mem::take(&mut *lock(&shared.slow));
     let problem = match slow {
@@ -160,7 +180,7 @@ fn run(request: &Request, finder: &Finder, shared: &Shared, wake: &Wake) {
 
 /// Put every file that is to be searched into the queue, once: project folders can lie inside each other
 /// or be the same one under two names, and there are links to files.
-fn feed(request: &Request, shared: &Shared, send: &SyncSender<Task>) {
+fn feed(request: &Request, shared: &Shared, send: &(dyn Fn(Task) + Sync)) {
     let filter = Filter::parse(&request.filter);
     let roots = filter.roots(&request.roots);
     let real_roots: Vec<PathBuf> = roots.iter().map(|root| real(root)).collect();
@@ -174,7 +194,7 @@ fn feed(request: &Request, shared: &Shared, send: &SyncSender<Task>) {
         };
         if lock(&seen).insert(place) {
             // The other end of the queue is there as long as this runs.
-            _ = send.send(task);
+            send(task);
         }
     };
     let go_on = || !shared.stop.load(Ordering::Relaxed);

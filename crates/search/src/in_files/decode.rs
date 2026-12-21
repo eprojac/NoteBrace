@@ -44,6 +44,20 @@ impl From<Error> for No {
 
 /// The text of a file with at most `limit` bytes.
 pub(super) fn read(path: &Path, limit: u64, older: Option<&Older>) -> Result<String, No> {
+    #[cfg(target_family = "wasm")]
+    {
+        let (bytes, meta) = notebrace_memory::shared().read(path)?;
+        if meta.len > limit {
+            return Err(No::Large(meta.len));
+        }
+        decode(bytes.to_vec(), older).ok_or(No::Binary)
+    }
+    #[cfg(not(target_family = "wasm"))]
+    read_disk(path, limit, older)
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn read_disk(path: &Path, limit: u64, older: Option<&Older>) -> Result<String, No> {
     let mut file = File::open(path)?;
     let size = file.metadata()?.len();
     if size > limit {

@@ -311,9 +311,9 @@ fn real(cases: &[Case]) -> Vec<Answer> {
         .spawn()
         .expect("the real Vim is needed for this");
     // A recording that plays itself never ends.
-    let limit = std::time::Instant::now() + std::time::Duration::from_secs(5 + cases.len() as u64 / 10);
+    let limit = web_time::Instant::now() + std::time::Duration::from_secs(5 + cases.len() as u64 / 10);
     while vim.try_wait().unwrap().is_none() {
-        if std::time::Instant::now() > limit {
+        if web_time::Instant::now() > limit {
             vim.kill().unwrap();
         }
         std::thread::sleep(std::time::Duration::from_millis(2));

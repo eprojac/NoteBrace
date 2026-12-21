@@ -5,7 +5,7 @@ mod fake;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use fake::{Fake, until};
 use notebrace_servers::{Answer, Change, Installed, Own, Server, State, What};

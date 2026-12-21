@@ -22,6 +22,9 @@ mod system;
 #[cfg(windows)]
 #[path = "windows.rs"]
 mod system;
+#[cfg(target_family = "wasm")]
+#[path = "web.rs"]
+mod system;
 
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError, RwLock};
@@ -161,6 +164,7 @@ pub fn valid_ending(text: &str) -> Option<String> {
 const LONGEST: usize = 40;
 
 /// The endings that were asked about, cleaned and once each.
+#[cfg(any(unix, windows, test))]
 fn cleaned(endings: &[String], outcome: &mut Outcome) -> Vec<String> {
     let mut clean = Vec::new();
     for text in endings {

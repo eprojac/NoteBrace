@@ -1,5 +1,6 @@
 # Builds the manual in site/ and puts it on GitHub Pages. A pull request only builds it, which also checks
-# its links, menu paths, keys and settings against the app.
+# its links, menu paths, keys and settings against the app. The manual carries the editor itself, built for
+# web pages, for the live demo on its first page: so the code of the app counts too.
 #
 # Pages has to be switched on once, with "GitHub Actions" as its source: Settings > Pages of the repository.
 name: Manual
@@ -7,13 +8,19 @@ name: Manual
 on:
   push:
     branches: [main, master]
-    paths: [site/**, crates/config/data/**, crates/meaning/data/**, assets/app-icon/icon.svg, docs/building.md, .github/workflows/pages.yml]
+    paths: [site/**, crates/**, apps/notebrace-web/**, packaging/web/**, packaging/licences.*, packaging/licence-texts/**, assets/**, Cargo.toml, Cargo.lock, .cargo/**, docs/building.md, .github/workflows/pages.yml]
   pull_request:
-    paths: [site/**, crates/config/data/**, crates/meaning/data/**, assets/app-icon/icon.svg, docs/building.md, .github/workflows/pages.yml]
+    paths: [site/**, crates/**, apps/notebrace-web/**, packaging/web/**, packaging/licences.*, packaging/licence-texts/**, assets/**, Cargo.toml, Cargo.lock, .cargo/**, docs/building.md, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  # As in ci.yml.
+  RUST: "1.100"
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,14 +30,33 @@ jobs:
   build:
     name: Build the manual
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Rust, for web pages
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --target wasm32-unknown-unknown --no-self-update
+          rustup default "$RUST"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin/wasm-bindgen
+            target
+          key: web-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: web-${{ env.RUST }}-
+      - name: wasm-bindgen, of the version in Cargo.lock
+        run: |
+          want=$(sed -n '/^name = "wasm-bindgen"$/{n;s/version = "\(.*\)"/\1/p;}' Cargo.lock)
+          [ "$(wasm-bindgen --version 2>/dev/null | cut -d' ' -f2)" = "$want" ] || cargo install wasm-bindgen-cli --version "$want" --locked --force
+      - name: The editor for web pages
+        run: packaging/web/build.sh
       # Only the standard library of Python: no packages to install.
       - name: Pages
-        run: python3 site/make.py _site
+        run: python3 site/make.py _site --editor packaging/web/npm
       - if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
       - if: github.event_name != 'pull_request'

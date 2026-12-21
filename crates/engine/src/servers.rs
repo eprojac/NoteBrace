@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use notebrace_config::settings::LanguageServers;
 use notebrace_servers::{Answer, Change, Installed, Own, Program, Server, Spot, State, What, usual};

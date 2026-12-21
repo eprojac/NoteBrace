@@ -50,7 +50,8 @@ pub fn load_dir(dir: &Path) -> (Vec<Scheme>, Vec<String>) {
     let (mut schemes, mut problems) = (Vec::new(), Vec::new());
     let mut files: Vec<_> = match std::fs::read_dir(dir) {
         Ok(entries) => entries.flatten().map(|entry| entry.path()).filter(|path| is_scheme_file(path)).collect(),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return (schemes, problems),
+        // A web page has no folders of its own: there are no schemes of the user's either.
+        Err(e) if matches!(e.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::Unsupported) => return (schemes, problems),
         Err(e) => return (schemes, vec![format!("{}: the folder cannot be read: {e}", dir.display())]),
     };
     files.sort();

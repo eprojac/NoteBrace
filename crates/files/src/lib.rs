@@ -1,5 +1,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing, clippy::todo, clippy::unimplemented, clippy::unreachable)]
 #![warn(missing_docs)]
+// In a web page the files are in memory (see `memory`), and the code that writes to a disk is left over.
+#![cfg_attr(target_family = "wasm", allow(dead_code, unused_imports, clippy::drop_non_drop))]
 //! Files for NoteBrace: reading text in any common encoding, writing it back without ever leaving a
 //! half-written file, the folders the app keeps its own state in, and noticing what other programs
 //! change.
@@ -11,6 +13,7 @@
 //! - [`store`] keeps JSON values (the session, the window layout) the same way.
 //! - [`watch`] reports open files and folders that change on disk.
 //! - [`ops`] creates, renames, duplicates and trashes files for the side bar.
+//! - [`memory`] stands in for the disk in a web page.
 
 pub mod control_key;
 mod detect;
@@ -18,7 +21,10 @@ pub mod dirs;
 mod encoding;
 mod endings;
 mod error;
+pub mod fs;
 mod load;
+#[cfg(any(target_family = "wasm", test))]
+pub mod memory;
 mod names;
 pub mod ops;
 mod real;

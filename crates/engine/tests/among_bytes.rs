@@ -3,7 +3,7 @@ mod common;
 
 use std::io::{Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use common::Ed;
 use notebrace_engine::bytes::{BytesView, Shown};

@@ -219,7 +219,7 @@ fn a_line_of_many_matches_costs_what_shows_of_it() {
     w.run("find.selectAll", json!({}));
     w.steps(3);
     assert!(w.current().0.sels.len() >= 3000, "a caret at every match");
-    let start = std::time::Instant::now();
+    let start = web_time::Instant::now();
     w.steps(5);
     let each = start.elapsed() / 5;
     assert!(each < std::time::Duration::from_millis(150), "{each:?} for a frame");
@@ -483,7 +483,7 @@ fn a_selected_word_on_a_long_line_of_any_alphabet_is_quick() {
     w.run("caret.set", json!({"offset": middle + 2}));
     w.run("select.word", json!({}));
     w.steps(3);
-    let start = std::time::Instant::now();
+    let start = web_time::Instant::now();
     w.steps(5);
     let each = start.elapsed() / 5;
     println!("{each:?} for a frame");

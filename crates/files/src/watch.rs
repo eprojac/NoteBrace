@@ -14,7 +14,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use crate::Wake;
 use crate::stamp::Look;
@@ -51,13 +51,24 @@ pub struct Watcher {
     found: Arc<Mutex<Vec<Change>>>,
     files: Vec<PathBuf>,
     folders: Vec<PathBuf>,
+    /// In a web page: the number of the page's next change to the files (see `memory`).
+    #[cfg(target_family = "wasm")]
+    outside: u64,
 }
 
 impl Watcher {
     /// A watcher of nothing yet. `wake` is called on the background thread each time there is
     /// something for [`Watcher::poll`].
     pub fn new(wake: Wake) -> Watcher {
-        Watcher { wake, inbox: None, found: Arc::default(), files: Vec::new(), folders: Vec::new() }
+        Watcher {
+            wake,
+            inbox: None,
+            found: Arc::default(),
+            files: Vec::new(),
+            folders: Vec::new(),
+            #[cfg(target_family = "wasm")]
+            outside: notebrace_memory::shared().outside_count(),
+        }
     }
 
     /// The files to watch from now on. Every change after this call is reported. A file that was
@@ -92,8 +103,27 @@ impl Watcher {
         }
     }
 
+    /// In a web page, what the page did to its files is what happened.
+    #[cfg(target_family = "wasm")]
+    fn hear_the_page(&mut self) {
+        use notebrace_memory::Outside;
+        let (news, next) = notebrace_memory::shared().outside_since(self.outside);
+        self.outside = next;
+        let mut found = self.found.lock().unwrap_or_else(PoisonError::into_inner);
+        for (path, how) in news {
+            let folder = path.parent().map(|p| Change::Folder(p.to_path_buf()));
+            match how {
+                Outside::New => found.extend([Change::Changed(path)].into_iter().chain(folder)),
+                Outside::Changed => found.push(Change::Changed(path)),
+                Outside::Removed => found.extend([Change::Removed(path)].into_iter().chain(folder)),
+            }
+        }
+    }
+
     /// What happened since the last call, oldest first and only the latest for each path.
     pub fn poll(&mut self) -> Vec<Change> {
+        #[cfg(target_family = "wasm")]
+        self.hear_the_page();
         let found = std::mem::take(&mut *self.found.lock().unwrap_or_else(PoisonError::into_inner));
         if found.is_empty() {
             return found;
@@ -118,9 +148,15 @@ impl Watcher {
     fn send(&mut self, message: Message) {
         let inbox = self.inbox.get_or_insert_with(|| {
             let (inbox, messages) = mpsc::channel();
-            let (found, wake) = (Arc::clone(&self.found), Arc::clone(&self.wake));
-            let thread = std::thread::Builder::new().name("notebrace-watch".into()).spawn(move || run(&messages, &found, &wake));
-            let _ = thread.inspect_err(|e| log::warn!("files are not watched: the thread could not be started ({e})"));
+            // A web page has no threads, and what changes its files is the page itself.
+            #[cfg(target_family = "wasm")]
+            drop(messages);
+            #[cfg(not(target_family = "wasm"))]
+            {
+                let (found, wake) = (Arc::clone(&self.found), Arc::clone(&self.wake));
+                let thread = std::thread::Builder::new().name("notebrace-watch".into()).spawn(move || run(&messages, &found, &wake));
+                let _ = thread.inspect_err(|e| log::warn!("files are not watched: the thread could not be started ({e})"));
+            }
             inbox
         });
         // The thread listens for as long as this watcher is there. Without one nothing is reported.
@@ -572,7 +608,7 @@ mod tests {
     fn a_folder_left_alone_for_long_still_reports_its_next_change() {
         let dir = tempfile::tempdir().unwrap();
         let folder = dir.path().to_owned();
-        fs::File::open(&folder).unwrap().set_modified(std::time::SystemTime::now() - COARSE * 10).unwrap();
+        fs::File::open(&folder).unwrap().set_modified(web_time::SystemTime::now() - COARSE * 10).unwrap();
         let mut watched = Watched::default();
         watched.take(Message::Folders(vec![(folder.clone(), None)]));
         assert_eq!(watched.look(), (Vec::new(), false));

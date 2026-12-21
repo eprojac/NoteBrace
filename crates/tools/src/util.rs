@@ -24,7 +24,8 @@ pub(crate) fn common_prefix<'a>(a: &'a str, b: &str) -> &'a str {
 pub(crate) fn json_files(dir: &Path, problems: &mut Vec<String>) -> Vec<std::path::PathBuf> {
     let entries = match std::fs::read_dir(dir) {
         Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Vec::new(),
+        // A web page has no folders of its own, so none of the user's.
+        Err(error) if matches!(error.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::Unsupported) => return Vec::new(),
         Err(error) => {
             problems.push(format!("Could not read the folder {}: {error}", dir.display()));
             return Vec::new();

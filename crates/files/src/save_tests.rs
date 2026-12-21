@@ -217,7 +217,7 @@ fn every_check_before_a_save_sees_another_version_also_after_one_that_found_none
 fn a_file_that_was_touched_or_deleted_is_written() {
     let s = scratch(b"mine");
     let read = load(&s.path, None).unwrap().stamp;
-    File::options().write(true).open(&s.path).unwrap().set_modified(std::time::UNIX_EPOCH).unwrap();
+    File::options().write(true).open(&s.path).unwrap().set_modified(web_time::UNIX_EPOCH).unwrap();
     let saved = save(&s.path, "edited", &expecting(&read)).unwrap();
     fs::remove_file(&s.path).unwrap();
     save(&s.path, "edited again", &expecting(&saved)).unwrap();
@@ -609,7 +609,7 @@ fn leftovers_of_a_crash_are_swept_once_they_are_old() {
     let fresh = s.dir.path().join(".notes.txt.4242-1.craft_tmp");
     fs::write(&old, "half").unwrap();
     fs::write(&fresh, "half").unwrap();
-    File::options().write(true).open(&old).unwrap().set_modified(std::time::SystemTime::now() - Duration::from_secs(7200)).unwrap();
+    File::options().write(true).open(&old).unwrap().set_modified(web_time::SystemTime::now() - Duration::from_secs(7200)).unwrap();
     assert_eq!(sweep_leftovers(s.dir.path()), 1);
     assert_eq!(s.names(), [".notes.txt.4242-1.craft_tmp", "notes.txt"]);
     assert_eq!(sweep_leftovers(&s.dir.path().join("missing")), 0);

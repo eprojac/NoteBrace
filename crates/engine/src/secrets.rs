@@ -637,7 +637,7 @@ impl Session {
             self.secrets.folders = Some(folders.clone());
             let (roots, beside) = folders;
             let (tx, wake) = (self.done.0.clone(), self.wake.clone());
-            let _ = std::thread::Builder::new().name("secrets".into()).spawn(move || {
+            let _ = crate::jobs::background("secrets", move || {
                 let (values, files) = collect(&roots, &beside);
                 let _ = tx.send(Done::Secrets { values, files });
                 wake();

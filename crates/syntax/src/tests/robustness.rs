@@ -1,7 +1,7 @@
 //! Any text in any language: no panic, tokens in order on character boundaries, the same result
 //! every time, and time in proportion to the length.
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use super::checks::{check, lang};
 use crate::registry::{LangId, registry};

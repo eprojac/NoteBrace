@@ -146,6 +146,19 @@ SIGN_IDENTITY="Developer ID Application: ..." NOTARY_PROFILE=... packaging/macos
 A Mac that blocks an app without a certificate opens it after System Settings > Privacy & Security > Open
 Anyway.
 
+## For web pages
+
+The editor for web pages, its npm package and the manual with the live demo:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.129 --locked   # the version in Cargo.lock
+packaging/web/build.sh                                      # into packaging/web/npm/dist
+python3 site/make.py site/out --editor packaging/web/npm    # the manual with the demo, in site/out
+```
+
+[web.md](web.md) says how it is made and what it leaves out.
+
 ## Licence texts
 
 Every package carries the licences of everything in it. `packaging/licences.sh TARGET FOLDER` gathers them,

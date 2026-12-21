@@ -1,7 +1,7 @@
 //! Walks through the matches of a [`Finder`] in a range of a text.
 
 use std::ops::Range;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use regex_automata::{Anchored, Input, meta, util::captures::Captures};
 

@@ -433,7 +433,7 @@ mod tests {
 
     #[test]
     fn large_texts_take_linear_time() {
-        let started = std::time::Instant::now();
+        let started = web_time::Instant::now();
         wrap_paragraph(&"word ".repeat(400_000), 80, 4);
         wrap_paragraph(&"x".repeat(2_000_000), 80, 4);
         wrap_paragraph(&"> ".repeat(500_000), 80, 4);

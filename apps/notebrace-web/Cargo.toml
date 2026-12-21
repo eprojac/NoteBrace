@@ -1,0 +1,30 @@
+[package]
+name = "notebrace-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "NoteBrace in a web page: the editor on a canvas, for the live demo and the npm package"
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Everything is for wasm32: on other systems the crate is empty.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+notebrace-config.workspace = true
+notebrace-engine.workspace = true
+notebrace-files.workspace = true
+notebrace-ui.workspace = true
+eframe = { workspace = true, features = ["glow", "default_fonts"] }
+egui.workspace = true
+log.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen = "0.2.129"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["HtmlCanvasElement", "Window", "Document", "Element"] }

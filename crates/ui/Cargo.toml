@@ -12,6 +12,7 @@ description = "The egui front end; nothing below depends on it"
 workspace = true
 
 [dependencies]
+web-time.workspace = true
 notebrace-engine.workspace = true
 notebrace-text.workspace = true
 notebrace-syntax.workspace = true
@@ -26,10 +27,13 @@ serde_json.workspace = true
 egui.workspace = true
 # For the Picture view of bytes. All of these are read by pure Rust code.
 image = { workspace = true, features = ["jpeg", "gif", "bmp", "ico", "webp"] }
-egui_system_font_provider.workspace = true
 fontique.workspace = true
 skrifa.workspace = true
 craft-keymap = { workspace = true, features = ["egui"] }
+
+# Letters the bundled fonts lack, from the fonts of the system. A browser page has only the bundled ones.
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+egui_system_font_provider.workspace = true
 
 # The manifest that the test programs need on Windows.
 [build-dependencies]

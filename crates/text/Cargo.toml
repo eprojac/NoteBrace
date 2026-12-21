@@ -11,6 +11,7 @@ description = "The text buffer: rope, selections, transactions and undo"
 workspace = true
 
 [dependencies]
+web-time.workspace = true
 ropey.workspace = true
 unicode-segmentation.workspace = true
 unicode-width.workspace = true

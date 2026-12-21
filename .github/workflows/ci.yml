@@ -61,6 +61,37 @@ jobs:
           packaging/linux/metainfo.sh >"$RUNNER_TEMP/metainfo/com.eprojac.notebrace.metainfo.xml"
           appstreamcli validate --no-net --pedantic "$RUNNER_TEMP/metainfo/com.eprojac.notebrace.metainfo.xml"
 
+  web:
+    name: The editor for web pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Rust, for web pages
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --component clippy --target wasm32-unknown-unknown --no-self-update
+          rustup default "$RUST"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: web-lints-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: web-lints-${{ env.RUST }}-
+      # The tests run on the systems below; these are the lines that only a web page compiles.
+      - name: Lints
+        run: cargo clippy -p notebrace-web --target wasm32-unknown-unknown --locked -- -D warnings
+      # The Manual workflow builds and publishes it; here the JavaScript only has to be valid.
+      - name: The JavaScript of the package and of the demo
+        run: |
+          for file in packaging/web/npm/*.js site/assets/demo.js; do
+            cp "$file" "$RUNNER_TEMP/check.mjs"
+            node --check "$RUNNER_TEMP/check.mjs" || { echo "$file is not valid JavaScript" >&2; exit 1; }
+          done
+
   test:
     name: Lints and tests, ${{ matrix.system }}
     strategy:

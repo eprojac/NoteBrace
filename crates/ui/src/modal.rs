@@ -137,7 +137,7 @@ impl Modal {
                 (title, text, if names.len() > 1 { "Save All" } else { "Save" }, Some("Don't Save"))
             }
             Question::Delete(path) => {
-                let what = if path.is_dir() { "The folder and everything in it go" } else { "The file goes" };
+                let what = if notebrace_files::fs::is_dir(path) { "The folder and everything in it go" } else { "The file goes" };
                 (format!("Delete {}?", name(path)), format!("{what} to the {}.", words::TRASH), words::MOVE_TO_TRASH, None)
             }
             Question::Overwrite(view) => {

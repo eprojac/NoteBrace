@@ -3,6 +3,14 @@
 What is new for people who use NoteBrace, newest version first. Versions are numbered as
 `major.minor.patch`; before 1.0 settings, keys and files may still change from one minor version to the next.
 
+## Not released yet
+
+- The editor in web pages, compiled to WebAssembly: highlighting, Beautify, the files of a project in the side bar,
+  Find in Files, several carets, panes, and the key schemes, those of VS Code, Sublime Text and Vim too. Try it on the first page of the
+  [manual](https://eprojac.github.io/NoteBrace/). The npm package `notebrace` puts it into other pages, as an editor
+  of their own or as a `<notebrace-editor>` element, and lays out text without one. In Chrome and Edge it opens a
+  folder of the computer and saves into it. A page runs no programs: no builds, language servers or Git there.
+
 ## 0.1.0, 2026-12-21
 
 The first version. What it can do:

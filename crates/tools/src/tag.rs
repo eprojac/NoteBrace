@@ -174,7 +174,7 @@ mod tests {
 
     #[test]
     fn hostile_markup_takes_linear_time() {
-        let started = std::time::Instant::now();
+        let started = web_time::Instant::now();
         let mut texts = vec![format!("{}{}", "<a>".repeat(300_000), "</b>".repeat(300_000)), "<p>x</p>\n".repeat(300_000)];
         for piece in ["<a b={", "<a b='", "<", "</", "<!--", "<a ", "<script>", "<a b=\"x\" c={{{", "<?", "<![CDATA[", "{/*", "{/**/}"] {
             texts.push(piece.repeat(300_000));

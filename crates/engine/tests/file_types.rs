@@ -2,7 +2,7 @@
 //! computer is asked or changed.
 mod common;
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use common::Ed;
 use notebrace_engine::Session;

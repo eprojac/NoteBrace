@@ -10,8 +10,13 @@ use std::path::{Component, Path, PathBuf, Prefix};
 /// many programs refuse it, so it becomes `C:\work` again wherever that means the same file. It stays
 /// only for names that nothing but the long form can reach.
 pub fn canonical(path: &Path) -> io::Result<PathBuf> {
-    let full = std::fs::canonicalize(path)?;
-    Ok(plain(&full).unwrap_or(full))
+    #[cfg(target_family = "wasm")]
+    return crate::memory::shared().canonical(path);
+    #[cfg(not(target_family = "wasm"))]
+    {
+        let full = std::fs::canonicalize(path)?;
+        Ok(plain(&full).unwrap_or(full))
+    }
 }
 
 /// `path` without the `\\?\` of Windows. `None` when it has none or needs it.

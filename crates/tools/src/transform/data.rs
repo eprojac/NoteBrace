@@ -920,7 +920,7 @@ mod tests {
 
     #[test]
     fn long_texts_do_not_take_long() {
-        let begun = std::time::Instant::now();
+        let begun = web_time::Instant::now();
         // Quotes and backslashes without end, tuples of long texts, and brackets in names.
         pretty(&format!("[\"{}\"]", "\\\"".repeat(2_000_000)));
         pretty(&format!("[{}1]", format!("f('{}', 1), ", "x".repeat(50)).repeat(50_000)));

@@ -1,6 +1,6 @@
 //! `re/format/flags`: one regular-expression replacement with case changes.
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use regex::{Captures, Regex, RegexBuilder};
 

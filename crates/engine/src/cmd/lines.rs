@@ -36,7 +36,7 @@ pub fn specs() -> Vec<CommandSpec> {
             })
         }),
         line("lines.shuffle", "Shuffle Lines", |s, _| {
-            let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(7, |d| d.as_nanos() as u64);
+            let seed = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(7, |d| d.as_nanos() as u64);
             permute(s, &|t| transform::shuffle_lines(t, seed), &|v| {
                 let joined = transform::shuffle_lines(&(0..v.len()).map(|i| i.to_string()).collect::<Vec<_>>().join("\n"), seed);
                 *v = joined.split('\n').filter_map(|i| v.get(i.parse::<usize>().ok()?).cloned()).collect();

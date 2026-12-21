@@ -3,7 +3,7 @@
 mod fake;
 
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use fake::{Fake, until};
 use notebrace_servers::{Installed, Own, Server, State, end_all};

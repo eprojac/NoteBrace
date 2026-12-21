@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread::Builder;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use ignore::{WalkBuilder, WalkState};
 
@@ -90,11 +90,20 @@ impl FileIndex {
     /// [`FileIndex::scan`] on a thread of this kind.
     fn scan_on(thread: Builder, roots: Vec<PathBuf>, options: ScanOptions, wake: Wake) -> FileIndex {
         let shared = Arc::new(Shared::default());
-        let worker = shared.clone();
-        let spawned = thread.name("file-index".into()).spawn(move || run(&roots, &options, SHOW_EVERY, &worker, &wake));
-        if let Err(error) = spawned {
-            log::error!("The file index cannot start: {error}");
-            shared.done.store(true, Ordering::Release);
+        // A web page has no threads, and its files are in memory: listing them takes no time.
+        #[cfg(target_family = "wasm")]
+        {
+            drop(thread);
+            run(&roots, &options, SHOW_EVERY, &shared, &wake);
+        }
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let worker = shared.clone();
+            let spawned = thread.name("file-index".into()).spawn(move || run(&roots, &options, SHOW_EVERY, &worker, &wake));
+            if let Err(error) = spawned {
+                log::error!("The file index cannot start: {error}");
+                shared.done.store(true, Ordering::Release);
+            }
         }
         FileIndex { shared }
     }
@@ -168,7 +177,7 @@ fn run(roots: &[PathBuf], options: &ScanOptions, show_every: Duration, shared: &
 }
 
 /// Files handed over together.
-const BATCH: usize = 128;
+pub(crate) const BATCH: usize = 128;
 
 /// What [`walk`] comes across.
 pub(crate) struct Found {
@@ -189,6 +198,20 @@ pub(crate) enum Passed {
 /// is set, and tell `passed` about the others. A root can also be a file. Links to files are followed,
 /// links to folders are not.
 pub(crate) fn walk(
+    roots: &[PathBuf],
+    options: &ScanOptions,
+    stop: &AtomicBool,
+    passed: &(dyn Fn(Passed) + Sync),
+    sink: &(dyn Fn(Vec<Found>) -> bool + Sync),
+) {
+    #[cfg(target_family = "wasm")]
+    crate::in_memory::walk(roots, options, stop, passed, sink);
+    #[cfg(not(target_family = "wasm"))]
+    walk_disk(roots, options, stop, passed, sink);
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn walk_disk(
     roots: &[PathBuf],
     options: &ScanOptions,
     stop: &AtomicBool,

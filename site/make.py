@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Makes the manual's web site.
 
-    site/make.py [OUT]        OUT is site/out unless named
+    site/make.py [OUT] [--editor NPM]     OUT is site/out unless named
+
+With --editor, the site carries NoteBrace itself for the live demo on the first page: NPM is the folder of
+the npm package, packaging/web/npm, with the build of packaging/web/build.sh in its dist/. Without it, the
+demo shows a picture and says that it is not in this build. The example the demo opens is site/demo.
 
 It needs only Python 3.9 or newer. What the site says about settings, commands and keys comes from the files
 the app is made from: crates/config/data/settings.jsonc and pages.jsonc, and site/data/app.json, which the
@@ -11,6 +15,7 @@ in site/pictures. The search runs in the browser, with the word model of crates/
 It fails when a link, a picture, a command or a setting that a page names does not exist.
 """
 
+import gzip
 import html
 import json
 import pathlib
@@ -213,6 +218,8 @@ ICONS = {
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "back": '<path d="M19 12H5M11 18l-6-6 6-6"/>',
     "meaning": '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>',
+    "full": '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
 }
 
 
@@ -325,6 +332,46 @@ def picture_file(stem):
 
 
 PICTURES = SITE / "pictures"
+DEMO = SITE / "demo"
+# Where the example is in the page's files, and the file it starts with.
+DEMO_ROOT, DEMO_START = "/bakery", "src/main.rs"
+# How many bytes the editor is to download, compressed as GitHub Pages sends it, when it is in the site.
+EDITOR_BYTES = None
+
+
+def demo_files():
+    """The example's files by their names in it, in the order the side bar shows them."""
+    return sorted((p.relative_to(DEMO).as_posix() for p in DEMO.rglob("*") if p.is_file()), key=lambda n: (n.count("/") == 0, n))
+
+
+def demo(page):
+    """The live editor: a picture of it until it runs, the example's files to choose, and what to try."""
+    names = [n for n in demo_files() if not n.startswith(".")]
+    if DEMO_START not in names:
+        problem(f"site/demo has no {DEMO_START}, which the demo starts with")
+    chips = "".join(f'<button type="button" data-path="{DEMO_ROOT}/{html.escape(n)}" aria-pressed="{str(n == DEMO_START).lower()}">'
+                    f"{html.escape(n)}</button>" for n in names)
+    dark, light = picture_file("overview-dark") or "", picture_file("overview-light") or ""
+    size = f' data-download="{EDITOR_BYTES}"' if EDITOR_BYTES else ""
+    return f"""<section class="demo" aria-label="NoteBrace in this page" data-root="{DEMO_ROOT}" data-start="{DEMO_ROOT}/{DEMO_START}"{size}>
+<div class="demo-files" role="toolbar" aria-label="Files of the example">{chips}</div>
+<div class="demo-box">
+  <div class="demo-wait">
+    <img class="only-dark" src="{page.root}pictures/{dark}" alt="" width="1920" height="1200">
+    <img class="only-light" src="{page.root}pictures/{light}" alt="" width="1920" height="1200">
+    <div class="demo-state"><button type="button" class="demo-start">{icon("window", 16)} Start the editor here</button><span class="demo-progress" role="status"></span></div>
+  </div>
+</div>
+<div class="demo-actions">
+  <button type="button" data-do="beautify" disabled>{icon("braces", 15)} Beautify</button>
+  <button type="button" data-do="find" disabled>{icon("find", 15)} Find in files</button>
+  <button type="button" data-do="folder" disabled>{icon("open", 15)} Open a folder of yours</button>
+  <button type="button" data-do="full" disabled>{icon("full", 15)} Full screen</button>
+</div>
+<p class="demo-note">This is NoteBrace itself, built for the browser: the same editor, in a page. The files stay in the page; a folder of yours is read
+and written only on this computer. <a href="{link_target(page, "web.html")}">What works in a browser, and how to put it into your own pages</a>.</p>
+</section>
+<script type="module" src="{page.root}demo.js"></script>"""
 
 
 def markdown(page, text):
@@ -378,6 +425,10 @@ def markdown(page, text):
             continue
         if line.startswith("::: schemes"):
             out.append(schemes_gallery(page))
+            i += 1
+            continue
+        if line.startswith("::: demo"):
+            out.append(demo(page))
             i += 1
             continue
         if line.startswith("> "):
@@ -707,7 +758,7 @@ def building_page():
 
 
 MANUAL = [
-    ("Get started", [("index.html", "book"), ("install.html", "download"), ("first-steps.html", "window")]),
+    ("Get started", [("index.html", "book"), ("install.html", "download"), ("first-steps.html", "window"), ("web.html", "globe")]),
     ("Writing and moving", [("going-places.html", "go"), ("definitions.html", "go"), ("carets.html", "carets"), ("finding.html", "find"),
                             ("beautify.html", "braces"), ("typing.html", "type")]),
     ("Files", [("large-files.html", "big"), ("bytes.html", "bytes"), ("files.html", "file"), ("file-types.html", "open"), ("changes.html", "git")]),
@@ -939,8 +990,30 @@ def check_links(out, pages):
                 problem(f"{page.path}: {left} is left in the text")
 
 
+def copy_editor(npm, out):
+    """The npm package's files that the demo loads, into editor/ of the site."""
+    if not (npm / "dist" / "notebrace_web_bg.wasm").is_file():
+        sys.exit(f"{npm} has no dist/notebrace_web_bg.wasm: run packaging/web/build.sh first")
+    (out / "editor").mkdir()
+    for name in ("index.js", "element.js", "worker.js", "package.json", "README.md"):
+        shutil.copy(npm / name, out / "editor" / name)
+    shutil.copytree(npm / "dist", out / "editor" / "dist", ignore=shutil.ignore_patterns("*.d.ts"))
+
+
 def main():
-    out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else SITE / "out"
+    args = sys.argv[1:]
+    npm = None
+    if "--editor" in args:
+        at = args.index("--editor")
+        if at + 1 >= len(args):
+            sys.exit("--editor needs the folder of the npm package, such as packaging/web/npm")
+        npm = pathlib.Path(args[at + 1]).resolve()
+        del args[at:at + 2]
+        wasm = npm / "dist" / "notebrace_web_bg.wasm"
+        if wasm.is_file():
+            global EDITOR_BYTES
+            EDITOR_BYTES = len(gzip.compress(wasm.read_bytes(), 6))
+    out = pathlib.Path(args[0]) if args else SITE / "out"
     if out.exists() and any(out.iterdir()):
         # Only a manual built before is deleted, never a folder named by mistake.
         if not (out / "search" / "entries.json").is_file():
@@ -956,6 +1029,12 @@ def main():
         shutil.copy(SITE / "assets" / name, out / name)
     shutil.copy(REPO / "assets/app-icon/icon.svg", out / "logo.svg")
     shutil.copytree(PICTURES, out / "pictures")
+    shutil.copy(SITE / "assets" / "demo.js", out / "demo.js")
+    (out / "demo").mkdir()
+    files = {f"{DEMO_ROOT}/{name}": (DEMO / name).read_text() for name in demo_files()}
+    (out / "demo" / "files.json").write_text(json.dumps(files, ensure_ascii=False, separators=(",", ":")))
+    if npm:
+        copy_editor(npm, out)
     (out / "search").mkdir()
     for name in ("words.bin", "words.txt"):
         shutil.copy(REPO / "crates/meaning/data" / name, out / "search" / name)

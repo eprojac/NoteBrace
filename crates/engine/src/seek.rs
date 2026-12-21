@@ -4,7 +4,7 @@
 
 use std::ops::Range;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use notebrace_search::find::{Finder, Limits, Pieces, Stop};
 use notebrace_text::{Buffer, Edit};

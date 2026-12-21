@@ -56,9 +56,20 @@ pub fn load(path: &Path, reopen_as: Option<&Encoding>) -> Result<Loaded, FileErr
 /// Whether the file at `path` looks like something other than text. [`load`] says the same of it, but
 /// reads all of it first.
 pub fn looks_binary(path: &Path) -> Result<bool, FileError> {
-    let size = regular_file(path)?.len();
-    let mut start = Vec::new();
-    File::open(path)?.take(SAMPLE as u64).read_to_end(&mut start)?;
+    #[cfg(target_family = "wasm")]
+    let (size, start) = {
+        let (mut start, _) = crate::memory::read_file(&crate::memory::shared(), path, MAX_FILE_SIZE)?;
+        let size = start.len() as u64;
+        start.truncate(SAMPLE);
+        (size, start)
+    };
+    #[cfg(not(target_family = "wasm"))]
+    let (size, start) = {
+        let size = regular_file(path)?.len();
+        let mut start = Vec::new();
+        File::open(path)?.take(SAMPLE as u64).read_to_end(&mut start)?;
+        (size, start)
+    };
     let guess = detect(&start);
     // Every character of UTF-16 has two bytes, or four.
     let odd = !size.is_multiple_of(2) && (guess.encoding == Encoding::UTF16_LE_NO_BOM || guess.encoding == Encoding::UTF16_BE_NO_BOM);
@@ -80,6 +91,14 @@ pub fn read_bytes(path: &Path) -> Result<(Vec<u8>, Stamp), FileError> {
 }
 
 fn read_within(path: &Path, limit: u64) -> Result<(Vec<u8>, Stamp), FileError> {
+    #[cfg(target_family = "wasm")]
+    return crate::memory::read_file(&crate::memory::shared(), path, limit);
+    #[cfg(not(target_family = "wasm"))]
+    read_from_disk(path, limit)
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn read_from_disk(path: &Path, limit: u64) -> Result<(Vec<u8>, Stamp), FileError> {
     let (bytes, meta) = read_settled(path, |file| {
         let size = file.metadata()?.len();
         if size > limit {

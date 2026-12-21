@@ -29,6 +29,15 @@ impl Stamp {
         hash.stamp(meta)
     }
 
+    /// The stamp of a file that holds `bytes` and was modified at `modified`: in memory, where there
+    /// is no metadata.
+    #[cfg(any(target_family = "wasm", test))]
+    pub(crate) fn of_bytes(bytes: &[u8], modified: Option<(i64, u32)>) -> Stamp {
+        let mut hash = ContentHash::default();
+        hash.add(bytes);
+        Stamp { modified, len: hash.len, hash: mix(hash.state, hash.len) }
+    }
+
     /// The file's length in bytes.
     pub fn size(&self) -> u64 {
         self.len
@@ -42,18 +51,23 @@ impl Stamp {
 
 /// The version of the file at `path` now. It reads the whole file, a block at a time.
 pub fn stamp(path: &Path) -> Result<Stamp, FileError> {
-    let (hash, meta) = read_settled(path, |mut file| {
-        let mut hash = ContentHash::default();
-        let mut block = vec![0u8; 64 * 1024];
-        loop {
-            let read = read_block(&mut file, &mut block)?;
-            hash.add(block.get(..read).unwrap_or_default());
-            if read < block.len() {
-                return Ok(hash);
+    #[cfg(target_family = "wasm")]
+    return crate::memory::stamp_file(&crate::memory::shared(), path);
+    #[cfg(not(target_family = "wasm"))]
+    {
+        let (hash, meta) = read_settled(path, |mut file| {
+            let mut hash = ContentHash::default();
+            let mut block = vec![0u8; 64 * 1024];
+            loop {
+                let read = read_block(&mut file, &mut block)?;
+                hash.add(block.get(..read).unwrap_or_default());
+                if read < block.len() {
+                    return Ok(hash);
+                }
             }
-        }
-    })?;
-    Ok(hash.stamp(&meta))
+        })?;
+        Ok(hash.stamp(&meta))
+    }
 }
 
 /// What `read` makes of the file at `path`, and the metadata of that version. A file that is written

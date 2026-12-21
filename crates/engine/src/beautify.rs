@@ -221,7 +221,7 @@ impl Session {
         }
         let (id, rev, sels) = (doc.id, doc.buffer.rev(), v.sels.clone());
         let (tx, wake) = (self.done.0.clone(), self.wake.clone());
-        let started = std::thread::Builder::new().name("beautify".into()).spawn(move || {
+        let started = crate::jobs::background("beautify", move || {
             let _ = tx.send(Done::Beautified { view, doc: id, rev, sels, made: run() });
             wake();
         });

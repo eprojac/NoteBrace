@@ -10,7 +10,8 @@ It is made for reading and correcting as much as for writing: the log an agent l
 printed on one line, the `.env` file you need to open in the middle of a stream.
 
 The [manual](https://eprojac.github.io/NoteBrace/) describes every feature and setting, with pictures, and finds what
-you look for in your own words. Its source is in [site/](site/).
+you look for in your own words. Its source is in [site/](site/). Its first page has the editor itself, built for web
+pages, to try without installing it. See [In a web page](#in-a-web-page).
 
 ## What it does
 
@@ -222,6 +223,30 @@ The environment variable `NOTEBRACE_HOME` names another one. Inside it:
 What is in `User` is JSON, but for the dictionaries; comments and commas at the end are allowed. A change counts as
 soon as the file is saved. A project can be kept in a `.notebrace-project` file with its folders, settings and builds.
 
+## In a web page
+
+The editor also compiles to WebAssembly and runs in a browser: highlighting, Beautify, the side bar with the files of
+a project, Find in Files, several carets, panes, and the key schemes, those of VS Code, Sublime Text and Vim too. Pages show it with the npm package
+`notebrace`, as they would show other code editors:
+
+```js
+import { create } from "notebrace";
+
+const editor = await create(document.getElementById("editor"), { value: "{\"a\":1}", name: "data.json" });
+await editor.format();
+```
+
+or with an element, which shows its text at once and starts the editor when it comes near the screen:
+
+```html
+<script type="module" src="https://eprojac.github.io/NoteBrace/editor/element.js"></script>
+<notebrace-editor name="query.sql" style="height: 240px">select 1;</notebrace-editor>
+```
+
+In Chrome and Edge it opens a folder of the computer and saves into it. A page runs no programs, so there are no
+builds, language servers or Git there. [packaging/web/npm/README.md](packaging/web/npm/README.md) has what pages can
+call, and [docs/web.md](docs/web.md) how it is made.
+
 ## Building it
 
 It needs [Rust](https://rustup.rs) 1.95 or newer, and on Linux a few libraries that
@@ -251,6 +276,7 @@ docker/build.sh try        # installs and uses the Linux packages on Ubuntu and 
 | `crates/meaning` | the search that understands words, with its model |
 | `crates/tools` | snippets, builds, Git, differences between texts, layout of code and data |
 | `crates/files` | encodings, safe writing, watching files, what is kept between runs |
+| `crates/memory` | the files of a web page, which has no disk |
 | `crates/bytes` | files that are not text |
 | `crates/kinds` | which files NoteBrace opens, and who a double click gives them to |
 | `crates/servers` | language servers |
@@ -258,6 +284,7 @@ docker/build.sh try        # installs and uses the Linux packages on Ubuntu and 
 | `crates/engine` | a window's documents, views, panes and project, and all commands; needs no screen |
 | `crates/ui` | the window, drawn with egui |
 | `apps/notebrace`, `apps/notebrace-cli` | the app, and the command `notebrace` |
+| `apps/notebrace-web`, `packaging/web` | the editor in web pages, and its npm package |
 
 The parts above `crates/engine` in this table do not depend on each other, and nothing below `crates/ui` knows about
 a window. The rules and the interfaces are in [docs/architecture.md](docs/architecture.md).

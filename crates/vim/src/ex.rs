@@ -204,6 +204,7 @@ fn take_offset(text: &str) -> Option<(isize, &str)> {
 /// The number at the start, and what comes after it.
 fn take_number(text: &str) -> (Option<isize>, &str) {
     let (number, rest) = text.split_at(text.bytes().take_while(u8::is_ascii_digit).count());
-    let most = 1 << 40;
+    // As far as the numbers of a 32-bit system go, in a web page.
+    let most = isize::try_from(1_i64 << 40).unwrap_or(isize::MAX);
     ((!number.is_empty()).then(|| number.parse::<isize>().map_or(most, |n| n.min(most))), rest)
 }

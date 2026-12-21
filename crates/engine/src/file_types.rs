@@ -220,7 +220,7 @@ impl Session {
 
     fn off_the_window(&self, name: &str, work: impl FnOnce() -> Done + Send + 'static) {
         let (tx, wake) = (self.done.0.clone(), self.wake.clone());
-        let _ = std::thread::Builder::new().name(name.into()).spawn(move || {
+        let _ = crate::jobs::background(name, move || {
             let _ = tx.send(work());
             wake();
         });

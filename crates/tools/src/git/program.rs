@@ -1,4 +1,6 @@
 //! Finding and running the `git` program.
+// A web page has no programs: there `find` says so, and the rest is not used.
+#![cfg_attr(target_family = "wasm", allow(dead_code, unused_imports))]
 
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -30,8 +32,15 @@ fn folders(path: &OsStr) -> impl Iterator<Item = PathBuf> {
     std::env::split_paths(path).filter(|folder| folder.is_absolute()).chain(usual())
 }
 
+/// A web page runs no programs.
+#[cfg(target_family = "wasm")]
+pub(super) fn find() -> Result<&'static Path, String> {
+    Err("A web page cannot run Git, so it shows no changes and no file status.".into())
+}
+
 /// Where Git is, or a message that says it is missing. Only a hit is remembered: it may be installed
 /// while the editor runs.
+#[cfg(not(target_family = "wasm"))]
 pub(super) fn find() -> Result<&'static Path, String> {
     static FOUND: OnceLock<PathBuf> = OnceLock::new();
     if let Some(found) = FOUND.get() {

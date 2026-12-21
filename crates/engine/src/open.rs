@@ -257,7 +257,7 @@ impl Session {
     /// Opens a folder in the side bar.
     pub fn open_folder(&mut self, path: &Path, add: bool) -> Result<(), String> {
         let path = canonical(path).map_err(|e| format!("{}: {e}", path.display()))?;
-        if !path.is_dir() {
+        if !notebrace_files::fs::is_dir(&path) {
             return Err(format!("{} is not a folder", path.display()));
         }
         if !add {
@@ -298,7 +298,7 @@ impl Session {
 
     /// Opens a file, folder or project, as dropped on the window or given to `notebrace`.
     pub fn open_any(&mut self, path: &Path, add: bool) -> Result<(), String> {
-        if path.is_dir() {
+        if notebrace_files::fs::is_dir(path) {
             self.open_folder(path, add || !self.project.folders.is_empty())
         } else if path.extension().is_some_and(|e| e == crate::project::EXTENSION) {
             self.open_project(path)
@@ -589,7 +589,7 @@ impl Session {
     /// Opens the file closed last where it was.
     pub fn reopen_closed(&mut self) -> Result<(), String> {
         while let Some(closed) = self.closed.pop() {
-            if self.doc_with_path(&closed.path).is_some() || !closed.path.exists() {
+            if self.doc_with_path(&closed.path).is_some() || !notebrace_files::fs::exists(&closed.path) {
                 continue;
             }
             self.focused = closed.group.min(self.groups.len().saturating_sub(1));
@@ -703,7 +703,7 @@ fn would_change(path: &Path, mixed_endings: bool) -> bool {
 /// Whether a file that shows as bytes goes on doing so. One that is empty or cannot be read may be
 /// about to be written, and one that is too large cannot be a text here.
 fn stays_bytes(path: &Path) -> bool {
-    let len = std::fs::metadata(path).map_or(0, |m| m.len());
+    let len = notebrace_files::fs::len(path).unwrap_or(0);
     len == 0 || len > notebrace_files::MAX_FILE_SIZE || notebrace_files::looks_binary(path).unwrap_or(true)
 }
 

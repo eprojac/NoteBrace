@@ -101,7 +101,7 @@ fn ten_thousand_carets_type_fast() {
     let text = "word word\n".repeat(5000);
     ed.run("text.insert", json!({"characters": text})).run("caret.set", json!({"offset": 0})).keys("ctrl+super+g");
     assert_eq!(ed.s.current().unwrap().0.sels.len(), 10_000);
-    let start = std::time::Instant::now();
+    let start = web_time::Instant::now();
     ed.type_("x");
     let took = start.elapsed();
     assert!(took.as_millis() < if cfg!(debug_assertions) { 2500 } else { 100 }, "{took:?}");

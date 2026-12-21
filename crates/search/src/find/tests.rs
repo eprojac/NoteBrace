@@ -1,7 +1,7 @@
 #![allow(clippy::single_range_in_vec_init)] // lists of ranges are what is compared here
 
 use std::sync::atomic::AtomicBool;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use super::*;
 

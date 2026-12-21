@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 use std::sync::{Arc, Once};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use notebrace_engine::config::Platform;
 use notebrace_engine::config::keys::Chord;

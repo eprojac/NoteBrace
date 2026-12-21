@@ -3,7 +3,7 @@
 mod common;
 
 use std::io::{Seek, SeekFrom, Write};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use common::{HOME, MAC, Win};
 use egui::{Modifiers, PointerButton, Pos2, Vec2, vec2};

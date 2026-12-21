@@ -1,7 +1,7 @@
 //! Whether a server has read the project, as far as the work it reports tells.
 
 use std::collections::HashSet;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 /// A server that has reported no work for so long has read the project. Between two kinds of work there
 /// are short breaks, and some only begin when they are told of the first file.

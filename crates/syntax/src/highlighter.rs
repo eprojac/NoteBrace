@@ -1,6 +1,6 @@
 //! The tokens of a document, kept up to date with its edits.
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use crate::gap::GapList;
 use crate::lexer::lex_line;

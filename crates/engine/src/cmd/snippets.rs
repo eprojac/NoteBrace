@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashSet};
 use std::ops::Range;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use notebrace_syntax::SymbolKind;
 use notebrace_text::{Buffer, Edit, EditKind, Sel, Selections, indent_len, is_word_char};

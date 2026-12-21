@@ -1,8 +1,8 @@
 ---
 title: Introduction
-description: NoteBrace is a small, fast editor for code and text, written in Rust. It runs on macOS, Windows and Linux, without an account, without telemetry, and without a browser inside.
+description: NoteBrace is a small, fast editor for code and text, written in Rust. It runs on macOS, Windows and Linux, without an account, without telemetry, and without a browser inside. Try it below, in this page.
 ---
-![NoteBrace with a project open: the side bar with the files and their Git status, three tabs, and marks beside the lines that changed since the last commit.](shot:overview)
+::: demo
 
 It opens a file of 300 MB in less than a second, can hide passwords while others watch your screen, and lays out code
 and data with one key. It is made for reading and correcting as much as for writing: the log an agent left behind,
@@ -56,6 +56,12 @@ the JSON a tool printed on one line, the `.env` file you need to open in the mid
 - A terminal. Programs run as [builds](builds.html), and their output shows in a panel.
 - Files for the state of a window. Its tabs come back by themselves.
 - Dragging a tab into another open window. Dragged out of its window, it gets a new one.
+
+## In a web page
+
+The editor above is NoteBrace itself, compiled to WebAssembly: the same highlighting, Beautify, side bar and
+Find in Files, without installing anything. Pages can show it too, as they would show any code editor, from
+npm or from this site. See [In a web page](web.html).
 
 ## Free and open source
 

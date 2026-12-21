@@ -499,7 +499,7 @@ error: could not compile `app` (bin \"app\") due to 1 previous error; 1 warning 
 
     #[test]
     fn large_outputs_and_huge_lines_are_quick() {
-        let started = std::time::Instant::now();
+        let started = web_time::Instant::now();
         let many: String = (1..50_000).map(|i| format!("error: x\n --> src/a.rs:{i}:1\n")).collect();
         assert_eq!(run("Cargo", &many).len(), MAX_PROBLEMS);
         run("npm", &"a:".repeat(2_000_000));

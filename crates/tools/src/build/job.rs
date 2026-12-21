@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf, is_separator};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use super::output::Output;
 use super::quotes::Quote;

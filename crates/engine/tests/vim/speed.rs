@@ -1,6 +1,6 @@
 //! Keys of Vim in large texts answer at once: the slowest press of each kind is measured.
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use super::*;
 

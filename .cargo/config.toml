@@ -2,3 +2,7 @@
 # that is set already stays.
 [env]
 LANG = "C.UTF-8"
+
+# A web page has one thread, and the formatters go deep: their stack is set here (see docs/web.md).
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=-zstack-size=33554432"]

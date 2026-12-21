@@ -213,7 +213,7 @@ pub fn specs() -> Vec<CommandSpec> {
 /// Shows defaults, read only, beside the user's own file, which is made when it is missing.
 fn beside_defaults(s: &mut Session, name: &str, defaults: &str, mine: &Path, start: &str) -> CmdResult {
     let lang = notebrace_syntax::registry().by_key("json").unwrap_or(LangId::PLAIN);
-    std::fs::create_dir_all(mine.parent().unwrap_or(mine)).map_err(CmdError::failed)?;
+    notebrace_files::fs::create_dir_all(mine.parent().unwrap_or(mine)).map_err(CmdError::failed)?;
     let left = s.show_text(name, defaults, lang, true);
     let right = s.open_file(mine, false).map_err(CmdError::Failed)?;
     if s.doc_of(right).is_some_and(|d| d.buffer.is_empty()) {

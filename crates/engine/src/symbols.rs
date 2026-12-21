@@ -5,7 +5,9 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, RwLock, RwLockWriteGuard};
-use std::time::{Duration, Instant, SystemTime};
+use std::time::SystemTime;
+
+use web_time::{Duration, Instant};
 
 use notebrace_search::Wake;
 use notebrace_search::index::FileEntry;
@@ -81,15 +83,27 @@ impl Drop for ProjectSymbols {
 }
 
 fn look(path: &Path) -> Look {
+    #[cfg(target_family = "wasm")]
+    return notebrace_files::memory::shared().meta(path).ok().filter(|m| !m.folder).map(|m| (m.len, m.time()));
+    #[cfg(not(target_family = "wasm"))]
     std::fs::metadata(path).ok().and_then(|m| Some((m.len(), m.modified().ok()?)))
 }
 
 fn read_symbols(path: &Path) -> Option<Vec<Symbol>> {
     let lang = registry().detect(Some(path), "");
-    if lang == LangId::PLAIN || std::fs::metadata(path).ok()?.len() > MAX_FILE {
-        return None;
-    }
-    let text = String::from_utf8(std::fs::read(path).ok()?).ok()?;
+    #[cfg(target_family = "wasm")]
+    let bytes = {
+        let (bytes, meta) = notebrace_files::memory::shared().read(path).ok()?;
+        (lang != LangId::PLAIN && meta.len <= MAX_FILE).then(|| bytes.to_vec())?
+    };
+    #[cfg(not(target_family = "wasm"))]
+    let bytes = {
+        if lang == LangId::PLAIN || std::fs::metadata(path).ok()?.len() > MAX_FILE {
+            return None;
+        }
+        std::fs::read(path).ok()?
+    };
+    let text = String::from_utf8(bytes).ok()?;
     Some(notebrace_syntax::symbols(lang, &TextLines::new(&text)))
 }
 
@@ -167,7 +181,7 @@ impl ProjectSymbols {
             // What is read for the first time is no news.
             let news = quiet.then(|| this.news.clone());
             let gone = std::mem::take(&mut gone);
-            let _ = std::thread::Builder::new().name("symbols".into()).spawn(move || {
+            let _ = crate::jobs::background("symbols", move || {
                 if let Some(news) = &news {
                     // Some may still be there, and only be left out of the list.
                     gone.iter().filter(|path| look(path).is_none()).for_each(|path| note(news, path, Change::Deleted));

@@ -1,0 +1,1 @@
+:root{--crust:#b5651d;--flour:#fdf8f0}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--flour);color:#2b2118}.basket{display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:24px}.basket .total{font-weight:600;color:var(--crust)}@media (max-width:600px){.basket{grid-template-columns:1fr}}

@@ -142,7 +142,7 @@ impl Session {
     pub fn reset_for_user(&mut self, name: &str) -> Result<(), String> {
         let path = settings_file();
         if self.prefs.user.get(name).is_some() {
-            let text = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+            let text = notebrace_files::fs::read_to_string(&path).map_err(|e| e.to_string())?;
             self.write_settings(&notebrace_config::settings::remove(&text, name)?)?;
         }
         self.prefs.window.remove(name);

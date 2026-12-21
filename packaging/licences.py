@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The licences of all the code of others that is compiled into NoteBrace. Run it in the repository.
 
-packaging/licences.py TARGET    prints the texts for a target such as aarch64-apple-darwin, equal ones once
+packaging/licences.py TARGET    prints the texts for a target such as aarch64-apple-darwin, equal ones once;
+                                wasm32-unknown-unknown is the editor for web pages
 packaging/licences.py --list    writes the list of packages in THIRD-PARTY.md anew
 packaging/licences.py --check   fails when that list is out of date
 """
@@ -13,10 +14,13 @@ import sys
 from pathlib import Path
 
 APPS = {"notebrace", "notebrace-cli"}
+# The editor for web pages is a program of its own, with other packages.
+WEB = "wasm32-unknown-unknown"
+WEB_APPS = {"notebrace-web"}
 NAMES = re.compile(r"^(licen[sc]e|copying|copyright|notice|unlicense)", re.IGNORECASE)
 # What has such a name and is no licence text, and where the texts are not about what is built.
 CODE = {".rs", ".toml", ".py"}
-SYSTEMS = {"macOS": "aarch64-apple-darwin", "Linux": "x86_64-unknown-linux-gnu", "Windows": "x86_64-pc-windows-gnu"}
+SYSTEMS = {"macOS": "aarch64-apple-darwin", "Linux": "x86_64-unknown-linux-gnu", "Windows": "x86_64-pc-windows-gnu", "the web": WEB}
 START, END = "<!-- packages -->", "<!-- end of packages -->"
 NOT_BUILT = {"tests", "benches", "examples", "assets", "docs", "target"}
 # The licence files of packages that come without one, from their repositories: see its README.md.
@@ -56,11 +60,12 @@ def kept(package):
     return sorted(p for p in folder.iterdir() if p.is_file()) if folder and folder.is_dir() else []
 
 
-def compiled_in(data):
+def compiled_in(data, target):
     """The packages the programs contain: what they depend on, without what only builds or tests them."""
     packages = {p["id"]: p for p in data["packages"]}
     nodes = {n["id"]: n for n in data["resolve"]["nodes"]}
-    todo = [i for i, p in packages.items() if p["name"] in APPS]
+    apps = WEB_APPS if target == WEB else APPS
+    todo = [i for i, p in packages.items() if p["name"] in apps]
     used = set(todo)
     while todo:
         for dep in nodes[todo.pop()]["deps"]:
@@ -79,7 +84,7 @@ def print_texts(target: str):
     # Names of people need it, and Windows would take another encoding by itself.
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     by_text, without = {}, []
-    for package in compiled_in(metadata(target)):
+    for package in compiled_in(metadata(target), target):
         licence = package["license"] or "see below"
         name = f"{package['name']} {package['version']} ({licence})"
         found = texts(Path(package["manifest_path"]).parent, licence)
@@ -107,7 +112,7 @@ def with_list(page: str) -> str:
     """THIRD-PARTY.md with the packages of all systems between its two marks."""
     systems = {}
     for system, target in SYSTEMS.items():
-        for package in compiled_in(metadata(target)):
+        for package in compiled_in(metadata(target), target):
             if package["source"].startswith("registry+"):
                 key = (package["name"], package["version"], (package["license"] or "").replace("/", " OR "))
                 systems.setdefault(key, []).append(system)
@@ -132,7 +137,7 @@ def main():
         missing = sorted({
             f"{package['name']} {package['version']}, {package['repository']}"
             for target in SYSTEMS.values()
-            for package in compiled_in(metadata(target))
+            for package in compiled_in(metadata(target), target)
             if not texts(Path(package["manifest_path"]).parent, package["license"] or "") and not kept(package)
         })
         if missing:

@@ -267,7 +267,7 @@ mod tests {
 
     #[test]
     fn hostile_nesting_ends_quickly() {
-        let started = std::time::Instant::now();
+        let started = web_time::Instant::now();
         expand(&"${folder:".repeat(200_000), &vars(&[]));
         expand(&"${file:${x".repeat(200_000), &vars(&[("file", "F")]));
         assert!(started.elapsed().as_secs() < 5);

@@ -89,7 +89,9 @@ pub fn duplicate(path: &Path) -> Result<PathBuf, FileError> {
 pub fn reveal(path: &Path) -> Result<(), FileError> {
     #[cfg(windows)]
     return reveal_in_explorer(path, std::env::var_os("SystemRoot"));
-    #[cfg(not(windows))]
+    #[cfg(target_family = "wasm")]
+    return Err(FileError::Io(format!("A web page cannot show {} in a file manager", path.display())));
+    #[cfg(not(any(windows, target_family = "wasm")))]
     {
         fs::symlink_metadata(path)?;
         craft_platform::open::reveal(path).map_err(|e| FileError::Io(crate::error::sentence(&e)))

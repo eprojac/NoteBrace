@@ -52,6 +52,15 @@ fn killer(leader: u32) -> Command {
     command
 }
 
+/// A browser page starts no programs, so there is nothing to end.
+#[cfg(not(any(unix, windows)))]
+fn killer(_leader: u32) -> Command {
+    Command::new("kill")
+}
+
+#[cfg(not(any(unix, windows)))]
+fn own_group(_command: &mut Command) {}
+
 #[cfg(windows)]
 fn killer(leader: u32) -> Command {
     let mut command = Command::new("taskkill");
@@ -77,7 +86,7 @@ fn own_group(command: &mut Command) {
 mod tests {
     use super::*;
     use std::io::Read;
-    use std::time::{Duration, Instant};
+    use web_time::{Duration, Instant};
 
     /// Says something and lives on for a while, as does another one it has started.
     fn two() -> Command {

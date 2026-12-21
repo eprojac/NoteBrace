@@ -271,16 +271,16 @@ fn references(s: &Session, name: &str) -> (Vec<Place>, bool) {
     };
     let mut places: Vec<Place> = open.iter().flat_map(|(p, t)| find(p, t)).collect();
     let files = s.bg.files();
-    let deadline = std::time::Instant::now() + std::time::Duration::from_millis(1500);
+    let deadline = web_time::Instant::now() + std::time::Duration::from_millis(1500);
     for f in files.iter().filter(|f| !open.iter().any(|(p, _)| *p == f.path)) {
-        if places.len() > MOST || std::time::Instant::now() > deadline {
+        if places.len() > MOST || web_time::Instant::now() > deadline {
             return (places, false);
         }
         let languages = notebrace_syntax::registry();
         let is_code = !crate::spell::is_prose_language(&languages.get(languages.detect(Some(&f.path), "")).key);
         if is_code
-            && std::fs::metadata(&f.path).is_ok_and(|m| m.len() <= 2_000_000)
-            && let Ok(text) = std::fs::read_to_string(&f.path)
+            && notebrace_files::fs::len(&f.path).is_ok_and(|len| len <= 2_000_000)
+            && let Ok(text) = notebrace_files::fs::read_to_string(&f.path)
         {
             places.extend(find(&f.path, &text));
         }

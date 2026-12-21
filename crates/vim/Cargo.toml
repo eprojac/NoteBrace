@@ -11,6 +11,7 @@ description = "Modes, motions, operators and the command line of Vim, for any te
 workspace = true
 
 [dependencies]
+web-time.workspace = true
 notebrace-text.workspace = true
 notebrace-config.workspace = true
 serde_json.workspace = true

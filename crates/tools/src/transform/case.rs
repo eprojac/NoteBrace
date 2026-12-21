@@ -199,7 +199,7 @@ mod tests {
 
     #[test]
     fn one_long_line_takes_linear_time() {
-        let started = std::time::Instant::now();
+        let started = web_time::Instant::now();
         assert!(snake(&"fooBar_".repeat(300_000)).len() > 2_000_000);
         snake(&"_".repeat(1_000_000));
         snake(&"A".repeat(1_000_000));

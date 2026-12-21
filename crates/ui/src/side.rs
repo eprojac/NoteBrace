@@ -85,15 +85,12 @@ fn natural(a: &str, b: &str) -> Ordering {
 }
 
 fn read(path: &Path, root: &Path, hide: &Exclude) -> Listing {
-    let mut out: Listing = std::fs::read_dir(path)
+    let mut out: Listing = notebrace_files::fs::list(path)
         .into_iter()
         .flatten()
-        .flatten()
-        .filter_map(|e| {
-            let path = e.path();
-            let name = e.file_name().to_string_lossy().into_owned();
+        .filter_map(|(path, folder)| {
+            let name = path.file_name()?.to_string_lossy().into_owned();
             let rel = path.strip_prefix(root).ok()?.to_string_lossy().replace('\\', "/");
-            let folder = path.is_dir();
             let hidden = if folder { hide.folder(&rel) } else { hide.file(&rel) };
             (!hidden).then_some((name, path, folder))
         })

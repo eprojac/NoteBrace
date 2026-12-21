@@ -11,6 +11,7 @@ description = "Fuzzy matching, find and replace, the project file index and find
 workspace = true
 
 [dependencies]
+web-time.workspace = true
 fancy-regex.workspace = true
 regex.workspace = true
 regex-automata.workspace = true
@@ -22,3 +23,6 @@ log.workspace = true
 [dev-dependencies]
 tempfile.workspace = true
 
+# In a web page the project's files are in memory.
+[target.'cfg(target_family = "wasm")'.dependencies]
+notebrace-memory.workspace = true

@@ -21,6 +21,7 @@ notebrace-files = { path = "crates/files" }
 notebrace-bytes = { path = "crates/bytes" }
 notebrace-config = { path = "crates/config" }
 notebrace-meaning = { path = "crates/meaning" }
+notebrace-memory = { path = "crates/memory" }
 notebrace-kinds = { path = "crates/kinds" }
 notebrace-vim = { path = "crates/vim" }
 notebrace-servers = { path = "crates/servers" }
@@ -48,6 +49,8 @@ thiserror = "2"
 log = "0.4"
 chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
 unicode-segmentation = "1"
+# std::time where there is a clock, the browser's in a web page, where std::time has none.
+web-time = "1.1"
 unicode-width = "0.2"
 unicode-normalization = "0.1"
 regex = { version = "1", default-features = false, features = ["std", "unicode", "perf"] }
@@ -56,7 +59,8 @@ fancy-regex = "0.16"
 memchr = "2"
 ropey = { version = "1.6", default-features = false, features = ["simd"] }
 ignore = "0.4"
-similar = "2"
+# With its deadline on the clock web_time gives: std's, or the browser's in a web page.
+similar = { version = "2", features = ["wasm32_web_time"] }
 encoding_rs = "0.8"
 chardetng = "1"
 tempfile = "3"
@@ -110,6 +114,15 @@ lto = "thin"
 codegen-units = 16
 debug = 0
 strip = "symbols"
+
+# The web build (packaging/web/build.sh): small before fast. The names of functions stay in the module, for
+# a crash report in the browser's console; the build script takes them out unless KEEP_NAMES=1.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = "debuginfo"
 
 # The egui and winit forks WordCraft is built with; Cargo does not carry patches over to dependents.
 [patch.crates-io]

@@ -67,7 +67,7 @@ pub struct Insertion {
     /// The editor did something else than to type the character.
     helped: bool,
     /// When the first key of two that leave insert mode was typed, and `indented` as it was before.
-    half: Option<(std::time::Instant, bool)>,
+    half: Option<(web_time::Instant, bool)>,
     /// The columns of indentation that `^` and Ctrl-D took away, for the next line that Enter begins.
     restore: Option<usize>,
     /// The last key, which may be `0` or `^` before Ctrl-D.
@@ -345,7 +345,7 @@ impl Ed<'_> {
         if key == *first {
             let indented = self.insertion.indented;
             self.typed_key(key)?;
-            self.insertion.half = Some((std::time::Instant::now(), indented));
+            self.insertion.half = Some((web_time::Instant::now(), indented));
             return Ok(true);
         }
         Ok(false)

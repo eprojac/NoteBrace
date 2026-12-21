@@ -32,9 +32,15 @@ pub use places::Places;
 const LONGEST: usize = 10_000_000;
 /// The libraries go into what is nested by calling themselves, so they get a thread with this much stack.
 /// [`too_deep`] knows what is enough for them.
+#[cfg(not(target_family = "wasm"))]
 const STACK: usize = 512 << 20;
 /// A text that is still not at rest after this many rounds never will be.
 const ROUNDS: usize = 6;
+
+/// In a web page: runs the work it is given so that running out of stack, which the browser decides,
+/// ends only that work. False when it did. The page sets it before anything is laid out.
+#[cfg(target_family = "wasm")]
+pub static STACK_GUARD: std::sync::OnceLock<fn(&mut dyn FnMut()) -> bool> = std::sync::OnceLock::new();
 
 const CHANGED: &str = "laying it out would change what the code says here";
 const TOO_DEEP: &str = "this is nested too deeply";
@@ -214,11 +220,24 @@ fn with_plain_lines(
     }
     let shorter = |at: usize| at - text.get(..at).map_or(0, |t| t.matches('\r').count() + mark.len().min(t.len()));
     let ranges = ranges.iter().map(|r| shorter(r.start)..shorter(r.end)).collect();
-    let done = std::thread::scope(|scope| {
+    // A web page has one thread, whose stack is set where the editor is built for it.
+    #[cfg(target_family = "wasm")]
+    let laid = {
+        let (mut job, mut laid) = (Some((lay, ranges)), None);
+        let mut work = || laid = job.take().map(|(lay, ranges)| lay(&plain, ranges));
+        match STACK_GUARD.get() {
+            Some(guard) => _ = guard(&mut work),
+            None => work(),
+        }
+        laid.unwrap_or_else(|| Err(Trouble::nowhere(TOO_DEEP)))
+    };
+    #[cfg(not(target_family = "wasm"))]
+    let laid = std::thread::scope(|scope| {
         let thread = std::thread::Builder::new().name("layout".into()).stack_size(STACK);
         thread.spawn_scoped(scope, || lay(&plain, ranges)).ok()?.join().ok()
     });
-    let laid = done.unwrap_or_else(|| Err(Trouble::nowhere("the formatter has a mistake of its own and cannot read this text")));
+    #[cfg(not(target_family = "wasm"))]
+    let laid = laid.unwrap_or_else(|| Err(Trouble::nowhere("the formatter has a mistake of its own and cannot read this text")));
     let laid = laid.map_err(|trouble| {
         let longer = |at: usize| mark.len() + at + if windows { plain.get(..at).map_or(0, |t| t.matches('\n').count()) } else { 0 };
         Trouble { at: trouble.at.map(longer), why: trouble.why }
@@ -244,7 +263,8 @@ fn settle(text: &str, lay: impl Fn(&str) -> Result<Laid, Trouble>) -> Result<Lai
 /// The folders in which a program for the language is looked for. The first time this asks the shell of the
 /// user, which takes a moment.
 fn program_path(code: Code) -> OsString {
-    if code.may_start_a_program() { crate::build::search_path() } else { OsString::new() }
+    // A web page starts no programs.
+    if code.may_start_a_program() && !cfg!(target_family = "wasm") { crate::build::search_path() } else { OsString::new() }
 }
 
 /// Lays out the text once and compares. A program is looked for in the folders of `path`.
@@ -294,7 +314,8 @@ fn same_code(old: &str, new: &str, code: Code, style: &Style, by: Option<&str>) 
 /// Finds a place that is nested deeper, or has more parts without a `;` or a `,`, than a library can take.
 /// This is a count of brackets and not exact, which it does not have to be: nobody writes such code.
 fn too_deep(text: &str, longest_chain: usize) -> Result<(), Trouble> {
-    const DEEPEST: usize = 1_000;
+    // The stack of a browser takes less.
+    const DEEPEST: usize = if cfg!(target_family = "wasm") { 200 } else { 1_000 };
     let bytes = text.as_bytes();
     let mut parts = vec![0usize];
     let (mut at, mut in_word) = (0, false);

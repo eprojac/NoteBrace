@@ -4,7 +4,7 @@ use std::io::{Read, Write};
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 /// Why a helper process gave no result.
 #[derive(Debug, PartialEq)]
@@ -140,6 +140,9 @@ pub(crate) fn own_group(command: &mut Command) {
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         std::os::windows::process::CommandExt::creation_flags(command, CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW);
     }
+    // A browser page starts no programs.
+    #[cfg(not(any(unix, windows)))]
+    let _ = command;
 }
 
 /// A program that comes with Windows, by its full path: a file of the same name elsewhere is not

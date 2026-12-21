@@ -281,7 +281,7 @@ fn indentation_rules_see_what_opens_and_closes_a_block() {
 fn the_registry_is_there_at_once() {
     // Built by whichever test came first; afterwards it costs nothing.
     registry();
-    let started = std::time::Instant::now();
+    let started = web_time::Instant::now();
     for _ in 0..1000 {
         registry().detect(Some(Path::new("/a/b.rs")), "");
     }

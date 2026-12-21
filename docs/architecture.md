@@ -10,6 +10,7 @@ all run the same commands.
 | 0 | `syntax` | Line lexer, language definitions, live highlighter, symbols |
 | 0 | `search` | Fuzzy matching, find and replace, project file index, find in files |
 | 0 | `tools` | Snippets, build recipes, git, line diff, whole-text transforms |
+| 0 | `memory` | The files of a web page: a tree in memory that `files` and `search` use there in place of the disk |
 | 0 | `files` | Reading and encodings, crash-safe writing (from WordCraft), a store for unsaved text, file watching |
 | 0 | `bytes` | Files of any size as bytes: reading, searching, readable parts, what is where, what bytes mean |
 | 0 | `config` | Settings, key bindings, colour schemes, interface theme |
@@ -20,8 +21,10 @@ all run the same commands.
 | 2 | `engine` | `Session`: documents, views, groups, projects, and the command registry |
 | 3 | `ui` | The egui front end |
 | app | `notebrace`, `notebrace-cli` | The desktop app and the `notebrace` command line |
+| app | `notebrace-web` | The editor in a web page, compiled to WebAssembly ([web.md](web.md)) |
 
-Layer 0 crates do not depend on each other. Nothing below `ui` depends on egui or a window.
+Layer 0 crates do not depend on each other, except on `memory`, which depends on nothing. Nothing below `ui`
+depends on egui or a window.
 
 ## Rules
 
@@ -35,7 +38,11 @@ Layer 0 crates do not depend on each other. Nothing below `ui` depends on egui o
 - Own work: code, texts, icons, colour schemes and file formats are written for this project or come
   under the licences in [NOTICE](../NOTICE). Nothing is copied from other products.
 - Background work runs on a thread, reports through a channel, calls the `wake` callback it was
-  given, and stops when its handle is dropped.
+  given, and stops when its handle is dropped. In a web page, which has one thread, it runs at once and
+  reports the same way ([web.md](web.md)).
+- Code that touches the disk, the clock, threads or programs has a branch for `target_family = "wasm"`
+  where the browser does not have them. Times come from `web_time`, which is the standard library's on a
+  desktop.
 
 ## Contracts
 
@@ -326,7 +333,11 @@ pub mod watch { pub struct Watcher; pub enum Change { Changed(PathBuf), Removed(
     impl Watcher { pub fn new(wake: Wake) -> Watcher; pub fn set_files(&mut self, Vec<PathBuf>); pub fn set_folders(&mut self, Vec<PathBuf>); pub fn poll(&mut self) -> Vec<Change>; } }
 pub mod ops { pub fn create_file, create_folder, rename, duplicate, trash: fn(..) -> Result<PathBuf, FileError>; pub fn reveal(path: &Path) -> Result<(), FileError>; }
 pub mod control_key { .. } // from WordCraft's control-key crate, renamed
+pub mod fs { pub fn read_to_string, create_dir_all, exists, is_dir, is_file, len, list } // the standard library's on a desktop, notebrace_memory in a web page
 ```
+
+In a web page `load`, `save`, `stamp` and `fs` read and write `notebrace_memory::shared()`, and
+`Watcher::poll` reports what the page put there or took away since it last looked.
 
 ### `notebrace_bytes`
 

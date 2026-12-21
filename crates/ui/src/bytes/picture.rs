@@ -88,10 +88,15 @@ impl Picture {
         if self.read.as_ref().is_none_or(|(of, _)| !Arc::ptr_eq(of, source)) {
             let (send, receive) = channel();
             let (of, wake, most) = (source.clone(), wake.clone(), ui.input(|i| i.max_texture_side).min(8192));
-            let _ = std::thread::Builder::new().name("picture".into()).spawn(move || {
+            let work = move || {
                 let _ = send.send(read(&of, most));
                 wake();
-            });
+            };
+            // A web page has one thread.
+            #[cfg(target_family = "wasm")]
+            work();
+            #[cfg(not(target_family = "wasm"))]
+            let _ = std::thread::Builder::new().name("picture".into()).spawn(work);
             self.read = Some((source.clone(), State::Reading(receive)));
             self.moved = Vec2::ZERO;
         }

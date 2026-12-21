@@ -6,7 +6,7 @@ mod common;
 mod fake;
 
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use common::Ed;
 use fake::{Fake, until};

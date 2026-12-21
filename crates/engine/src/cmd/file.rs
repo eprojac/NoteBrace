@@ -38,7 +38,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 return OK;
             };
             let path = PathBuf::from(path);
-            if path.is_dir() {
+            if notebrace_files::fs::is_dir(&path) {
                 return s.open_folder(&path, p::flag(a, "add")).map_err(fail).and(OK);
             }
             if p::str(a, "path").is_some_and(|x| x.ends_with(&format!(".{}", crate::project::EXTENSION))) {
@@ -341,7 +341,7 @@ fn sibling(path: &Path) -> Option<PathBuf> {
     const ENDINGS: &[&str] = &["h", "hpp", "hh", "hxx", "c", "cpp", "cc", "cxx", "m", "mm", "html", "ts", "js", "css", "scss"];
     let own = path.extension()?.to_str()?.to_lowercase();
     let at = ENDINGS.iter().position(|e| *e == own)?;
-    (1..ENDINGS.len()).filter_map(|i| ENDINGS.get((at + i) % ENDINGS.len())).map(|e| path.with_extension(e)).find(|p| p.is_file())
+    (1..ENDINGS.len()).filter_map(|i| ENDINGS.get((at + i) % ENDINGS.len())).map(|e| path.with_extension(e)).find(|p| notebrace_files::fs::is_file(p))
 }
 
 /// Goes to the tab `by` places further in the group of the one in front, round its ends.

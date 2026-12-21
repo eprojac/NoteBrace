@@ -15,6 +15,14 @@ cargo clippy --workspace --all-targets -- -D warnings
 packaging/check-names.sh
 ```
 
+A change that touches files, time, threads or programs also builds for web pages, which have none of their own
+([docs/web.md](docs/web.md)). GitHub checks that too:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo clippy -p notebrace-web --target wasm32-unknown-unknown -- -D warnings
+```
+
 To try a build without touching your own settings, give it another folder for them:
 
 ```sh

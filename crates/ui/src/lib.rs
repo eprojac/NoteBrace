@@ -2,7 +2,7 @@
 //! See "The window" in `docs/architecture.md` for what the host around it does.
 
 use std::collections::{HashMap, VecDeque};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use egui::{Align2, Color32, Event, EventFilter, Id, ImeEvent, Rect, Sense, Stroke, pos2, vec2};
 use notebrace_config::keys::{Chord, Key, KeyScheme, Mods};
@@ -119,6 +119,7 @@ impl Ui {
     /// Gives `ctx` the fonts. Once for each egui context, before the first pass.
     pub fn install(ctx: &egui::Context) {
         ctx.set_fonts(theme::fonts("").0);
+        #[cfg(not(target_family = "wasm"))]
         ctx.add_font_provider(std::sync::Arc::new(egui_system_font_provider::SystemFontProvider::new()));
         ctx.options_mut(|o| {
             o.zoom_with_keyboard = false;

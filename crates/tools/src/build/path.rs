@@ -79,7 +79,7 @@ mod tests {
     fn a_shell_that_hangs_or_is_missing_gives_nothing() {
         let dir = tempfile::tempdir().unwrap();
         let shell = fake_shell(dir.path(), "sleep 30");
-        let started = std::time::Instant::now();
+        let started = web_time::Instant::now();
         assert_eq!(ask(&shell, Duration::from_millis(200)), None);
         assert!(started.elapsed() < Duration::from_secs(10));
         assert_eq!(ask(Path::new("/no/such/shell"), TIMEOUT), None);

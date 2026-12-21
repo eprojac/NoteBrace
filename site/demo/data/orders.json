@@ -1,0 +1,1 @@
+{"date":"2026-12-21","orders":[{"customer":"Ada","paid":true,"items":[{"name":"rye loaf","count":2,"price":4.2},{"name":"bun","count":6,"price":0.9}]},{"customer":"Linus","paid":true,"items":[{"name":"bun","count":12,"price":0.9}]},{"customer":"Grace","paid":false,"items":[{"name":"croissant","count":4,"price":1.6}]}]}

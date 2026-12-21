@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use super::parse::{Node, StopNode};
 use super::transform::Transform;
@@ -473,7 +473,7 @@ mod tests {
 
     #[test]
     fn large_bodies_take_linear_time() {
-        let started = std::time::Instant::now();
+        let started = web_time::Instant::now();
         let body = "    $A $1 ${2:x} \\$\n".repeat(100_000);
         assert!(expand(&body).text.len() >= 1_000_000);
         let one_line = format!("{}{}", " ".repeat(500_000), "$A".repeat(250_000));

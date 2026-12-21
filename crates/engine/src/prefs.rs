@@ -76,7 +76,7 @@ pub fn folder(name: &str) -> PathBuf {
 
 /// A settings file's value. A missing file is empty; a broken one is reported and left out.
 fn read_value(path: &Path, problems: &mut Vec<String>) -> Value {
-    let Ok(text) = std::fs::read_to_string(path) else { return Value::Null };
+    let Ok(text) = notebrace_files::fs::read_to_string(path) else { return Value::Null };
     settings::parse(&text).unwrap_or_else(|e| {
         problems.push(format!("{}: {e}", path.file_name().unwrap_or_default().to_string_lossy()));
         Value::Null
@@ -85,7 +85,7 @@ fn read_value(path: &Path, problems: &mut Vec<String>) -> Value {
 
 fn user_bindings(platform: Platform, problems: &mut Vec<String>) -> Vec<Binding> {
     let path = keys_file(platform);
-    let Ok(text) = std::fs::read_to_string(&path) else { return Vec::new() };
+    let Ok(text) = notebrace_files::fs::read_to_string(&path) else { return Vec::new() };
     let (bindings, wrong) = keys::parse(&text, platform);
     problems.extend(wrong.into_iter().map(|p| format!("keys: {p}")));
     bindings
@@ -106,7 +106,7 @@ fn macros() -> Vec<String> {
 /// The entries of `palette.json`: `[{"title": "…", "run": "…", "with": {…}, "platform": "…"}]`.
 /// Nothing when the file is broken.
 fn entries(platform: Platform, problems: &mut Vec<String>) -> Option<Vec<(String, String, Value)>> {
-    let Ok(text) = std::fs::read_to_string(palette_file()) else { return Some(Vec::new()) };
+    let Ok(text) = notebrace_files::fs::read_to_string(&palette_file()) else { return Some(Vec::new()) };
     let list = match settings::parse_any(&text) {
         Ok(Some(Value::Array(list))) => list,
         Ok(None) => Vec::new(),
@@ -217,7 +217,7 @@ impl Prefs {
     fn read_languages(&mut self, problems: &mut Vec<String>) {
         for language in registry().languages() {
             let path = language_file(language.id);
-            if !path.exists() {
+            if !notebrace_files::fs::exists(&path) {
                 self.by_language.remove(&language.id);
                 continue;
             }
@@ -400,7 +400,7 @@ impl Session {
     /// Writes a setting to the user's file, keeping its comments.
     pub fn set_for_user(&mut self, name: &str, value: &Value) -> Result<(), String> {
         let path = settings_file();
-        let text = std::fs::read_to_string(&path).unwrap_or_else(|_| "{\n}\n".into());
+        let text = notebrace_files::fs::read_to_string(&path).unwrap_or_else(|_| "{\n}\n".into());
         self.write_settings(&settings::set(&text, name, value)?)?;
         self.prefs.window.remove(name);
         self.reload_prefs();
@@ -408,7 +408,7 @@ impl Session {
     }
 
     pub(crate) fn write_settings(&self, text: &str) -> Result<(), String> {
-        std::fs::create_dir_all(dirs::user()).map_err(|e| e.to_string())?;
+        notebrace_files::fs::create_dir_all(&dirs::user()).map_err(|e| e.to_string())?;
         let options =
             notebrace_files::SaveOptions { encoding: notebrace_files::Encoding::UTF8, line_ending: notebrace_files::LineEnding::Unix, expect: None };
         notebrace_files::save(&settings_file(), text, &options).map(|_| ()).map_err(|e| e.to_string())

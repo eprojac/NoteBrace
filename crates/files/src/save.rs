@@ -64,11 +64,17 @@ pub fn encode<'a>(text: &'a str, encoding: &Encoding, line_ending: LineEnding) -
 
 /// [`save`] for bytes that are ready to be written. New files get the usual permissions.
 pub fn write_bytes(path: &Path, bytes: &[u8], expect: Option<&Stamp>) -> Result<Stamp, FileError> {
+    #[cfg(target_family = "wasm")]
+    return crate::memory::write_file(&mut crate::memory::shared(), path, bytes, expect);
+    #[cfg(not(target_family = "wasm"))]
     write_with(&RealFs, path, bytes, expect, document())
 }
 
 /// Writes a file of the app's own: a new one is readable by this user only.
 pub(crate) fn write_private(path: &Path, bytes: &[u8]) -> Result<Stamp, FileError> {
+    #[cfg(target_family = "wasm")]
+    return crate::memory::write_file(&mut crate::memory::shared(), path, bytes, None);
+    #[cfg(not(target_family = "wasm"))]
     write_with(&RealFs, path, bytes, None, WriteOptions::default().with_new_file_permissions(NewFilePermissions::Private))
 }
 

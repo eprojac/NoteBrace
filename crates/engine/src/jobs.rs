@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use notebrace_config::Settings;
 use notebrace_files::Encoding;
@@ -251,6 +251,19 @@ impl Background {
 }
 
 /// What the side bar, the index and searches leave out.
+/// Runs `work` on a thread of its own. A web page has none: there it runs at once, and what it sends
+/// is taken at the next tick, as from a thread.
+pub(crate) fn background(name: &str, work: impl FnOnce() + Send + 'static) -> std::io::Result<()> {
+    #[cfg(target_family = "wasm")]
+    return {
+        let _ = name;
+        work();
+        Ok(())
+    };
+    #[cfg(not(target_family = "wasm"))]
+    std::thread::Builder::new().name(name.into()).spawn(work).map(drop)
+}
+
 pub fn scan_options(project: &Project, s: &Settings) -> ScanOptions {
     let mut file_exclude = s.hidden_files.clone();
     let mut folder_exclude = s.hidden_folders.clone();
@@ -315,7 +328,7 @@ impl Session {
         };
         let Some(path) = doc.path.clone() else { return };
         let (tx, wake, encoding) = (self.done.0.clone(), self.wake.clone(), doc.encoding.clone());
-        let _ = std::thread::Builder::new().name("baseline".into()).spawn(move || {
+        let _ = crate::jobs::background("baseline", move || {
             let text = git::repo_root(&path)
                 .and_then(|root| git::head_text(&root, &path).ok().flatten())
                 .map(|bytes| notebrace_files::decode(bytes, Some(&encoding)).text);
@@ -471,7 +484,7 @@ impl Session {
         let Some(root) = git.root.clone() else { return };
         git.busy = true;
         let (tx, wake) = (self.done.0.clone(), self.wake.clone());
-        let _ = std::thread::Builder::new().name("git".into()).spawn(move || {
+        let _ = crate::jobs::background("git", move || {
             let status = git::status(&root).unwrap_or_default();
             let _ = tx.send(Done::Git { branch: git::branch(&root), status, root });
             wake();
@@ -485,7 +498,7 @@ impl Session {
             doc.diffing = true;
             let (old, new, rev) = (doc.baseline_text(), doc.buffer.text(), doc.buffer.rev());
             let (tx, wake) = (self.done.0.clone(), self.wake.clone());
-            let _ = std::thread::Builder::new().name("diff".into()).spawn(move || {
+            let _ = crate::jobs::background("diff", move || {
                 let _ = tx.send(Done::Hunks { doc: id, rev, hunks: diff::hunks(&old, &new) });
                 wake();
             });
@@ -499,7 +512,7 @@ impl Session {
             doc.listing = true;
             let (text, rev, lang) = (doc.buffer.clone(), doc.buffer.rev(), doc.lang());
             let (tx, wake) = (self.done.0.clone(), self.wake.clone());
-            let _ = std::thread::Builder::new().name("symbols".into()).spawn(move || {
+            let _ = crate::jobs::background("symbols", move || {
                 let symbols = Arc::new(notebrace_syntax::symbols(lang, &BufferLines(&text)));
                 let _ = tx.send(Done::Symbols { doc: id, rev, lang, symbols });
                 wake();

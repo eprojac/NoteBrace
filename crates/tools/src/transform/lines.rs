@@ -252,7 +252,7 @@ mod tests {
     #[test]
     fn a_large_text_sorts_quickly() {
         let text: String = (0..300_000u64).map(|i| format!("line {}\n", i.wrapping_mul(7_919) % 300_007)).collect();
-        let started = std::time::Instant::now();
+        let started = web_time::Instant::now();
         sort(&text, |o| o.numeric = true);
         assert!(started.elapsed().as_secs() < 8);
     }
