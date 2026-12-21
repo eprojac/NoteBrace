@@ -19,7 +19,8 @@ let source = WASM;
 /**
  * Starts fetching and compiling the editor, and answers when it can be used. Every later call answers the
  * same promise, so a page can call it early, such as when the pointer nears a button that opens an editor.
- * `onProgress(loaded, total)` hears the bytes as they come; `total` is 0 when the server does not say.
+ * `onProgress(loaded, total)` hears the bytes as they come, unpacked; `total` is 0 when the server does not
+ * say, or sends them compressed.
  */
 export function preload({ wasm = WASM, onProgress } = {}) {
   if (!compiled) source = new URL(wasm, location.href);

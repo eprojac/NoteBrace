@@ -146,6 +146,9 @@ module. Call it early, such as when the pointer nears a button that opens an edi
 preload({ onProgress: (loaded, total) => bar.update(loaded, total) });
 ```
 
+`loaded` counts the bytes after the browser unpacked them. `total` is 0 when the server sends them compressed, as
+GitHub Pages and most servers do: then count against the size of `dist/notebrace_web_bg.wasm`, about 20 MB.
+
 A server should send `.wasm` files as `application/wasm`, or the module is compiled only after it has all come.
 With a bundler, keep `dist/` beside `index.js`, or pass the module's address as `wasm`.
 

@@ -7,7 +7,10 @@ export interface Disposable {
 export interface LoadOptions {
   /** Where notebrace_web_bg.wasm is, when it is not beside index.js in dist/. */
   wasm?: string | URL;
-  /** Hears the bytes of the module as they come, on the first call; `total` is 0 when the server does not say. */
+  /**
+   * Hears the bytes of the module as they come, on the first call. `loaded` counts them unpacked; `total` is 0
+   * when the server does not say, or sends them compressed, as most do (about 20 MB unpacked, 8 MB sent).
+   */
   onProgress?: (loaded: number, total: number) => void;
 }
 

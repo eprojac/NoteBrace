@@ -335,8 +335,9 @@ PICTURES = SITE / "pictures"
 DEMO = SITE / "demo"
 # Where the example is in the page's files, and the file it starts with.
 DEMO_ROOT, DEMO_START = "/bakery", "src/main.rs"
-# How many bytes the editor is to download, compressed as GitHub Pages sends it, when it is in the site.
-EDITOR_BYTES = None
+# How many bytes the editor is to download, compressed as GitHub Pages sends it, and how many it has
+# unpacked, which is what a page counts while it comes: when it is in the site.
+EDITOR_BYTES = EDITOR_UNPACKED = None
 
 
 def demo_files():
@@ -352,7 +353,7 @@ def demo(page):
     chips = "".join(f'<button type="button" data-path="{DEMO_ROOT}/{html.escape(n)}" aria-pressed="{str(n == DEMO_START).lower()}">'
                     f"{html.escape(n)}</button>" for n in names)
     dark, light = picture_file("overview-dark") or "", picture_file("overview-light") or ""
-    size = f' data-download="{EDITOR_BYTES}"' if EDITOR_BYTES else ""
+    size = f' data-download="{EDITOR_BYTES}" data-unpacked="{EDITOR_UNPACKED}"' if EDITOR_BYTES else ""
     return f"""<section class="demo" aria-label="NoteBrace in this page" data-root="{DEMO_ROOT}" data-start="{DEMO_ROOT}/{DEMO_START}"{size}>
 <div class="demo-files" role="toolbar" aria-label="Files of the example">{chips}</div>
 <div class="demo-box">
@@ -1011,7 +1012,8 @@ def main():
         del args[at:at + 2]
         wasm = npm / "dist" / "notebrace_web_bg.wasm"
         if wasm.is_file():
-            global EDITOR_BYTES
+            global EDITOR_BYTES, EDITOR_UNPACKED
+            EDITOR_UNPACKED = wasm.stat().st_size
             EDITOR_BYTES = len(gzip.compress(wasm.read_bytes(), 6))
     out = pathlib.Path(args[0]) if args else SITE / "out"
     if out.exists() and any(out.iterdir()):

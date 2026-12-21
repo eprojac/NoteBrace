@@ -18,6 +18,9 @@ let starting = null;
 
 const say = (text) => { progress.textContent = text; };
 const megabytes = (bytes) => `${(bytes / 1e6).toFixed(1)} MB`;
+// The browser counts the bytes after it unpacked them, so the share is of the unpacked size.
+const unpacked = Number(section.dataset.unpacked) || 0;
+const share = (loaded) => (unpacked ? `${Math.min(99, Math.floor((100 * loaded) / unpacked))} %` : '');
 // The site's colours, and the schemes of the app that go with them.
 const theme = () => (html.dataset.theme === 'dark' ? 'Clay Dark' : 'Clay Light');
 
@@ -41,7 +44,7 @@ async function run() {
     return;
   }
   const files = fetch(at('demo/files.json')).then((r) => r.json());
-  await nb.preload({ onProgress: (loaded) => say(`Loading the editor… ${megabytes(loaded)}`) });
+  await nb.preload({ onProgress: (loaded) => say(`Loading the editor… ${share(loaded)}`) });
   say('Starting…');
   nb.workspace.writeFiles(await files);
   editor = await nb.create(box, {
