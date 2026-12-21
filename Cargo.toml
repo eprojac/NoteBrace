@@ -52,11 +52,11 @@ unicode-width = "0.2"
 unicode-normalization = "0.1"
 regex = { version = "1", default-features = false, features = ["std", "unicode", "perf"] }
 regex-automata = { version = "0.4", default-features = false, features = ["std", "syntax", "meta", "nfa-pikevm", "unicode"] }
-fancy-regex = "0.16"
+fancy-regex = "0.21"
 memchr = "2"
 ropey = { version = "1.6", default-features = false, features = ["simd"] }
 ignore = "0.4"
-similar = "2"
+similar = "3"
 encoding_rs = "0.8"
 chardetng = "1"
 tempfile = "3"
@@ -71,11 +71,11 @@ swc_next_allocator = "=0.6.1"
 swc_next_ecma_ast = "=0.6.1"
 swc_next_ecma_formatter = "=0.6.1"
 swc_next_ecma_parser = "=0.6.1"
-ruff_formatter = "=0.0.9"
-ruff_python_ast = "=0.0.9"
-ruff_python_formatter = "=0.0.9"
-ruff_python_parser = "=0.0.9"
-ruff_text_size = "=0.0.9"
+ruff_formatter = "=0.0.10"
+ruff_python_ast = "=0.0.10"
+ruff_python_formatter = "=0.0.10"
+ruff_python_parser = "=0.0.10"
+ruff_text_size = "=0.0.10"
 
 # ui
 egui = "0.37"
@@ -83,8 +83,8 @@ eframe = { version = "0.37", default-features = false }
 winit = { version = "0.30", default-features = false }
 egui_kittest = "0.37"
 egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
-skrifa = { version = "0.44", default-features = false, features = ["std"] }
-fontique = { version = "0.11.1", default-features = false, features = ["std", "system"] }
+skrifa = { version = "0.50", default-features = false, features = ["std"] }
+fontique = { version = "0.13.0", default-features = false, features = ["std", "system"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 
 [workspace.lints.rust]
