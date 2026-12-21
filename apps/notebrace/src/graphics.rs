@@ -33,10 +33,18 @@ pub fn start_over(e: &eframe::Error) {
 /// Vulkan or DirectX. `None` when it was not the driver, or when somebody has chosen what to draw with.
 #[cfg(any(target_os = "linux", windows))]
 pub fn with_opengl(e: &eframe::Error) -> Option<std::process::Command> {
+    if !matches!(e, eframe::Error::Wgpu(_)) {
+        return None;
+    }
+    opengl_retry()
+}
+
+#[cfg(any(target_os = "linux", windows))]
+pub fn opengl_retry() -> Option<std::process::Command> {
     const AGAIN: &str = "NOTEBRACE_RETRY";
     const BACKEND: &str = "WGPU_BACKEND";
     let was_chosen = [AGAIN, BACKEND].into_iter().any(|name| std::env::var_os(name).is_some());
-    if was_chosen || !matches!(e, eframe::Error::Wgpu(_)) {
+    if was_chosen {
         return None;
     }
     log::warn!("trying again with OpenGL");

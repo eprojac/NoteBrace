@@ -3,9 +3,10 @@
 use std::io;
 use std::os::windows::io::AsRawHandle;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 use eframe::egui_wgpu::WgpuSetup;
-use eframe::wgpu::{Backends, Dx12Compiler};
+use eframe::wgpu::{Backend, Backends, Dx12Compiler};
 use notebrace_files::dirs;
 use rfd::{MessageDialog, MessageLevel};
 
@@ -38,9 +39,39 @@ pub fn leave_start_folder(settings: &Path, own: io::Result<PathBuf>) -> PathBuf 
 /// Starts the app over with OpenGL when the window could not be opened because of `e`, in the folder
 /// `start`, which names in its arguments may be relative to. False when there is nothing more to try.
 pub fn start_over(e: &eframe::Error, start: &Path) -> bool {
-    let Some(mut again) = crate::graphics::with_opengl(e) else { return false };
+    restart_with(crate::graphics::with_opengl(e), start)
+}
+
+fn restart_with(again: Option<std::process::Command>, start: &Path) -> bool {
+    let Some(mut again) = again else { return false };
     let started = again.current_dir(start).spawn();
     started.inspect_err(|e| log::error!("the app could not be started over: {e}")).is_ok()
+}
+
+/// The graphics backend used for the first frame; no fallback to the same backend.
+pub struct FirstFrame {
+    backend: Backend,
+    since: Instant,
+}
+
+pub fn first_frame(cc: &eframe::CreationContext<'_>) -> Option<FirstFrame> {
+    let info = cc.wgpu_render_state.as_ref()?.adapter.get_info();
+    log::info!("graphics: {:?}, {}", info.backend, info.name);
+    Some(FirstFrame { backend: info.backend, since: Instant::now() })
+}
+
+/// A narrow workaround for a wgpu validation panic during the first presentation, not a handler for
+/// arbitrary panics or for a failure later in an editing session. The original crash is still logged.
+fn can_retry_surface(message: &str, backend: Backend, elapsed: Duration) -> bool {
+    backend == Backend::Dx12
+        && elapsed <= Duration::from_secs(5)
+        && message.starts_with("wgpu error: Validation Error")
+        && message.contains("In Surface::get_current_texture_view")
+        && message.contains("Surface is not configured for presentation")
+}
+
+pub fn retry_surface(message: &str, first: Option<&FirstFrame>, start: &Path) -> bool {
+    first.is_some_and(|f| can_retry_surface(message, f.backend, f.since.elapsed()) && restart_with(crate::graphics::opengl_retry(), start))
 }
 
 /// Draws with the DirectX of the system and the compiler that comes with it, instead of looking for a
@@ -58,6 +89,17 @@ pub fn choose_graphics(options: &mut eframe::NativeOptions, is_set: fn(&str) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_directx_presentation_panic_can_retry_only_at_startup() {
+        let surface =
+            "wgpu error: Validation Error\n\nCaused by:\n  In Surface::get_current_texture_view\n    Surface is not configured for presentation";
+        assert!(can_retry_surface(surface, Backend::Dx12, Duration::from_secs(1)));
+        assert!(!can_retry_surface(surface, Backend::Gl, Duration::from_secs(1)));
+        assert!(!can_retry_surface(surface, Backend::Dx12, Duration::from_secs(6)));
+        assert!(!can_retry_surface("out of memory", Backend::Dx12, Duration::ZERO));
+        assert!(!can_retry_surface("Surface is not configured for presentation", Backend::Dx12, Duration::ZERO));
+    }
 
     #[test]
     fn a_message_is_shown_only_to_somebody_who_would_not_see_it() {
