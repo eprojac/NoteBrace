@@ -3336,7 +3336,7 @@ checksum = "610a5acd306ec67f907abe5567859a3c693fb9886eb1f012ab8f2a47bef3db51"
 
 [[package]]
 name = "notebrace"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-dialogs",
  "craft-host",
@@ -3364,7 +3364,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-bytes"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "regex",
  "tempfile",
@@ -3372,7 +3372,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "notebrace-files",
  "serde_json",
@@ -3383,7 +3383,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-config"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-jsonc",
  "craft-keymap",
@@ -3395,7 +3395,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-engine"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "craft-proof",
@@ -3422,7 +3422,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-files"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chardetng",
  "chrono",
@@ -3443,7 +3443,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-kinds"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "block2 0.6.2",
  "craft-atomic",
@@ -3462,7 +3462,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-meaning"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
  "unicode-normalization",
@@ -3470,14 +3470,14 @@ dependencies = [
 
 [[package]]
 name = "notebrace-memory"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "web-time",
 ]
 
 [[package]]
 name = "notebrace-search"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chardetng",
  "encoding_rs",
@@ -3493,7 +3493,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-servers"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "log",
  "serde",
@@ -3505,7 +3505,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-syntax"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "log",
  "regex",
@@ -3517,7 +3517,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-text"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ropey",
  "serde",
@@ -3529,7 +3529,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-tools"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-jsonc",
  "lax-markup",
@@ -3558,7 +3558,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-ui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-keymap",
  "eframe",
@@ -3586,7 +3586,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-vim"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "fancy-regex",
  "notebrace-config",
@@ -3600,7 +3600,7 @@ dependencies = [
 
 [[package]]
 name = "notebrace-web"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "eframe",
  "egui",
