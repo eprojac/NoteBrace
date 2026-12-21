@@ -176,11 +176,12 @@ builds you give to others: Homebrew's has only a part of the list of what is in 
 ## Releases
 
 1. Set the version in `Cargo.toml`, run `cargo check` so that `Cargo.lock` follows, and date the version in
-   `CHANGELOG.md`. `packaging/web/build.sh` gives the version to the npm package in `packaging/web/npm`. The Linux packages give that date to software centres, and they are not made without it.
+   `CHANGELOG.md`. `packaging/web/build.sh` gives the version to the npm package in `packaging/web/npm`.
+   The Linux packages give that date to software centres, and they are not made without it.
 2. Compare the packages of the three systems with `THIRD-PARTY.md`; it has the command.
 3. Push a tag such as `v0.1.0`. `.github/workflows/release.yml` builds the packages for Linux and Windows and
-   makes a draft of the release with them and their sums. It also builds the app for macOS, only to see that
-   this works: GitHub does not have the certificate.
+   makes a draft with the Linux packages and their sums. The unsigned Windows packages remain workflow
+   artifacts for signing, not release assets. The macOS workflow build is only a check.
 4. Build the signed disk image on a Mac, as above. Put the signed app beside it in a `.zip`, for those who run
    it without installing, and add both and their sums to the draft:
 
@@ -192,4 +193,6 @@ builds you give to others: Homebrew's has only a part of the list of what is in 
    gh release upload v0.1.0 NoteBrace-0.1.0.dmg NoteBrace-0.1.0-macos-arm64.zip SHA256SUMS --clobber
    ```
 
-5. Look everything over and publish the draft.
+5. Follow [Windows signing](../packaging/windows/SIGNING.md), test the signed installer and portable build,
+   and add only the verified signed packages to the draft. Regenerate `SHA256SUMS` from all the final assets.
+6. Check every platform's final downloads, replace the draft checklist with the release notes, and publish.

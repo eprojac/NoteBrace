@@ -64,8 +64,8 @@ Take the file for your system from the [releases](https://github.com/eprojac/Not
 | Other Linux with glibc 2.35 or newer, or without an administrator | `notebrace-<version>-linux-x86_64.tar.gz`: unpack it and run `./install.sh` in its folder |
 | Windows 10 or newer, 64 bits (x64) | `NoteBrace-<version>-windows-x64-setup.exe`, or the `.zip` to run it without installing |
 
-The app for macOS is signed and checked by Apple. The installer for Windows is not signed, so Windows warns before
-it runs: choose More info, then Run anyway. Every release lists the SHA-256 sums of its files.
+The app for macOS is signed and checked by Apple. Check the release notes for Windows signing details;
+older Windows builds were unsigned. Every release lists the SHA-256 sums of its files.
 
 For other systems and processors build it yourself: [docs/building.md](docs/building.md).
 

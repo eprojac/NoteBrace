@@ -1,8 +1,6 @@
-# Makes the files of a release when a tag such as v0.1.0 is pushed, and a draft of the release with
-# them. Nobody sees the draft until somebody with the right to it looks it over and publishes it.
-#
-# Nothing is signed here, because no certificate is kept on GitHub. A signed disk image is made on a Mac,
-# as docs/building.md says, and added to the draft by hand.
+# Builds packages when a version tag is pushed and starts the release draft with Linux files only.
+# Windows artifacts here are unsigned signing inputs, not release downloads. Add signed Windows
+# and notarized Mac artifacts before publishing, as documented in docs/building.md.
 name: Release
 
 on:
@@ -36,6 +34,8 @@ jobs:
             echo "The tag is $GITHUB_REF_NAME, but Cargo.toml has version $version" >&2
             exit 1
           fi
+      - name: Require dated Linux release metadata
+        run: packaging/linux/metainfo.sh >/dev/null
       - name: No names of other editors, no personal data
         run: packaging/check-names.sh
 
@@ -89,13 +89,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      # The app for macOS was only built to see that it can be. The signed one comes from a Mac with the
-      # certificate: see docs/building.md.
+      # Never attach unsigned Windows or macOS binaries to the release draft.
       - uses: actions/download-artifact@v8
         with:
           path: files
-          pattern: packages-*
-          merge-multiple: true
+          name: packages-linux
       - name: Sums
         working-directory: files
         run: |
@@ -109,7 +107,7 @@ jobs:
           cat >notes.md <<'END'
           CHANGELOG.md has what is new, and the part Install of README.md says which file is for which system.
 
-          The disk image (`.dmg`) and the `.zip` for macOS hold the same app, for Macs with Apple silicon; it is signed, and checked by Apple. The files for Windows and Linux are not signed, so Windows warns about the installer at first.
+          Release checklist: add the notarized macOS disk image and ZIP and the verified signed Windows installer and portable ZIP. Then regenerate SHA256SUMS for the final files and replace this checklist with the release notes before publishing.
 
           docs/building.md in the source says how to build NoteBrace yourself. `SHA256SUMS` has the sums to compare a download with: `sha256sum --ignore-missing -c SHA256SUMS`, on a Mac `shasum -a 256 --ignore-missing -c SHA256SUMS`.
 
