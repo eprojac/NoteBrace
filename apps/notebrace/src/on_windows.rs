@@ -3,8 +3,11 @@
 use std::io;
 use std::os::windows::io::AsRawHandle;
 use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
+use craft_platform::logs::crash;
 use eframe::egui_wgpu::WgpuSetup;
 use eframe::wgpu::{Backend, Backends, Dx12Compiler};
 use notebrace_files::dirs;
@@ -42,6 +45,7 @@ pub fn start_over(e: &eframe::Error, start: &Path) -> bool {
     restart_with(crate::graphics::with_opengl(e), start)
 }
 
+/// Starts `again`, if there is one, in `start`. False when there is none or it does not start.
 fn restart_with(again: Option<std::process::Command>, start: &Path) -> bool {
     let Some(mut again) = again else { return false };
     let started = again.current_dir(start).spawn();
@@ -70,8 +74,27 @@ fn can_retry_surface(message: &str, backend: Backend, elapsed: Duration) -> bool
         && message.contains("Surface is not configured for presentation")
 }
 
-pub fn retry_surface(message: &str, first: Option<&FirstFrame>, start: &Path) -> bool {
-    first.is_some_and(|f| can_retry_surface(message, f.backend, f.since.elapsed()) && restart_with(crate::graphics::opengl_retry(), start))
+/// Recover only from the known initial DirectX presentation panic. Release the profile before
+/// spawning, without clearing its files or rebuilding the event loop in this process.
+pub fn run_with_recovery<T>(
+    only: &mut Option<T>,
+    first: &OnceLock<Option<FirstFrame>>,
+    start: &Path,
+    run: impl FnOnce() -> eframe::Result,
+    command: impl FnOnce() -> Option<Command>,
+) -> eframe::Result {
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)) {
+        Ok(result) => result,
+        Err(payload) => {
+            drop(only.take());
+            let message = crash::Panicked::of(&*payload).message;
+            let retry = first.get().and_then(Option::as_ref).is_some_and(|f| can_retry_surface(&message, f.backend, f.since.elapsed()));
+            if retry && restart_with(command(), start) {
+                return Ok(());
+            }
+            std::panic::resume_unwind(payload)
+        }
+    }
 }
 
 /// Draws with the DirectX of the system and the compiler that comes with it, instead of looking for a
@@ -99,6 +122,61 @@ mod tests {
         assert!(!can_retry_surface(surface, Backend::Dx12, Duration::from_secs(16)));
         assert!(!can_retry_surface("out of memory", Backend::Dx12, Duration::ZERO));
         assert!(!can_retry_surface("Surface is not configured for presentation", Backend::Dx12, Duration::ZERO));
+    }
+
+    #[test]
+    fn only_that_panic_at_startup_starts_the_app_over_and_the_profile_is_let_go_first() {
+        use std::cell::Cell;
+        use std::rc::Rc;
+        const SURFACE: &str =
+            "wgpu error: Validation Error\n\nCaused by:\n  In Surface::get_current_texture_view\n    Surface is not configured for presentation";
+        let scratch = crate::tests::Home::new();
+        let cmd = std::env::var_os("SystemRoot").map(PathBuf::from).unwrap().join("System32").join("cmd.exe");
+        for (message, backend, restart, ends_well) in [
+            (SURFACE, Some(Backend::Dx12), Some(true), true),
+            (SURFACE, Some(Backend::Dx12), Some(false), false),
+            (SURFACE, Some(Backend::Dx12), None, false),
+            (SURFACE, Some(Backend::Gl), Some(true), false),
+            (SURFACE, None, Some(true), false),
+            ("out of memory", Some(Backend::Dx12), Some(true), false),
+        ] {
+            let first = OnceLock::from(backend.map(|backend| FirstFrame { backend, since: Instant::now() }));
+            let held = Rc::new(());
+            let mut only = Some(Rc::clone(&held));
+            let asked = Cell::new(false);
+            let command = || {
+                assert!(!asked.replace(true), "asked once");
+                assert_eq!(Rc::strong_count(&held), 1, "the profile is let go before the app starts over");
+                restart.map(|works| {
+                    if works {
+                        let mut child = Command::new(&cmd);
+                        child.args(["/D", "/C", "exit", "0"]);
+                        child
+                    } else {
+                        Command::new(scratch.path().join("missing.exe"))
+                    }
+                })
+            };
+            let run = || std::panic::resume_unwind(Box::new(message.to_owned()));
+            let came = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_with_recovery(&mut only, &first, scratch.path(), run, command)));
+            match came {
+                Ok(outcome) => assert!(ends_well && outcome.is_ok(), "{message}"),
+                Err(payload) => {
+                    assert!(!ends_well, "{message}");
+                    assert_eq!(payload.downcast_ref::<String>().map(String::as_str), Some(message), "the same panic goes on");
+                }
+            }
+            assert_eq!(asked.get(), backend == Some(Backend::Dx12) && message == SURFACE);
+            assert_eq!(Rc::strong_count(&held), 1);
+        }
+    }
+
+    #[test]
+    fn a_normal_return_keeps_the_profile_and_never_restarts() {
+        let mut only = Some(());
+        let no_start = || panic!("a normal return never restarts");
+        assert!(run_with_recovery(&mut only, &OnceLock::new(), Path::new("."), || Ok(()), no_start).is_ok());
+        assert!(only.is_some());
     }
 
     #[test]

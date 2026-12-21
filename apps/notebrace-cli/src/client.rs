@@ -11,6 +11,8 @@ use serde_json::{Value, json};
 
 /// How long a local connection may take.
 const CONNECT: Duration = Duration::from_secs(2);
+/// What a call says when the app ended the connection instead of answering.
+const CLOSED: &str = "NoteBrace closed the connection";
 
 pub struct Client {
     reader: BufReader<TcpStream>,
@@ -67,7 +69,7 @@ impl Client {
         loop {
             let mut answer = String::new();
             if self.reader.read_line(&mut answer).map_err(gone)? == 0 {
-                return Err("NoteBrace closed the connection".into());
+                return Err(CLOSED.into());
             }
             self.gone = false;
             let mut answer: Value = serde_json::from_str(&answer).map_err(|e| format!("the answer makes no sense: {e}"))?;
@@ -83,8 +85,13 @@ impl Client {
     }
 }
 
+/// What a failed read or write says. Where other systems see the end of the stream when the app closes its
+/// end, Windows often reports the connection as reset or aborted: the same for whoever asked.
 fn gone(e: io::Error) -> String {
-    format!("the connection to NoteBrace broke: {e}")
+    match e.kind() {
+        io::ErrorKind::ConnectionReset | io::ErrorKind::ConnectionAborted => CLOSED.into(),
+        _ => format!("the connection to NoteBrace broke: {e}"),
+    }
 }
 
 #[cfg(test)]
@@ -101,6 +108,14 @@ mod tests {
         let ports: Vec<u16> = keys(dir.path()).into_iter().map(|k| k.1).collect();
         assert_eq!(ports, [4002, 4001]);
         assert!(keys(&dir.path().join("missing")).is_empty());
+    }
+
+    #[test]
+    fn a_connection_that_windows_resets_was_closed_by_the_app() {
+        for kind in [io::ErrorKind::ConnectionReset, io::ErrorKind::ConnectionAborted] {
+            assert_eq!(gone(io::Error::from(kind)), CLOSED);
+        }
+        assert!(gone(io::Error::from(io::ErrorKind::InvalidData)).starts_with("the connection to NoteBrace broke: "));
     }
 
     #[test]

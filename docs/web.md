@@ -81,8 +81,8 @@ python3 site/make.py site/out --editor packaging/web/npm    # the manual with th
 ```
 
 `build.sh` uses the profile `web` of `Cargo.toml` (small before fast), takes the names of functions out
-(`KEEP_NAMES=1` keeps them, for crash reports in the console, 7 MB more), and checks that `package.json` has the
-version of `Cargo.toml`. `PROFILE=release` builds faster and larger. Serve the folder with any web server; the
+(`KEEP_NAMES=1` keeps them, for crash reports in the console, 7 MB more), and gives `package.json` the version of
+`Cargo.toml` when that changed. `PROFILE=release` builds faster and larger. Serve the folder with any web server; the
 module has to come as `application/wasm` to be compiled while it downloads.
 
 The Manual workflow builds it for every change of the code and puts the manual with the demo on GitHub Pages. CI

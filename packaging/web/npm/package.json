@@ -1,6 +1,6 @@
 {
   "name": "notebrace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The NoteBrace code editor in a web page: highlighting for about fifty languages, Beautify, a project side bar and find in files, in WebAssembly.",
   "keywords": ["editor", "code-editor", "webassembly", "wasm", "syntax-highlighting", "formatter", "beautify"],
   "homepage": "https://eprojac.github.io/NoteBrace/web.html",

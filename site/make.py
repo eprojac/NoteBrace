@@ -12,7 +12,9 @@ the app is made from: crates/config/data/settings.jsonc and pages.jsonc, and sit
 test crates/engine/tests/site.rs keeps in step with the engine. The guides are in site/pages, the pictures
 in site/pictures. The search runs in the browser, with the word model of crates/meaning.
 
-It fails when a link, a picture, a command or a setting that a page names does not exist.
+It fails when a link, a picture, a command or a setting that a page names does not exist, and when a code
+listing is in a language it does not colour. It colours sh, js, html and json listings as the app does, in
+the colours of crates/config/data/schemes.jsonc; ```text is for what is no code.
 """
 
 import gzip
@@ -228,6 +230,136 @@ def icon(name, size=18):
             f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>')
 
 
+# Code listings are coloured when the site is built, as the app colours code, with the colours of the schemes
+# it starts with: Clay Light, and Clay Dark in dark mode.
+SCHEMES = {s["id"]: s["colors"] for s in jsonc((REPO / "crates/config/data/schemes.jsonc").read_text())}
+TOKENS = ("comment", "string", "keyword", "func", "type", "number", "tag")
+
+
+def listing_colours():
+    """The CSS for coloured listings: each kind of word in the colour the two schemes give it."""
+    rules = []
+    for selector, scheme in ((":root", "clay-light"), ('[data-theme="dark"]', "clay-dark")):
+        rules.append(f"{selector} {{ " + " ".join(f"--t-{t}: {SCHEMES[scheme][t]};" for t in TOKENS) + " }")
+    rules += [f"pre .t-{t} {{ color: var(--t-{t}); }}" for t in TOKENS]
+    return ("\n/* Code listings, in the colours of Clay Light and Clay Dark: made by make.py from "
+            "crates/config/data/schemes.jsonc. */\n" + "\n".join(rules) + "\n")
+
+
+def pieces(text, pattern, kind_of):
+    """`text` as (kind, part): what `pattern` matches, of the kind `kind_of` says, and the plain text between."""
+    at = 0
+    for found in pattern.finditer(text):
+        if found.start() > at:
+            yield None, text[at:found.start()]
+        yield from kind_of(found)
+        at = found.end()
+    if at < len(text):
+        yield None, text[at:]
+
+
+JS = re.compile(r"""(?P<comment>//[^\n]*|/\*.*?\*/)
+  | (?P<string>"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)
+  | (?P<number>\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b)
+  | (?P<word>[A-Za-z_$][\w$]*)(?P<call>(?=\s*\())?""", re.S | re.X)
+JS_KEYWORDS = set("""async await break case catch class const continue default delete do else export extends finally for
+  from function if import in instanceof let new of return static super switch this throw try typeof var void while yield""".split())
+JS_CONSTANTS = {"true", "false", "null", "undefined", "NaN", "Infinity"}
+
+
+def js(text):
+    def kind_of(found):
+        word = found["word"]
+        if word is None:
+            kind = found.lastgroup
+        elif word in JS_KEYWORDS:
+            kind = "keyword"
+        elif word in JS_CONSTANTS:
+            kind = "number"
+        elif found["call"] is not None:
+            kind = "func"
+        else:
+            kind = "type" if word[0].isupper() else None
+        yield kind, found[0]
+    return pieces(text, JS, kind_of)
+
+
+JSON = re.compile(r"""(?P<string>"(?:\\.|[^"\\\n])*")(?P<key>(?=\s*:))?|(?P<number>-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null)""")
+
+
+def json_listing(text):
+    return pieces(text, JSON, lambda found: [("tag" if found["key"] is not None else found.lastgroup if found["number"] else "string", found[0])])
+
+
+HTML = re.compile(r"(?P<comment><!--.*?-->)|(?P<doctype><![^>]*>)|(?P<open></?)(?P<name>[\w-]+)(?P<attrs>[^>]*?)(?P<close>/?>)", re.S)
+ATTRIBUTE = re.compile(r"""(?P<name>[^\s=/>"']+)(?:(?P<equals>\s*=\s*)(?P<value>"[^"]*"|'[^']*'|[^\s>]+))?""")
+
+
+def html_listing(text):
+    def kind_of(found):
+        if found["name"] is None:
+            yield ("keyword" if found["doctype"] else "comment"), found[0]
+            return
+        yield "tag", found["open"] + found["name"]
+        for part in pieces(found["attrs"], ATTRIBUTE, lambda a: [("type", a["name"]), (None, a["equals"] or ""), ("string", a["value"] or "")]):
+            yield part
+        yield "tag", found["close"]
+    return pieces(text, HTML, kind_of)
+
+
+SH = re.compile(r"""(?P<comment>(?<![^\s;|&(])\#[^\n]*)
+  | (?P<string>'[^']*'|"(?:\\.|[^"\\])*")
+  | (?P<variable>\$\{?\w+\}?)
+  | (?P<operator>&&|\|\||\$\(|[|;&()])
+  | (?P<word>[^\s'"|;&()$\#][^\s'"|;&()$]*)""", re.X)
+SH_KEYWORDS = set("if then else elif fi for while until do done case esac in function export local return".split())
+# Words after which the next word is a command again.
+SH_LEADERS = {"sudo", "env", "exec", "time", "xargs", "then", "do", "else", "export"}
+
+
+def shell(text):
+    out = []
+    command = True
+    for line in text.split("\n"):
+        if out:
+            out.append((None, "\n"))
+        for kind, part in pieces(line, SH, lambda found: [(found.lastgroup, found[0])]):
+            if kind == "operator":
+                command = True
+                out.append((None, part))
+            elif kind == "variable":
+                out.append(("tag", part))
+            elif kind != "word":
+                out.append((kind, part))
+            elif command and re.match(r"^\w+=", part):
+                name, rest = part.split("=", 1)
+                out += [("tag", name), (None, "=" + rest)]
+            elif command:
+                out.append(("keyword" if part in SH_KEYWORDS else "func", part))
+                command = part in SH_LEADERS
+            else:
+                out.append(("type" if part.startswith("-") else None, part))
+        # A line that ends in a backslash goes on; any other ends the command.
+        command = command or not line.rstrip().endswith("\\")
+    return out
+
+
+LISTINGS = {"js": js, "javascript": js, "ts": js, "typescript": js, "json": json_listing, "html": html_listing,
+            "xml": html_listing, "sh": shell, "bash": shell, "shell": shell}
+
+
+def listing(text, language):
+    """A code listing as HTML, its words coloured as the app colours them. A language the manual cannot colour
+    is a mistake, so that no listing stays grey unnoticed: `text` is for what is no code."""
+    if language in ("", "text"):
+        return html.escape(text)
+    if language not in LISTINGS:
+        problem(f"a listing in {language!r}, which the manual does not colour: label it text, or teach make.py the language")
+        return html.escape(text)
+    return "".join(f'<span class="t-{kind}">{html.escape(part)}</span>' if kind else html.escape(part)
+                   for kind, part in LISTINGS[language](text) if part)
+
+
 def link_target(page, target):
     """A link of a page as the browser needs it: pages are named from the root of the site."""
     if re.match(r"^(https?:|mailto:|#)", target):
@@ -396,7 +528,7 @@ def markdown(page, text):
             j = i + 1
             while j < len(lines) and not lines[j].startswith("```"):
                 j += 1
-            code = html.escape("\n".join(lines[i + 1:j]))
+            code = listing("\n".join(lines[i + 1:j]), lang)
             out.append(f'<div class="code"><button class="copy" aria-label="Copy">{icon("copy", 15)}</button>'
                        f'<pre><code class="lang-{html.escape(lang or "text")}">{code}</code></pre></div>')
             i = j + 1
@@ -1027,8 +1159,9 @@ def main():
         target = out / page.path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(frame(page, pages))
-    for name in ("style.css", "site.js", "search.js"):
+    for name in ("site.js", "search.js"):
         shutil.copy(SITE / "assets" / name, out / name)
+    (out / "style.css").write_text((SITE / "assets/style.css").read_text() + listing_colours())
     shutil.copy(REPO / "assets/app-icon/icon.svg", out / "logo.svg")
     shutil.copytree(PICTURES, out / "pictures")
     shutil.copy(SITE / "assets" / "demo.js", out / "demo.js")

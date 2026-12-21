@@ -19,13 +19,19 @@ if [ "$want" != "$have" ]; then
     exit 1
 fi
 cd "$root"
-crate=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+# The npm package has the version of the app: a new version in Cargo.toml goes into package.json too.
+crate=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
 npm=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$here/npm/package.json")
-if [ "$crate" != "$npm" ]; then
-    echo "packaging/web/npm/package.json has version $npm, Cargo.toml $crate: make them the same" >&2
+if [ -z "$crate" ] || [ -z "$npm" ]; then
+    echo "build.sh: no version found in Cargo.toml or packaging/web/npm/package.json" >&2
     exit 1
 fi
-cargo build -p notebrace-web --target wasm32-unknown-unknown --profile "$profile"
+if [ "$crate" != "$npm" ]; then
+    sed "s/^  \"version\": \"$npm\",\$/  \"version\": \"$crate\",/" "$here/npm/package.json" >"$here/npm/package.json.new"
+    mv "$here/npm/package.json.new" "$here/npm/package.json"
+    echo "packaging/web/npm/package.json: version $npm -> $crate, as in Cargo.toml"
+fi
+cargo build -p notebrace-web --target wasm32-unknown-unknown --profile "$profile" --locked
 names=--remove-name-section
 if [ "${KEEP_NAMES:-}" = 1 ]; then names=; fi
 rm -rf "$out"/notebrace_web* "$out/snippets" "$out/licences"

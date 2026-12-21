@@ -34,6 +34,11 @@ ruff_python_formatter.workspace = true
 ruff_python_parser.workspace = true
 ruff_text_size.workspace = true
 
+# In a web page the time limit of a diff reads the browser's clock, through web-time. Here and not in the
+# workspace's list, where the update bot rewrites the "32" of the feature's name with the version.
+[target.'cfg(target_family = "wasm")'.dependencies]
+similar = { workspace = true, features = ["wasm32_web_time"] }
+
 [dev-dependencies]
 tempfile.workspace = true
 

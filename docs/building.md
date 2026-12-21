@@ -176,7 +176,7 @@ builds you give to others: Homebrew's has only a part of the list of what is in 
 ## Releases
 
 1. Set the version in `Cargo.toml`, run `cargo check` so that `Cargo.lock` follows, and date the version in
-   `CHANGELOG.md`. The Linux packages give that date to software centres, and they are not made without it.
+   `CHANGELOG.md`. `packaging/web/build.sh` gives the version to the npm package in `packaging/web/npm`. The Linux packages give that date to software centres, and they are not made without it.
 2. Compare the packages of the three systems with `THIRD-PARTY.md`; it has the command.
 3. Push a tag such as `v0.1.0`. `.github/workflows/release.yml` builds the packages for Linux and Windows and
    makes a draft of the release with them and their sums. It also builds the app for macOS, only to see that

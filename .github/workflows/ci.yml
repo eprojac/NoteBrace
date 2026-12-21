@@ -58,7 +58,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends appstream >/dev/null
           mkdir "$RUNNER_TEMP/metainfo"
-          packaging/linux/metainfo.sh >"$RUNNER_TEMP/metainfo/com.eprojac.notebrace.metainfo.xml"
+          # Between releases the version in Cargo.toml is "(unreleased)" in CHANGELOG.md: checked with today's date.
+          packaging/linux/metainfo.sh --draft >"$RUNNER_TEMP/metainfo/com.eprojac.notebrace.metainfo.xml"
           appstreamcli validate --no-net --pedantic "$RUNNER_TEMP/metainfo/com.eprojac.notebrace.metainfo.xml"
 
   web:

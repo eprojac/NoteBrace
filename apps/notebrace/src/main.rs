@@ -99,22 +99,12 @@ fn main() -> ExitCode {
     #[cfg(not(windows))]
     let outcome = run(args, &settings);
     #[cfg(windows)]
+    let mut only = only;
+    #[cfg(windows)]
     let outcome = {
         let first = Arc::new(OnceLock::new());
         let startup = first.clone();
-        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(args, &settings, startup))) {
-            Ok(result) => result,
-            Err(payload) => {
-                // The failed event loop is gone. Let a new process claim the same profile; do not
-                // delete or reset anything on disk, or try to build another window in this process.
-                drop(only);
-                let panic = crash::Panicked::of(&*payload);
-                if on_windows::retry_surface(&panic.message, first.get(), &start) {
-                    return ExitCode::SUCCESS;
-                }
-                std::panic::resume_unwind(payload);
-            }
-        }
+        on_windows::run_with_recovery(&mut only, &first, &start, || run(args, &settings, startup), graphics::opengl_retry)
     };
     match outcome {
         Ok(()) => ExitCode::SUCCESS,
@@ -167,7 +157,7 @@ fn fail(why: &str, code: u8) -> ExitCode {
     ExitCode::from(code)
 }
 
-fn run(args: Args, settings: &Path, #[cfg(windows)] first_frame: Arc<OnceLock<on_windows::FirstFrame>>) -> eframe::Result {
+fn run(args: Args, settings: &Path, #[cfg(windows)] first_frame: Arc<OnceLock<Option<on_windows::FirstFrame>>>) -> eframe::Result {
     let past = state::read();
     let hooks = Arc::new(hooks::Hooks::default());
     let first = past.windows.first().and_then(|(entry, _)| entry.place);
@@ -208,9 +198,7 @@ fn run(args: Args, settings: &Path, #[cfg(windows)] first_frame: Arc<OnceLock<on
     };
     let create: eframe::AppCreator<'static> = Box::new(move |cc| {
         #[cfg(windows)]
-        if let Some(first) = on_windows::first_frame(cc) {
-            let _ = first_frame.set(first);
-        }
+        let _ = first_frame.set(on_windows::first_frame(cc));
         let _ = woken.set(cc.egui_ctx.clone());
         Ok(Box::new(app::App::new(&cc.egui_ctx, start)))
     });
