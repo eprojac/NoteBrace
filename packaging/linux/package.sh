@@ -16,6 +16,10 @@ cd "$root"
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$root/target}
 dist=${DIST:-$root/dist/linux}
 version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+# Before the long build: it needs the version dated in CHANGELOG.md.
+metainfo=$(packaging/linux/metainfo.sh)
+home=https://eprojac.github.io/NoteBrace/
+repository=https://github.com/eprojac/NoteBrace
 host=$(rustc -vV | sed -n 's/^host: //p')
 machine=${host%%-*}
 id=com.eprojac.notebrace
@@ -41,8 +45,8 @@ put() {
   mkdir -p "$share/applications" "$share/mime/packages"
   "$made/kinds" desktop >"$share/applications/$id.desktop"
   "$made/kinds" mime >"$share/mime/packages/$id.xml"
-  install -Dm644 packaging/linux/$id.metainfo.xml -t "$share/metainfo"
-  sed -i "s/@VERSION@/$version/" "$share/metainfo/$id.metainfo.xml"
+  mkdir -p "$share/metainfo"
+  printf '%s\n' "$metainfo" >"$share/metainfo/$id.metainfo.xml"
   install -Dm644 assets/app-icon/icon-512.png "$share/icons/hicolor/512x512/apps/$id.png"
   install -Dm644 assets/app-icon/icon.svg "$share/icons/hicolor/scalable/apps/$id.svg"
   packaging/licences.sh "$host" "$2"
@@ -54,6 +58,7 @@ deb=$work/deb
 doc=$deb/usr/share/doc/notebrace
 put "$deb/usr" "$doc/licences"
 {
+  printf 'NoteBrace %s comes from %s, where this version has the tag v%s.\n\n' "$version" "$repository" "$version"
   cat NOTICE LICENSE-MIT
   printf '\nThe Apache License 2.0 is in /usr/share/common-licenses/Apache-2.0.\nThe licences of everything else in the programs are in /usr/share/doc/notebrace/licences.\n'
 } >"$doc/copyright"
@@ -72,6 +77,7 @@ Priority: optional
 Depends: libc6 (>= $libc), libgcc-s1, libfontconfig1, libdbus-1-3, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-egl1, libegl1, libvulkan1, shared-mime-info, desktop-file-utils, xdg-utils
 Recommends: libgl1-mesa-dri, mesa-vulkan-drivers, xdg-desktop-portal, zenity
 Suggests: git, fonts-noto-cjk
+Homepage: $home
 Description: fast native editor for code and text
  NoteBrace opens large files quickly, edits with many carets at once, finds
  files, places and commands by a few letters, colours more than fifty

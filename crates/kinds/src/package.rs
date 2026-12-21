@@ -214,4 +214,17 @@ mod tests {
         }
         assert_eq!(xml.matches("<mime-type ").count(), xml.matches("</mime-type>").count());
     }
+
+    #[test]
+    fn software_centres_are_told_what_the_desktop_entry_says() {
+        let metainfo = include_str!("../../../packaging/linux/com.eprojac.notebrace.metainfo.xml");
+        let entry = desktop_entry();
+        let field = |name: &str| entry.lines().find_map(|line| line.strip_prefix(name)).unwrap();
+        let inside = |tag: &str| metainfo.split(&format!("<{tag}>")).skip(1).map(|rest| rest.split('<').next().unwrap()).collect::<Vec<_>>();
+        let categories: String = inside("category").iter().map(|category| format!("{category};")).collect();
+        assert_eq!(categories, field("Categories="));
+        assert_eq!(inside("summary"), [field("Comment=")]);
+        assert!(metainfo.contains(&format!("<launchable type=\"desktop-id\">{APP_ID}.desktop</launchable>")));
+        assert!(metainfo.contains(r#"<release version="@VERSION@" date="@DATE@"/>"#), "package.sh fills both in");
+    }
 }

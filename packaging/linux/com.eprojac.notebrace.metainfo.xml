@@ -9,8 +9,11 @@
   <developer id="com.eprojac">
     <name>The NoteBrace contributors</name>
   </developer>
+  <url type="homepage">https://eprojac.github.io/NoteBrace/</url>
+  <url type="bugtracker">https://github.com/eprojac/NoteBrace/issues</url>
+  <url type="vcs-browser">https://github.com/eprojac/NoteBrace</url>
   <description>
-    <p>A fast native editor for code and text.</p>
+    <p>NoteBrace is a small, fast editor for code and text, written in Rust. It is free and open source.</p>
     <ul>
       <li>Opens large files quickly, and many carets edit at once</li>
       <li>Finds files, places and commands by a few letters</li>
@@ -18,6 +21,10 @@
       <li>Can hide passwords and keys on the screen while you share it</li>
     </ul>
   </description>
+  <categories>
+    <category>Utility</category>
+    <category>TextEditor</category>
+  </categories>
   <launchable type="desktop-id">com.eprojac.notebrace.desktop</launchable>
   <icon type="stock">com.eprojac.notebrace</icon>
   <provides>
@@ -26,6 +33,6 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="@VERSION@"/>
+    <release version="@VERSION@" date="@DATE@"/>
   </releases>
 </component>

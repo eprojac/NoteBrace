@@ -53,6 +53,13 @@ jobs:
           ~/.cargo-deny/bin/cargo-deny check advisories licenses sources
       - name: The list of packages in THIRD-PARTY.md
         run: packaging/licences.py --check
+      - name: What software centres show on Linux
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends appstream >/dev/null
+          mkdir "$RUNNER_TEMP/metainfo"
+          packaging/linux/metainfo.sh >"$RUNNER_TEMP/metainfo/com.eprojac.notebrace.metainfo.xml"
+          appstreamcli validate --no-net --pedantic "$RUNNER_TEMP/metainfo/com.eprojac.notebrace.metainfo.xml"
 
   test:
     name: Lints and tests, ${{ matrix.system }}

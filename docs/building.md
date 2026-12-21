@@ -157,7 +157,7 @@ builds you give to others: Homebrew's has only a part of the list of what is in 
 ## Releases
 
 1. Set the version in `Cargo.toml`, run `cargo check` so that `Cargo.lock` follows, and date the version in
-   `CHANGELOG.md`.
+   `CHANGELOG.md`. The Linux packages give that date to software centres, and they are not made without it.
 2. Compare the packages of the three systems with `THIRD-PARTY.md`; it has the command.
 3. Push a tag such as `v0.1.0`. `.github/workflows/release.yml` builds the packages for Linux and Windows and
    makes a draft of the release with them and their sums. It also builds the app for macOS, only to see that
@@ -167,7 +167,7 @@ builds you give to others: Homebrew's has only a part of the list of what is in 
 
    ```sh
    cd dist
-   ditto -c -k --keepParent NoteBrace.app NoteBrace-0.1.0-macos-arm64.zip
+   ditto -c -k --norsrc --noextattr --keepParent NoteBrace.app NoteBrace-0.1.0-macos-arm64.zip
    gh release download v0.1.0 --pattern SHA256SUMS --clobber
    shasum -a 256 NoteBrace-0.1.0.dmg NoteBrace-0.1.0-macos-arm64.zip >>SHA256SUMS
    gh release upload v0.1.0 NoteBrace-0.1.0.dmg NoteBrace-0.1.0-macos-arm64.zip SHA256SUMS --clobber
