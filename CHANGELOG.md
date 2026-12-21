@@ -3,6 +3,11 @@
 What is new for people who use NoteBrace, newest version first. Versions are numbered as
 `major.minor.patch`; before 1.0 settings, keys and files may still change from one minor version to the next.
 
+## 0.1.1, 2026-12-21
+
+- On Windows, NoteBrace retries once with OpenGL if DirectX fails to present the window during startup.
+- The Windows package smoke test checks that both the installer and portable builds restore unsaved text after relaunch.
+
 ## 0.1.0, 2026-12-21
 
 The first version. What it can do:
