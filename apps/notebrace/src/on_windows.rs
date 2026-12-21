@@ -64,7 +64,7 @@ pub fn first_frame(cc: &eframe::CreationContext<'_>) -> Option<FirstFrame> {
 /// arbitrary panics or for a failure later in an editing session. The original crash is still logged.
 fn can_retry_surface(message: &str, backend: Backend, elapsed: Duration) -> bool {
     backend == Backend::Dx12
-        && elapsed <= Duration::from_secs(5)
+        && elapsed <= Duration::from_secs(15)
         && message.starts_with("wgpu error: Validation Error")
         && message.contains("In Surface::get_current_texture_view")
         && message.contains("Surface is not configured for presentation")
@@ -94,9 +94,9 @@ mod tests {
     fn a_directx_presentation_panic_can_retry_only_at_startup() {
         let surface =
             "wgpu error: Validation Error\n\nCaused by:\n  In Surface::get_current_texture_view\n    Surface is not configured for presentation";
-        assert!(can_retry_surface(surface, Backend::Dx12, Duration::from_secs(1)));
+        assert!(can_retry_surface(surface, Backend::Dx12, Duration::from_secs(6)));
         assert!(!can_retry_surface(surface, Backend::Gl, Duration::from_secs(1)));
-        assert!(!can_retry_surface(surface, Backend::Dx12, Duration::from_secs(6)));
+        assert!(!can_retry_surface(surface, Backend::Dx12, Duration::from_secs(16)));
         assert!(!can_retry_surface("out of memory", Backend::Dx12, Duration::ZERO));
         assert!(!can_retry_surface("Surface is not configured for presentation", Backend::Dx12, Duration::ZERO));
     }
