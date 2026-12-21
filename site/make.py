@@ -320,8 +320,8 @@ SH_LEADERS = {"sudo", "env", "exec", "time", "xargs", "then", "do", "else", "exp
 def shell(text):
     out = []
     command = True
-    for line in text.split("\n"):
-        if out:
+    for number, line in enumerate(text.split("\n")):
+        if number:
             out.append((None, "\n"))
         for kind, part in pieces(line, SH, lambda found: [(found.lastgroup, found[0])]):
             if kind == "operator":
@@ -381,6 +381,8 @@ class Inline:
 
     def __call__(self, text):
         page = self.page
+        if "```" in text:
+            problem(f"{page.path}: a listing that runs into the text around it: give its ``` a line of its own")
         codes = []
 
         def keep(value):
@@ -645,6 +647,11 @@ def list_html(page, lines):
             items[-1][1].append(line)
     out = []
     for first, rest in items:
+        # A listing in an item, and what follows it there, are blocks of their own, set back to the item's margin.
+        fence = next((k for k, r in enumerate(rest) if r.lstrip().startswith("```")), None)
+        blocks = []
+        if fence is not None:
+            rest, blocks = rest[:fence], rest[fence:]
         nested = [r for r in rest if re.match(r"^\s*([-*]|\d+\.)\s", r)]
         text_lines = [first]
         for r in rest:
@@ -655,6 +662,9 @@ def list_html(page, lines):
         if nested:
             start = rest.index(nested[0])
             inner += list_html(page, rest[start:])
+        if blocks:
+            margin = len(blocks[0]) - len(blocks[0].lstrip())
+            inner += markdown(page, "\n".join(r[margin:] if r[:margin].isspace() else r.lstrip() for r in blocks))
         out.append(f"<li>{inner}</li>")
     tag = "ol" if ordered else "ul"
     return f"<{tag}>" + "".join(out) + f"</{tag}>"
