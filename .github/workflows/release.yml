@@ -109,12 +109,9 @@ jobs:
           cat >notes.md <<'END'
           CHANGELOG.md has what is new, and the part Install of README.md says which file is for which system.
 
-          The disk image (`.dmg`) and the `.zip` for macOS hold the same app, for Macs with Apple silicon; it is
-          signed, and checked by Apple. The files for Windows and Linux are not signed, so Windows warns about
-          the installer at first;
-          docs/building.md in the source says how to build NoteBrace yourself. `SHA256SUMS` has the sums to
-          compare a download with: `sha256sum --ignore-missing -c SHA256SUMS`, on a Mac
-          `shasum -a 256 --ignore-missing -c SHA256SUMS`.
+          The disk image (`.dmg`) and the `.zip` for macOS hold the same app, for Macs with Apple silicon; it is signed, and checked by Apple. The files for Windows and Linux are not signed, so Windows warns about the installer at first.
+
+          docs/building.md in the source says how to build NoteBrace yourself. `SHA256SUMS` has the sums to compare a download with: `sha256sum --ignore-missing -c SHA256SUMS`, on a Mac `shasum -a 256 --ignore-missing -c SHA256SUMS`.
 
           The licences of everything in NoteBrace are in each package.
           END
