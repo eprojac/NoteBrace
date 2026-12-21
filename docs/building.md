@@ -31,7 +31,12 @@ On Windows, Rust uses Microsoft's compiler unless told otherwise. The packages b
 instead, so GitHub tests a build of the other kind.
 
 To draw its window NoteBrace needs Metal on a Mac, Vulkan or OpenGL on Linux, and DirectX 12 or OpenGL on
-Windows. On Linux these libraries are there on an ordinary desktop. A bare system also needs:
+Windows. An ordinary Windows launch requests a high-performance graphics adapter, but wgpu may select
+a different compatible adapter. Linux and macOS still request a low-power adapter. Windows keeps the
+previous preference handling if `WGPU_POWER_PREF`, `WGPU_BACKEND` or `WGPU_ADAPTER_NAME` is set:
+an explicit power preference is left to wgpu; otherwise the request stays low-power.
+
+On Linux these libraries are there on an ordinary desktop. A bare system also needs:
 
 ```sh
 sudo apt install libegl1 libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers \
@@ -46,6 +51,7 @@ sudo apt install libegl1 libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers \
 | `NOTEBRACE_APP` | The app that the command `notebrace` starts: a program, or on a Mac a `NoteBrace.app`. |
 | `NOTEBRACE_BACKGROUND` | Set to `1`, the app starts behind the other windows and stays there, for tests and scripts. |
 | `WGPU_BACKEND` | What to draw with: `vulkan`, `gl`, `metal` or `dx12`, or several with commas between them. Try `gl` when the window stays empty or does not open on Linux. |
+| `WGPU_POWER_PREF` | Graphics adapter preference passed to wgpu: `low`, `high` or `none`. A preference is not a guarantee of which adapter is used. |
 
 ## Where NoteBrace keeps its files
 
