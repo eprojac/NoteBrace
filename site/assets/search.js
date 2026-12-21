@@ -291,7 +291,7 @@
       all[chosen].scrollIntoView({ block: 'nearest' });
     }
 
-    document.querySelectorAll('.search-button').forEach(function (b) { b.addEventListener('click', open); });
+    document.querySelectorAll('.search-button, .top-search').forEach(function (b) { b.addEventListener('click', open); });
     layer.addEventListener('click', function (e) { if (e.target === layer) close(); });
     list.addEventListener('click', function (e) { if (e.target.closest('.result')) close(); });
     var timer;

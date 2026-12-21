@@ -89,4 +89,10 @@ mod tests {
     fn the_search_path_holds_the_system_folders() {
         assert!(std::env::split_paths(&search_path()).any(|folder| folder == Path::new("/bin")));
     }
+
+    #[test]
+    fn without_a_shell_named_the_one_of_the_system_is_asked() {
+        let path = ask(Path::new(default_shell()), TIMEOUT).unwrap();
+        assert!(std::env::split_paths(&path).any(|folder| folder == Path::new("/bin")), "{path}");
+    }
 }

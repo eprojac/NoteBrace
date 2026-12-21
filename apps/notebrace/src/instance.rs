@@ -97,6 +97,33 @@ mod tests {
     }
 
     #[test]
+    fn an_app_that_ends_while_it_is_asked_is_not_handed_the_files() {
+        use std::io::{BufRead, BufReader, Write};
+        use std::net::{Ipv4Addr, TcpListener};
+
+        let dir = tempfile::tempdir().unwrap();
+        let _running = claim(dir.path()).unwrap();
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let token = notebrace_files::control_key::new_token();
+        notebrace_files::control_key::write(&notebrace_files::control_key::key_path(dir.path(), port), &token).unwrap();
+        // It takes the key, and ends before it answers what comes next.
+        let app = std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut lines = BufReader::new(stream.try_clone().unwrap());
+            let mut line = String::new();
+            lines.read_line(&mut line).unwrap();
+            (&stream).write_all(b"{\"id\": 1, \"ok\": true}\n").unwrap();
+            line.clear();
+            lines.read_line(&mut line).unwrap();
+            line
+        });
+        let Turn::HandedOver(Err(why)) = take_turn(&Args::default(), dir.path(), Duration::ZERO) else { panic!("it was not handed over") };
+        assert_eq!(why, "NoteBrace runs already but does not answer");
+        assert!(app.join().unwrap().contains(r#""method":"open""#));
+    }
+
+    #[test]
     fn a_start_while_the_last_app_ends_becomes_the_app() {
         let dir = tempfile::tempdir().unwrap();
         let ending = claim(dir.path()).unwrap();

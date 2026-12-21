@@ -830,6 +830,7 @@ def frame(page, pages):
     <div class="systems" role="radiogroup" aria-label="Keys for">
       <button data-system="mac" role="radio">Mac</button><button data-system="windows" role="radio">Windows</button><button data-system="linux" role="radio">Linux</button>
     </div>
+    <button class="icon-link top-search" aria-label="Search the manual">{icon("find", 19)}</button>
     <a class="icon-link" href="{GITHUB}" aria-label="NoteBrace on GitHub">{icon("github", 19)}</a>
     <a class="download" href="{RELEASES}">Download</a>
   </div>

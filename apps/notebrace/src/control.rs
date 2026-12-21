@@ -470,6 +470,16 @@ mod tests {
     }
 
     #[test]
+    fn an_answer_that_can_never_come_is_not_waited_for() {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let _asker = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (stream, _) = listener.accept().unwrap();
+        let (app, answer) = mpsc::channel::<Answer>();
+        drop(app);
+        assert!(wait_for(&answer, &stream).is_none());
+    }
+
+    #[test]
     fn whoever_asks_an_app_that_is_gone_sees_the_connection_end() {
         let dir = tempfile::tempdir().unwrap();
         let app = server(dir.path());

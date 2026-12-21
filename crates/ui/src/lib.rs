@@ -245,6 +245,9 @@ impl Ui {
     }
 
     /// Where the rows of the settings window are, for tests and scripts.
+    // Only tests call it. A function this small is copied into the crate that calls it, and on
+    // GitHub's runners the coverage report did not count the calls of such copies.
+    #[inline(never)]
     pub fn settings_rows(&self) -> Option<Rect> {
         self.settings.list
     }
