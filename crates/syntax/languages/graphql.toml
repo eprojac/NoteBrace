@@ -1,0 +1,114 @@
+name = "GraphQL"
+aliases = ["gql"]
+extensions = ["graphql", "gql", "graphqls"]
+line_comment = "#"
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 2 }
+
+#---
+symbols = { nesting = "brackets" }
+
+[vars]
+name = '[_A-Za-z][_0-9A-Za-z]*'
+
+[lists]
+operation = "query mutation subscription fragment"
+type = "type interface union enum input scalar"
+directive = "directive"
+keyword = "extend schema implements on repeatable"
+constant = "true false null"
+builtin = "Int Float String Boolean ID"
+
+[contexts.main]
+rules = [
+  { include = "common" },
+  { words = "operation", next = ["{", "("], scope = "keyword" },
+  { words = "operation", scope = "keyword", push = "operation-name" },
+  { words = "type", scope = "storage", push = "type-name" },
+  { match = '(directive)\s+(@)\s*(@{name})', captures = { 1 = "storage", 2 = "attribute", 3 = "attribute" }, symbol = { 3 = "other" } },
+  { words = "keyword", scope = "keyword" },
+  { match = '\{', scope = "bracket", push = "fields" },
+  { match = '\(', scope = "bracket", push = "arguments" },
+  { match = ':', scope = "punctuation", push = "field-type" },
+  { words = "constant", scope = "constant" },
+  { match = '@{name}', scope = "type" },
+  { chars = "=|&!", scope = "operator" },
+  { chars = "[])}", scope = "bracket" },
+]
+
+[contexts.common]
+rules = [
+  { match = '#', scope = "comment", push = "comment" },
+  { match = '"""', scope = "doc-comment", push = "description" },
+  { match = '"', scope = "string", push = "string" },
+  { match = '@@{name}', scope = "attribute" },
+  { match = '\$@{name}', scope = "variable" },
+  { match = '-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?', scope = "number" },
+  { match = '\.\.\.', scope = "operator" },
+  { chars = ",", scope = "punctuation" },
+]
+
+[contexts.operation-name]
+otherwise = "pop"
+rules = [{ match = '@{name}', scope = "function-def", symbol = "function", pop = true }]
+
+[contexts.type-name]
+otherwise = "pop"
+rules = [{ match = '@{name}', scope = "type-def", symbol = "type", pop = true }]
+
+# Fields, of a type or of a query.
+[contexts.fields]
+rules = [
+  { match = '\}', scope = "bracket", pop = true },
+  { match = '\{', scope = "bracket", push = "fields" },
+  { include = "common" },
+  { match = '\(', scope = "bracket", push = "arguments" },
+  { match = '(on)\s+(@{name})', after = ["... ", "..."], captures = { 1 = "keyword", 2 = "type" } },
+  { match = '@{name}', after = ["... ", "..."], scope = "function" },
+  { ident = "constant", scope = "constant" },
+  { match = '@{name}', scope = "property" },
+  { match = ':', scope = "punctuation", push = "field-type" },
+  { chars = "=|", scope = "operator" },
+  { chars = "[])", scope = "bracket" },
+]
+
+# After a colon: a type in a definition; in a query the name behind an alias.
+[contexts.field-type]
+eol = "pop"
+rules = [
+  { match = '[{}@"#,)(.]', peek = true, pop = true },
+  { match = '=', scope = "operator", pop = true },
+  { words = "builtin", scope = "type" },
+  { ident = "capital", scope = "type" },
+  { match = '@{name}', scope = "property" },
+  { chars = "[]", scope = "bracket" },
+  { chars = "!", scope = "operator" },
+]
+
+[contexts.arguments]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { include = "common" },
+  { match = '@{name}', followed_by = '\s*:', scope = "variable-parameter" },
+  { words = "constant", scope = "constant" },
+  { words = "builtin", scope = "type" },
+  { ident = "constant", scope = "constant" },
+  { match = '@{name}', scope = "type" },
+  { chars = ":", scope = "punctuation" },
+  { chars = "=!", scope = "operator" },
+  { chars = "[]{}", scope = "bracket" },
+]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.description]
+scope = "doc-comment"
+rules = [{ match = '\\"""', scope = "doc-comment" }, { match = '"""', scope = "doc-comment", pop = true }]
+
+[contexts.string]
+scope = "string"
+eol = "close"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '\\(?:u[0-9A-Fa-f]{4}|.)', scope = "string-escape" }]

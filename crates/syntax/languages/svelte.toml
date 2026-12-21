@@ -1,0 +1,39 @@
+name = "Svelte"
+extensions = ["svelte"]
+block_comment = ["<!--", "-->"]
+brackets = ["<>", "{}", "[]", "()"]
+indent = { brackets = true, increase = '<[A-Za-z][^<>/]*>\s*$|\{[#:][^{}]*\}\s*$', decrease = '^\s*(?:</[A-Za-z][A-Za-z0-9:-]*>|\{[/:][^{}]*\})\s*$' }
+
+#---
+extends = ["html"]
+
+[contexts.main]
+before = [{ include = "braces" }]
+
+[contexts.braces]
+rules = [
+  { match = '(\{)(#await)\b', followed_by = '[^{}]*\sthen\b', captures = { 1 = "bracket", 2 = "keyword-control" }, push = ["await", "typescript:"] },
+  { match = '(\{)([#:/@][a-z]+(?:\s+if\b)?)', captures = { 1 = "bracket", 2 = "keyword-control" }, push = "typescript:block" },
+  { match = '\{', scope = "bracket", push = "typescript:block" },
+]
+
+# `{#await promise then value}`
+[contexts.await]
+until = '\sthen\b'
+rules = [{ match = '\s+then\b', scope = "keyword-control", set = "typescript:block" }]
+
+[contexts.attributes]
+before = [
+  { include = "braces" },
+  { match = '(on|bind|class|style|use|transition|in|out|animate|let)(:)([A-Za-z0-9_|-]*)', after = [" ", "\t"], captures = { 1 = "keyword-control", 2 = "punctuation", 3 = "tag-attribute" } },
+  { match = '(on|bind|class|style|use|transition|in|out|animate|let)(:)([A-Za-z0-9_|-]*)', at_line_start = true, captures = { 1 = "keyword-control", 2 = "punctuation", 3 = "tag-attribute" } },
+]
+
+[contexts.value]
+before = [{ match = '\{', scope = "bracket", set = "typescript:block" }]
+
+[contexts.double]
+before = [{ match = '"', scope = "string", pop = true }, { include = "braces" }]
+
+[contexts.single]
+before = [{ match = '\x27', scope = "string", pop = true }, { include = "braces" }]

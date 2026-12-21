@@ -1,0 +1,181 @@
+name = "TypeScript"
+extensions = ["ts", "mts", "cts"]
+interpreters = ["ts-node", "tsx"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+
+#---
+extends = ["javascript"]
+
+[vars]
+type_args = '<[^<>()=;]*(?:<[^<>()=;]*(?:<[^<>()=;]*>[^<>()=;]*)*>[^<>()=;]*)*>'
+returns = '(?:\s*:[^=(){};]*(?:\{[^{}]*\}[^=(){};]*)?)?'
+arrow = '(?:async\s+)?(?:(?:<[^()]*>\s*)?@{parens}@{returns}|(?:async\s+)?@{ident})\s*=>'
+
+[lists]
+"+keyword" = ""
+"+class_modifier" = "public private protected readonly abstract declare override"
+param_modifier = "public private protected readonly override"
+"+extends" = "implements"
+builtin = "string number boolean any unknown never void object symbol bigint"
+type_operator = "keyof infer readonly unique asserts"
+binary_operator = "as is satisfies"
+interface = "interface"
+enum = "enum"
+namespace = "namespace module"
+alias = "type"
+declare = "declare abstract"
+new = "new"
+"+common" = "Record Partial Required Readonly Pick Omit Exclude Extract ReturnType Awaited"
+
+[contexts.main]
+before = [
+  { ident = "any", after = ["let ", "const ", "var "], followed_by = '\s*:(?:[^=;]|=>)*=\s*(?:(?:async\s+)?function\b|@{arrow})', scope = "function-def", symbol = "function", push = "declared-type" },
+  { match = '@{ident}', after = ["let ", "const ", "var "], followed_by = '\s*!?\s*:', push = "declared-type" },
+  { match = '!', after_value = true, not_followed_by = '=', scope = "operator", value = true },
+  { ident = "any", after = ".", not_after = "...", followed_by = '@{type_args}\s*\(', scope = "function", value = true },
+]
+
+[contexts.definitions]
+after = [
+  { words = "interface", followed_by = '\s+@{ident}', scope = "storage", push = "class-name" },
+  { words = "enum", followed_by = '\s+@{ident}', scope = "storage", push = "enum-name" },
+  { words = "namespace", followed_by = '\s+[A-Za-z_$"\x27]', scope = "storage", push = "namespace-name" },
+  { words = "alias", followed_by = '\s+@{ident}\s*(?:<|=|$)', scope = "storage", push = "alias-name", carry = "indent" },
+  { words = "alias", after = ["import ", "export "], followed_by = '\s*[{*]|\s+[A-Za-z_$]', scope = "keyword" },
+  { words = "alias", followed_by = '\s+@{ident}\s*(?:[,}]|as\s)', scope = "keyword" },
+  { words = "declare", followed_by = '\s+[a-z]', scope = "storage-modifier" },
+  { words = "binary_operator", after_value = true, followed_by = '\s+[A-Za-z0-9_$\[({"\x27`\x80-\xff]', scope = "keyword-operator" },
+  { words = "type_operator", after_value = false, followed_by = '\s+[A-Za-z0-9_$\[({"\x27`\x80-\xff]', scope = "keyword-operator" },
+  { words = "builtin", not_next = [":", "(", "=", "."], scope = "type", value = true },
+  { ident = "any", followed_by = '\?\s*:', scope = "property" },
+  { ident = "any", followed_by = '@{type_args}\s*\(', scope = "function", value = true },
+]
+
+[contexts.namespace-name]
+otherwise = "pop"
+rules = [
+  { match = '["\x27]([^"\x27]*)["\x27]', scope = "string", symbol = { 1 = "module" }, pop = true },
+  { match = '@{ident}(?:\.@{ident})*', scope = "namespace", symbol = "module", pop = true },
+]
+
+[contexts.alias-name]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "type-def", symbol = "type", set = "alias-type", carry = "same" }]
+
+# `<T> = ...;`, without the semicolon until a line that is not indented more than the first.
+[contexts.alias-type]
+dedent = true
+rules = [
+  { match = ';', scope = "punctuation", pop = true },
+  { match = '[)}\]]', peek = true, pop = true },
+  { match = '=>?', scope = "operator" },
+  { match = '<', scope = "operator", push = "type-params" },
+  { include = "types" },
+]
+
+# `: ...` after the name of a variable.
+[contexts.declared-type]
+otherwise = "pop"
+rules = [{ match = '!', scope = "operator" }, { match = ':', scope = "punctuation", set = "member-type" }]
+
+[contexts.enum-name]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "type-def", symbol = "type", set = "enum-head" }]
+
+[contexts.enum-head]
+otherwise = "pop"
+rules = [{ include = "comments" }, { match = '\{', scope = "bracket", set = "enum-body" }]
+
+[contexts.enum-body]
+rules = [
+  { match = '\}', scope = "bracket", pop = true },
+  { include = "comments" },
+  { include = "strings" },
+  { ident = "any", scope = "constant" },
+  { match = '=', scope = "operator", push = "param-value" },
+  { chars = ",", scope = "punctuation" },
+]
+
+[contexts.function-head]
+before = [{ match = '<', scope = "operator", push = "type-params" }]
+
+[contexts.type-params]
+rules = [
+  { match = '>', not_after = "=", scope = "operator", pop = true },
+  { match = '<', scope = "operator", push = "type-params" },
+  { words = "extends", scope = "keyword-operator" },
+  { include = "types" },
+]
+
+# Inside a type: names are types, not variables.
+[contexts.types]
+rules = [
+  { include = "comments" },
+  { include = "strings" },
+  { words = "builtin", followed_by = '(?:[^?:A-Za-z0-9_$]|\?[^:]|$)', not_next = ":", scope = "type", value = true },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "type_operator", scope = "keyword-operator" },
+  { words = "binary_operator", after_value = true, scope = "keyword-operator" },
+  { words = "extends", scope = "keyword-operator" },
+  { words = "constant", scope = "constant" },
+  { words = "language", scope = "variable-language" },
+  { ident = "any", not_after = ["? ", "?"], followed_by = '\??\s*:', scope = "property" },
+  { ident = "any", followed_by = '\??\(', scope = "function" },
+  { ident = "any", scope = "type", value = true },
+  { match = '[0-9]+', scope = "number" },
+  { match = '=>', scope = "operator" },
+  { chars = "([{", scope = "bracket", push = "type-group" },
+  { chars = "|&?-+", scope = "operator" },
+  { chars = ".,:;", scope = "punctuation" },
+]
+
+[contexts.type-group]
+rules = [
+  { chars = ")]}", scope = "bracket", pop = true },
+  { chars = "<>=", scope = "operator" },
+  { include = "types" },
+]
+
+[contexts.param-names]
+before = [
+  { words = "param_modifier", followed_by = '\s+[A-Za-z_$]', scope = "storage-modifier" },
+  { match = ':', scope = "punctuation", push = "param-type" },
+  { match = '\?', scope = "operator" },
+  { ident = "any", scope = "variable-parameter" },
+]
+
+[contexts.param-pattern]
+before = [{ match = ':', scope = "punctuation" }, { ident = "any", next = ":", scope = "property" }]
+
+[contexts.param-type]
+rules = [
+  { match = '=>', scope = "operator" },
+  { match = '[,)=\]};]', peek = true, pop = true },
+  { match = '<', scope = "operator", push = "type-params" },
+  { include = "types" },
+]
+
+[contexts.class-members]
+before = [{ words = "new", next = ["(", "<"], scope = "keyword-operator" }]
+after = [
+  { match = '#?@{ident}', followed_by = '\s*[?!]?\s*(?:@{type_args})?\s*\(', scope = "function-def", symbol = "function" },
+  { match = '#?@{ident}', followed_by = '\s*[?!]?\s*:', scope = "property" },
+  { match = '#?@{ident}', followed_by = '[?!]', scope = "property" },
+]
+
+[contexts.class-body]
+before = [{ match = ':', scope = "punctuation", push = "member-type" }]
+
+# The type of a field or the result of a method, up to its value or body.
+[contexts.member-type]
+eol = "pop"
+rules = [
+  { match = '=>', scope = "operator" },
+  { match = '\{', after = [":", ": ", "| ", "& ", "=> "], scope = "bracket", push = "type-group" },
+  { match = '[;={},)\]]', peek = true, pop = true },
+  { match = '<', scope = "operator", push = "type-params" },
+  { include = "types" },
+]

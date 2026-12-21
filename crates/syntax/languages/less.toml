@@ -1,0 +1,99 @@
+name = "Less"
+extensions = ["less"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 2 }
+
+#---
+extends = ["css"]
+
+[vars]
+first = '(?:[^\s{};@]|@\{[^{}]*\})'
+plain = '(?:[^{};@"\x27]|@{quoted}|["\x27]|@(?:\{[^{}]*\})?)'
+declares = '\s*:(?:\s@{plain}*(?:[;}]|$)|@{plain}*[;}]|(?:[^{};,@"\x27]|@{quoted}|["\x27]|@(?:\{[^{}]*\})?)*$)'
+
+[lists]
+"+logic" = "when default"
+
+[contexts.comments]
+before = [{ match = '//', scope = "comment", push = "line-comment" }]
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+
+[contexts.at-rules]
+before = [
+  { match = '@@{ident}', followed_by = '\s*:', scope = "variable", push = "property" },
+  { match = '@@{ident}', followed_by = '\(', scope = "function", push = "at-rule" },
+  { match = '@plugin\b', scope = "keyword", push = "at-rule" },
+]
+
+[contexts.selectors]
+before = [
+  { match = '[.#]@{ident}', followed_by = '\s*\([^{}]*\)\s*(?:!important\s*)?;', scope = "function", push = "mixin-call" },
+  { match = '([.#]@{ident})\s*\([^()]*(?:\([^()]*\)[^()]*)*\)\s*(?:when\b.*)?(?:\{|$)', peek = true, symbol = { 1 = "function" }, push = "mixin" },
+]
+
+[contexts.declarations]
+before = [{ match = '(?:@{ident}|-)?(?:@\{[^{}]*\}[A-Za-z0-9_-]*)+', followed_by = '@{declares}', peek = true, push = "property" }]
+
+[contexts.property]
+before = [{ match = '@\{', scope = "string-interpolation", push = "interpolation" }, { match = '@{ident}|-', scope = "property" }]
+
+[contexts.mixin]
+rules = [{ match = '[.#]@{ident}', scope = "function-def", set = "mixin-head" }]
+
+[contexts.mixin-head]
+rules = [
+  { match = '\{', scope = "bracket", set = "block" },
+  { match = '[;}]', peek = true, pop = true },
+  { words = "logic", scope = "keyword-operator" },
+  { match = '\(', scope = "bracket", push = "mixin-arguments" },
+  { include = "values" },
+]
+
+[contexts.mixin-call]
+rules = [
+  { match = ';', scope = "punctuation", pop = true },
+  { match = '\}', peek = true, pop = true },
+  { match = '\(', scope = "bracket", push = "mixin-arguments" },
+  { include = "values" },
+]
+
+[contexts.mixin-arguments]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '\(', scope = "bracket", push = "mixin-arguments" },
+  { match = '\}', peek = true, pop = true },
+  { match = '@@?@{ident}', scope = "variable-parameter" },
+  { chars = ";", scope = "punctuation" },
+  { include = "values" },
+]
+
+[contexts.selector-parts]
+before = [
+  { match = '@\{', scope = "string-interpolation", push = "interpolation" },
+  { match = '&(?:[A-Za-z0-9_-]+)?', scope = "variable-language" },
+  { match = '[.#]', followed_by = '@\{', scope = "tag-attribute" },
+  { match = '!important\b', scope = "keyword" },
+  { match = '@@?@{ident}(?:\.\.\.)?', scope = "variable-parameter" },
+  { words = "logic", scope = "keyword-operator" },
+]
+
+[contexts.string-parts]
+before = [{ match = '@\{', scope = "string-interpolation", push = "interpolation" }]
+
+[contexts.values]
+before = [
+  { match = '@\{', scope = "string-interpolation", push = "interpolation" },
+  { match = '@@?@{ident}', scope = "variable" },
+  { match = '~', followed_by = '["\x27`]', scope = "operator" },
+  { match = '`[^`]*`', scope = "string" },
+  { match = '[.#]@{ident}', followed_by = '\(', scope = "function" },
+]
+
+[contexts.interpolation]
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { match = '@{ident}', scope = "variable" }]

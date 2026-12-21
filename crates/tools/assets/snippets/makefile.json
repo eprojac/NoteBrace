@@ -1,0 +1,30 @@
+{
+  "language": "makefile",
+  "snippets": [
+    {
+      "trigger": "rule",
+      "label": "Rule",
+      "body": "${1:target}: ${2:source}\n\t${3:command}"
+    },
+    {
+      "trigger": "phony",
+      "label": "Rule that does not make a file",
+      "body": ".PHONY: ${1:clean}\n$1:\n\t${2:rm -rf build}"
+    },
+    {
+      "trigger": "pat",
+      "label": "One rule for many files",
+      "body": "${1:build}/%.${2:o}: ${3:src}/%.${4:c}\n\t@mkdir -p \\$(@D)\n\t${5:\\$(CC) \\$(CFLAGS) -c \\$< -o \\$@}"
+    },
+    {
+      "trigger": "var",
+      "label": "Variable that the command line can set",
+      "body": "${1:NAME} ?= ${2:value}"
+    },
+    {
+      "trigger": "help",
+      "label": "List the rules that have a \"##\" comment",
+      "body": ".PHONY: help\nhelp: ## Show this list\n\t@grep -hE '^[a-z-]+:.*##' \\$(MAKEFILE_LIST) | sed 's/:.*##/:/'"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+name = "R"
+aliases = ["rlang", "splus"]
+extensions = ["r", "rprofile", "rmdx"]
+file_names = [".Rprofile"]
+interpreters = ["Rscript", "r"]
+line_comment = "#"
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 2 }
+
+#---
+word_continue = "."
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '(?:[A-Za-z.\x80-\xff][A-Za-z0-9._\x80-\xff]*|`[^`]+`)'
+
+[lists]
+control = "if else for while repeat break next return in"
+function = "function"
+keyword = "library require source"
+constant = "TRUE FALSE NULL NA NaN Inf NA_integer_ NA_real_ NA_character_ T F"
+common = "print cat paste paste0 length names list vector matrix factor seq rep sum mean max min round head tail"
+
+[contexts.main]
+rules = [
+  { match = '#\x27', scope = "doc-comment", push = "doc" },
+  { match = '#', scope = "comment", push = "comment" },
+  { match = '[rR](["\x27])(-*)([(\[{])', scope = "string", push = "raw-string", carry = '$~3$2$1' },
+  { match = '"', scope = "string", push = "string", carry = '"' },
+  { match = '\x27', scope = "string", push = "string", carry = "$0" },
+  { match = '(?:0[xX][0-9A-Fa-f]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)[Li]?', scope = "number" },
+  { match = '@{ident}', followed_by = '\s*(?:<<?-|=)\s*(?:function\b|\\\()', scope = "function-def", symbol = "function" },
+  { match = '%[^%\s]*%', scope = "keyword-operator" },
+  { match = '\\', followed_by = '\(', scope = "storage", push = "function-head" },
+  { words = "function", scope = "storage", push = "function-head" },
+  { words = "control", scope = "keyword-control" },
+  { words = "keyword", next = "(", scope = "keyword" },
+  { words = "constant", scope = "constant" },
+  { ident = "any", next = "::", scope = "namespace" },
+  { ident = "any", next = "(", scope = "function" },
+  { ident = "any", after = ["$", "@"], scope = "property" },
+  { match = '`[^`]*`', scope = "variable" },
+  { match = '\(', scope = "bracket", push = "arguments" },
+  { chars = "{}[])", scope = "bracket" },
+  { chars = "+-*/^!=<>?~&|$@:", scope = "operator" },
+  { chars = ",;", scope = "punctuation" },
+]
+
+[contexts.arguments]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '@{ident}', followed_by = '\s*=(?:[^=]|$)', scope = "variable-parameter" },
+  { include = "main" },
+]
+
+[contexts.function-head]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "params" }]
+
+[contexts.params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '=', scope = "operator", push = "param-value" },
+  { match = '@{ident}', scope = "variable-parameter" },
+  { match = '#', scope = "comment", push = "comment" },
+  { chars = ",", scope = "punctuation" },
+]
+
+[contexts.param-value]
+rules = [{ match = '[,)]', peek = true, pop = true }, { include = "main" }]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.doc]
+scope = "doc-comment"
+eol = "close"
+
+[contexts.string]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }, { match = '\\(?:x[0-9A-Fa-f]{1,2}|u\{?[0-9A-Fa-f]{1,4}\}?|.)', scope = "string-escape" }]
+
+[contexts.raw-string]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }]

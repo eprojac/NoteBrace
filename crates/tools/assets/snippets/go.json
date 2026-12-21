@@ -1,0 +1,40 @@
+{
+  "language": "go",
+  "snippets": [
+    {
+      "trigger": "fn",
+      "label": "Function",
+      "body": "func ${1:name}(${2}) ${3:error} {\n\t${4:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "meth",
+      "label": "Method",
+      "body": "func (${1:r} *${2:Type}) ${3:Name}(${4}) ${5:error} {\n\t${6}\n}"
+    },
+    {
+      "trigger": "iferr",
+      "label": "Return an error with context",
+      "body": "if err != nil {\n\treturn ${1:fmt.Errorf(\"${2:doing something}: %w\", err)}\n}"
+    },
+    {
+      "trigger": "forr",
+      "label": "Loop over a range",
+      "body": "for ${1:_}, ${2:item} := range ${3:items} {\n\t${4:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "st",
+      "label": "Struct",
+      "body": "type ${1:Name} struct {\n\t${2:Field} ${3:string}\n}"
+    },
+    {
+      "trigger": "tdt",
+      "label": "Table of test cases",
+      "body": "func Test${1:Name}(t *testing.T) {\n\tcases := []struct {\n\t\tname string\n\t\tin   ${2:string}\n\t\twant ${3:string}\n\t}{\n\t\t{\"${4:simple}\", ${5:\"\"}, ${6:\"\"}},\n\t}\n\tfor _, c := range cases {\n\t\tt.Run(c.name, func(t *testing.T) {\n\t\t\tif got := $1(c.in); got != c.want {\n\t\t\t\tt.Errorf(\"got %v, want %v\", got, c.want)\n\t\t\t}\n\t\t})\n\t}\n}"
+    },
+    {
+      "trigger": "main",
+      "label": "Main package",
+      "body": "package main\n\nfunc main() {\n\t${1}\n}"
+    }
+  ]
+}

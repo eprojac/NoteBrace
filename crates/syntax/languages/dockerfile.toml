@@ -1,0 +1,132 @@
+name = "Dockerfile"
+aliases = ["docker", "containerfile"]
+extensions = ["dockerfile", "containerfile"]
+file_names = ["Dockerfile", "Dockerfile.*", "Containerfile", "Containerfile.*"]
+line_comment = "#"
+brackets = ["{}", "[]", "()"]
+
+#---
+ignore_case = true
+symbols = { nesting = "flat" }
+
+[lists]
+run = "run cmd entrypoint shell"
+health = "healthcheck"
+from = "from"
+keyword = "add arg copy env expose label maintainer onbuild stopsignal user volume workdir"
+options = "none"
+
+[contexts.main]
+rules = [
+  { match = '#\s*(?:syntax|escape|check)\s*=.*', at_line_start = true, scope = "doc-comment" },
+  { include = "comments" },
+  { match = 'onbuild\b', at_line_start = true, scope = "keyword" },
+  { match = '(?:run|cmd|entrypoint|shell)\b', at_line_start = true, scope = "keyword", push = ["command", "command-start"] },
+  { match = '(?:run|cmd|entrypoint|shell)\b', after = ["ONBUILD ", "onbuild "], scope = "keyword", push = ["command", "command-start"] },
+  { words = "from", at_line_start = true, scope = "keyword", push = "from" },
+  { words = "health", at_line_start = true, scope = "keyword", push = "healthcheck" },
+  { words = "keyword", at_line_start = true, scope = "keyword", push = "arguments" },
+  { words = "keyword", after = ["ONBUILD ", "onbuild "], scope = "keyword", push = "arguments" },
+  # A command goes on after a comment or an empty line in the middle of it.
+  { match = '\S', at_line_start = true, peek = true, push = ["command", "command-start"] },
+]
+
+[contexts.comments]
+rules = [{ match = '#', at_line_start = true, scope = "comment", push = "comment" }]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+# A shell command, or a JSON list of words. `command` ends with its line.
+[contexts.command]
+eol = "close-unless-escaped"
+rules = [{ include = "comments" }]
+
+[contexts.command-start]
+otherwise = "shell:"
+rules = [
+  { match = '\\$', scope = "punctuation" },
+  { include = "comments" },
+  { match = '\[', followed_by = '\s*["\]]|\s*$', scope = "bracket", set = "list" },
+  { include = "flags" },
+  { match = '<<-?\s*["\x27]?([A-Za-z_][A-Za-z0-9_]*)["\x27]?\s*$', scope = "string", push_next_line = ["script", "shell:"], carry = "$1" },
+]
+
+[contexts.script]
+until = "closer"
+rules = [{ closer = "line", scope = "string", pop = true }]
+
+[contexts.flags]
+rules = [{ match = '--[a-z][a-z-]*', scope = "variable-parameter", push = "flag-value" }]
+
+[contexts.flag-value]
+eol = "pop"
+rules = [
+  { match = '\s', peek = true, pop = true },
+  { chars = "=,", scope = "operator" },
+  { include = "values" },
+  { match = '[^\s=,$"\x27\\]+', scope = "string" },
+]
+
+[contexts.list]
+rules = [
+  { match = '\]', scope = "bracket", pop = true },
+  { include = "values" },
+  { chars = ",", scope = "punctuation" },
+  { match = '\\$', scope = "punctuation" },
+]
+
+[contexts.healthcheck]
+eol = "close-unless-escaped"
+rules = [
+  { include = "comments" },
+  { include = "flags" },
+  { match = 'cmd\b', scope = "keyword", push = "command-start" },
+  { words = "options", scope = "constant" },
+  { match = '\\$', scope = "punctuation" },
+]
+
+[contexts.from]
+eol = "pop-unless-escaped"
+rules = [
+  { include = "comments" },
+  { include = "flags" },
+  { match = '(as)\s+([A-Za-z0-9_.-]+)', captures = { 1 = "keyword", 2 = "type-def" }, symbol = { 2 = "other" } },
+  { include = "variables" },
+  { match = '(:)([^\s@]+)', captures = { 1 = "punctuation", 2 = "constant" } },
+  { match = '(@)(\S+)', captures = { 1 = "punctuation", 2 = "constant" } },
+  { match = '[A-Za-z0-9_./-]+(?::[0-9]+/[A-Za-z0-9_./-]+)?', scope = "type" },
+]
+
+[contexts.arguments]
+eol = "pop-unless-escaped"
+rules = [
+  { include = "comments" },
+  { include = "flags" },
+  { match = '<<-?\s*["\x27]?([A-Za-z_][A-Za-z0-9_]*)["\x27]?', scope = "string", push_next_line = "heredoc", carry = "$1" },
+  { match = '([A-Za-z_][A-Za-z0-9_.-]*)(=)', captures = { 1 = "variable", 2 = "operator" } },
+  { include = "values" },
+  { match = '[0-9]+(?:/(?:tcp|udp))?', after = [" ", "\t", "="], followed_by = '(?:\s|$)', scope = "number" },
+  { match = '\\$', scope = "punctuation" },
+  { chars = "[]", scope = "bracket" },
+  { chars = ",", scope = "punctuation" },
+]
+
+[contexts.heredoc]
+scope = "string"
+rules = [{ closer = "indented-line", scope = "string", pop = true }, { include = "variables" }]
+
+[contexts.values]
+rules = [{ match = '"', scope = "string", push = "double" }, { match = '\x27', scope = "string", push = "single" }, { include = "variables" }]
+
+[contexts.variables]
+rules = [{ match = '\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*', scope = "variable" }]
+
+[contexts.double]
+scope = "string"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '\\(?:.|$)', scope = "string-escape" }, { include = "variables" }]
+
+[contexts.single]
+scope = "string"
+rules = [{ match = '\x27', scope = "string", pop = true }]

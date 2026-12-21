@@ -1,0 +1,22 @@
+[package]
+name = "notebrace-config"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Settings, key bindings, colour schemes and interface themes"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+craft-jsonc.workspace = true
+craft-keymap.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+

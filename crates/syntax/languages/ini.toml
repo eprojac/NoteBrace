@@ -1,0 +1,43 @@
+name = "INI"
+aliases = ["properties", "dotenv", "env", "conf", "cfg", "systemd"]
+extensions = ["ini", "cfg", "conf", "properties", "env", "inf", "reg", "desktop", "service", "socket", "timer", "mount", "target", "unit", "cnf", "editorconfig", "gitconfig", "npmrc", "url", "prefs", "lng", "theme"]
+file_names = [".env", ".env.*", ".gitconfig", ".gitmodules", ".editorconfig", ".npmrc", ".yarnrc", ".pylintrc", ".flake8", ".coveragerc", "pip.conf", "config.ini", "my.cnf", ".wgetrc", ".curlrc", ".hgrc", ".inputrc"]
+line_comment = "#"
+brackets = ["[]", "()", "{}"]
+
+#---
+symbols = { nesting = "sections", max_depth = 2 }
+
+[lists]
+constant = "true false yes no on off none null True False Yes No On Off None TRUE FALSE YES NO"
+
+[contexts.main]
+rules = [
+  { match = '[#;!]', at_line_start = true, scope = "comment", push = "comment" },
+  { match = '(\[)([^\]]*)(\])', at_line_start = true, captures = { 1 = "bracket", 2 = "heading", 3 = "bracket" }, symbol = { 2 = "section" } },
+  { match = '[#;]', after = ["]", "] ", "]\t"], scope = "comment", push = "comment" },
+  { match = '(export)\s+([^\s=:]+)\s*(=)\s*', at_line_start = true, captures = { 1 = "keyword", 2 = "property", 3 = "operator" }, symbol = { 2 = "key" }, push = "value" },
+  { match = '((?:[^\s=:\[\\]|\\.)(?:[^=:\\]|\\.)*?)\s*(\+?=|:)\s*', at_line_start = true, captures = { 1 = "property", 2 = "operator" }, symbol = { 1 = "key" }, push = "value" },
+  { match = '\S', at_line_start = true, scope = "property", push = "loose" },
+]
+
+# A name without a value.
+[contexts.loose]
+scope = "property"
+eol = "pop"
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.value]
+scope = "string"
+eol = "pop-unless-escaped"
+rules = [
+  { match = '[#;]', after = [" ", "\t"], scope = "comment", push = "comment" },
+  { match = '\\$', scope = "string-escape" },
+  { match = '\\(?:u[0-9A-Fa-f]{4}|[\\"\x27nrt:=#!; ])', scope = "string-escape" },
+  { match = '\$\{[^}]*\}|%\([^)]*\)s|%[A-Za-z_][A-Za-z0-9_]*%|\$[A-Za-z_][A-Za-z0-9_]*', scope = "variable" },
+  { match = '[+-]?(?:0x[0-9A-Fa-f]+|[0-9]+(?:\.[0-9]+)?)', after = ["=", ":", "= ", ": ", ", ", ","], followed_by = '\s*(?:,|\s[;#]|$)', scope = "number" },
+  { words = "constant", after = ["=", ":", "= ", ": "], followed_by = '\s*(?:\s[;#]|$)', scope = "constant" },
+]

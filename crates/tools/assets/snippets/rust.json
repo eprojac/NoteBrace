@@ -1,0 +1,50 @@
+{
+  "language": "rust",
+  "snippets": [
+    {
+      "trigger": "fn",
+      "label": "Function",
+      "body": "fn ${1:name}(${2:args}) -> ${3:()} {\n\t${4:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "st",
+      "label": "Struct",
+      "body": "#[derive(Debug, Clone)]\nstruct ${1:Name} {\n\t${2:field}: ${3:String},\n}"
+    },
+    {
+      "trigger": "en",
+      "label": "Enum",
+      "body": "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\nenum ${1:Name} {\n\t${2:First},\n\t${3:Second},\n}"
+    },
+    {
+      "trigger": "im",
+      "label": "Methods of a type",
+      "body": "impl ${1:Name} {\n\tpub fn ${2:new}(${3}) -> ${4:Self} {\n\t\t${5}\n\t}\n}"
+    },
+    {
+      "trigger": "tr",
+      "label": "Implement a trait for a type",
+      "body": "impl ${1:Trait} for ${2:Type} {\n\t${3}\n}"
+    },
+    {
+      "trigger": "match",
+      "label": "Match",
+      "body": "match ${1:value} {\n\t${2:Some(x)} => ${3:x},\n\t_ => ${4:unreachable!()},\n}"
+    },
+    {
+      "trigger": "iflet",
+      "label": "Act only when a pattern matches",
+      "body": "if let ${1:Some(x)} = ${2:value} {\n\t${3:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "main",
+      "label": "Main function that can fail",
+      "body": "fn main() -> Result<(), Box<dyn std::error::Error>> {\n\t${1}\n\tOk(())\n}"
+    },
+    {
+      "trigger": "tst",
+      "label": "Test module",
+      "body": "#[cfg(test)]\nmod tests {\n\tuse super::*;\n\n\t#[test]\n\tfn ${1:works}() {\n\t\tassert_eq!(${2:1}, ${3:1});\n\t}\n}"
+    }
+  ]
+}

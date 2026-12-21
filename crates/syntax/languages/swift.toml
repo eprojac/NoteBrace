@@ -1,0 +1,211 @@
+name = "Swift"
+extensions = ["swift", "swiftinterface"]
+interpreters = ["swift"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 4 }
+
+#---
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '(?:[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*|`[^`]+`)'
+escape = '\\(?:u\{[0-9A-Fa-f]{1,8}\}|[^(])'
+type_args = '<[^<>(){};]*(?:<[^<>(){};]*(?:<[^<>(){};]*>[^<>(){};]*)*>[^<>(){};]*)*>'
+
+[lists]
+control = "if else for while repeat switch case default break continue return throw do catch guard defer fallthrough where"
+try = "try await"
+import = "import"
+func = "func"
+init = "init deinit subscript"
+type = "class struct enum protocol extension actor"
+alias = "typealias associatedtype"
+storage = "let var"
+operator = "is as in"
+modifier = "public private fileprivate internal open package static final lazy weak unowned override mutating nonmutating convenience required optional dynamic indirect inout throws rethrows async prefix postfix infix isolated nonisolated consuming borrowing some any distributed"
+accessor = "get set willSet didSet"
+language = "self super Self"
+constant = "true false nil"
+definition = "func init var let typealias"
+operatordef = "operator precedencegroup"
+common = "Int Int8 Int16 Int32 Int64 UInt UInt8 UInt16 UInt32 UInt64 Float Double Bool Character String Array Dictionary Set Optional Any AnyObject Void Never Result Error Data Date URL UUID print min max abs zip map"
+
+[contexts.main]
+rules = [
+  { include = "comments" },
+  { match = '`[^`]+`', scope = "text" },
+  { include = "strings" },
+  { match = '0x[0-9A-Fa-f_]+(?:\.[0-9A-Fa-f_]+)?(?:[pP][+-]?[0-9_]+)?|0b[01_]+|0o[0-7_]+|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?', scope = "number" },
+  { match = '#(?:if|elseif|else|endif|sourceLocation|error|warning)\b', scope = "keyword-control" },
+  { match = '#@{ident}', scope = "macro" },
+  { match = '@@{ident}', scope = "attribute", push = "attribute" },
+  { match = '\$[0-9]+', scope = "variable-language" },
+  { match = '(try|as)[?!]', scope = "keyword-operator" },
+  { words = "import", at_line_start = true, scope = "keyword", push = "import-path" },
+  { words = "func", scope = "storage", push = "func-name" },
+  { words = "init", not_after = ".", followed_by = '[?!]?\s*(?:@{type_args})?\s*[({]', scope = "function-def", symbol = "function", push = "func-head" },
+  { words = "type", followed_by = '\s+(?:func|var|let)\b', scope = "storage-modifier" },
+  { words = "type", followed_by = '\s+@{ident}', not_after = [": ", "."], scope = "storage", push = "type-name" },
+  { words = "type", scope = "storage" },
+  { words = "alias", scope = "storage", push = "alias-name" },
+  { words = "operatordef", scope = "storage" },
+  { ident = "any", after = ".", not_after = "..", next = "(", scope = "function" },
+  { ident = "type", after = ".", scope = "type" },
+  { words = "language", scope = "variable-language" },
+  { ident = "any", after = ".", not_after = "..", scope = "property" },
+  { words = "control", scope = "keyword-control" },
+  { ident = "any", after = "case ", followed_by = '\s*(?:$|[=(;]|//|,\s*@{ident}\s*(?:$|[,(=;]))', scope = "constant" },
+  { words = "try", scope = "keyword-control" },
+  { words = "storage", scope = "storage" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "constant", scope = "constant" },
+  { words = "accessor", followed_by = '\s*(?:[{(]|get\b|set\b|\}|$)', scope = "keyword" },
+  { words = "modifier", followed_by = '\s*(?:\(|->|\{|$)|\s+[A-Za-z@\[(&]', not_next = ["=", ":"], scope = "storage-modifier" },
+  { ident = "type", scope = "type" },
+  { ident = "any", next = "(", scope = "function" },
+  { ident = "any", not_after = ["case ", "? "], next = ":", scope = "property" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { match = '\(', scope = "bracket", push = "group" },
+  { chars = "}[])", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>?~", scope = "operator" },
+  { chars = ".,;:", scope = "punctuation" },
+]
+
+[contexts.block]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "main" }]
+
+[contexts.group]
+rules = [{ match = '\)', scope = "bracket", pop = true }, { include = "main" }]
+
+[contexts.comments]
+rules = [
+  { match = '///', scope = "doc-comment", push = "line-doc" },
+  { match = '//', scope = "comment", push = "line-comment" },
+  { match = '^#!.*', scope = "comment" },
+  { match = '/\*\*', not_followed_by = '/', scope = "doc-comment", push = "block-doc" },
+  { match = '/\*', scope = "comment", push = "block-comment" },
+]
+
+[contexts.line-doc]
+scope = "doc-comment"
+eol = "close"
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '/\*', scope = "comment", push = "block-comment" }, { match = '\*/', scope = "comment", pop = true }]
+
+[contexts.block-doc]
+scope = "doc-comment"
+rules = [{ match = '/\*', scope = "doc-comment", push = "block-doc" }, { match = '\*/', scope = "doc-comment", pop = true }]
+
+[contexts.regex]
+scope = "string-regex"
+eol = "close"
+rules = [{ match = '/', scope = "string-regex", pop = true }, { include = "regex-parts" }]
+
+[contexts.raw-regex]
+scope = "string-regex"
+rules = [{ closer = "here", scope = "string-regex", pop = true }, { include = "regex-parts" }]
+
+[contexts.regex-parts]
+rules = [{ match = '\\(?:u\{[0-9A-Fa-f]{1,8}\}|[pP]\{[^}]*\}|.)', scope = "string-escape" }]
+
+[contexts.strings]
+rules = [
+  { match = '(#+)/', scope = "string-regex", push = "raw-regex", carry = '/$1' },
+  { match = '/', after = ["= ", "(", ", ", ": ", "[", "in ", "return "], not_followed_by = '[\s/*)]', followed_by = '(?:[^/\\]|\\.)+/', scope = "string-regex", push = "regex" },
+  { match = '(#+)"""', scope = "string", push = "raw-lines", carry = '"""$1' },
+  { match = '(#+)"', scope = "string", push = "raw-string", carry = '"$1' },
+  { match = '"""', scope = "string", push = "lines" },
+  { match = '"', scope = "string", push = "string" },
+]
+
+[contexts.string]
+scope = "string"
+eol = "close"
+rules = [
+  { match = '"', scope = "string", pop = true },
+  { match = '\\\(', scope = "string-interpolation", push = "interpolation" },
+  { match = '@{escape}', scope = "string-escape" },
+]
+
+[contexts.lines]
+scope = "string"
+rules = [
+  { match = '"""', scope = "string", pop = true },
+  { match = '\\\(', scope = "string-interpolation", push = "interpolation" },
+  { match = '@{escape}|\\$', scope = "string-escape" },
+]
+
+[contexts.raw-string]
+scope = "string"
+eol = "close"
+rules = [
+  { closer = "here", scope = "string", pop = true },
+  { match = '\\#+\(', scope = "string-interpolation", push = "interpolation" },
+  { match = '\\#+(?:u\{[0-9A-Fa-f]{1,8}\}|.)', scope = "string-escape" },
+]
+
+[contexts.raw-lines]
+scope = "string"
+rules = [
+  { closer = "here", scope = "string", pop = true },
+  { match = '\\#+\(', scope = "string-interpolation", push = "interpolation" },
+  { match = '\\#+(?:u\{[0-9A-Fa-f]{1,8}\}|.)', scope = "string-escape" },
+]
+
+[contexts.interpolation]
+rules = [{ match = '\)', scope = "string-interpolation", pop = true }, { include = "main" }]
+
+[contexts.attribute]
+otherwise = "pop"
+rules = [{ match = '\(', after = ["@available", "@objc", "@available ", "@convention", "@_spi", "@freestanding", "@attached"], scope = "bracket", set = "group" }]
+
+[contexts.import-path]
+eol = "pop"
+rules = [
+  { words = ["type", "func", "storage"], scope = "storage" },
+  { include = "comments" },
+  { ident = "any", scope = "namespace" },
+  { chars = ".", scope = "punctuation" },
+  { match = ';', scope = "punctuation", pop = true },
+]
+
+[contexts.func-name]
+otherwise = "pop"
+rules = [{ match = '@{ident}|[-+*/%&|^!=<>?~.]+', scope = "function-def", symbol = "function", set = "func-head" }]
+
+[contexts.func-head]
+otherwise = "pop"
+rules = [
+  { match = '[?!]', scope = "operator" },
+  { match = '<', scope = "operator", push = "type-params" },
+  { match = '\(', scope = "bracket", set = "params" },
+]
+
+[contexts.type-params]
+rules = [{ match = '>', scope = "operator", pop = true }, { match = '<', scope = "operator", push = "type-params" }, { match = '[{};]', peek = true, pop = true }, { include = "main" }]
+
+[contexts.params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { words = "modifier", followed_by = '\s+[A-Za-z(\[@]', after = [": ", "inout "], scope = "storage-modifier" },
+  { ident = "any", after = ["(", " ", "\t"], followed_by = '\s*:|\s+@{ident}\s*:', scope = "variable-parameter" },
+  { ident = "any", at_line_start = true, followed_by = '\s*:|\s+@{ident}\s*:', scope = "variable-parameter" },
+  { include = "main" },
+]
+
+[contexts.type-name]
+otherwise = "pop"
+rules = [{ match = '@{ident}(?:\.@{ident})*', scope = "type-def", symbol = "type", pop = true }]
+
+[contexts.alias-name]
+otherwise = "pop"
+rules = [{ match = '@{ident}', scope = "type-def", symbol = "type", pop = true }]

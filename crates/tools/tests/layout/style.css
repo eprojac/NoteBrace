@@ -1,0 +1,14 @@
+@charset "utf-8";
+@import url("a.css") screen;
+:root{--gap:4px;--empty:;--raw:{a:b}}
+a:hover,a::before,ul>li+li~p   b{content:"\201C a;b}";color:#FFF;background:url(data:image/png;base64,iVBO//Rw0=) no-repeat}
+/* one */ .b{} /* two */
+@media (min-width:100px) and (max-width:200px){.c{width:calc(100% - (2*var(--gap)));margin:-1px 0 0 -2px!important}}
+
+
+@font-face{font-family:"A B";src:url(a.woff2)format("woff2"),
+ url(a.woff)}
+.grid{grid-template-areas:"a a" 
+  "b c";grid-template-columns:[full-start] minmax(1em,1fr) [main-start] minmax(0,40em) [main-end] minmax(1em,1fr) [full-end]}
+@supports not (display:grid){.d{float:left}}
+.e:not(.f):nth-child(2n+1)[data-a="b c"]{color:rgb(0 0 0/50%)}

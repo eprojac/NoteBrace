@@ -1,0 +1,3 @@
+rust-dispatch, https://github.com/SSheldon/rust-dispatch, has no licence file. Its Cargo.toml gives the
+licence as MIT and Steven Sheldon as the author: Copyright (c) Steven Sheldon, under the MIT License,
+whose text is in LICENSE-MIT beside OTHERS.txt.

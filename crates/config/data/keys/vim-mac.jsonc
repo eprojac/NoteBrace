@@ -1,0 +1,7 @@
+[
+  // The keys of the app beside those of Vim, which crates/vim has. Vim uses no Command key, so these are free.
+
+  // What is shown
+  {"keys": "super+b", "run": "view.sideBar"},
+  {"keys": "ctrl+`", "run": "view.panel"}
+]

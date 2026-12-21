@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What software centres show. -->
+<component type="desktop-application">
+  <id>com.eprojac.notebrace</id>
+  <name>NoteBrace</name>
+  <summary>Edit code and text</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <developer id="com.eprojac">
+    <name>The NoteBrace contributors</name>
+  </developer>
+  <description>
+    <p>A fast native editor for code and text.</p>
+    <ul>
+      <li>Opens large files quickly, and many carets edit at once</li>
+      <li>Finds files, places and commands by a few letters</li>
+      <li>Colours many languages and shows builds and their errors beside the text</li>
+      <li>Can hide passwords and keys on the screen while you share it</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.eprojac.notebrace.desktop</launchable>
+  <icon type="stock">com.eprojac.notebrace</icon>
+  <provides>
+    <binary>notebrace-app</binary>
+    <binary>notebrace</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@"/>
+  </releases>
+</component>

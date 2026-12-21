@@ -1,0 +1,25 @@
+name: An idea
+description: Something NoteBrace should do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to get done
+      description: The task, not the solution yet. When does it come up, and what do you do today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+      description: |
+        In your own words. Describe what you need, not how another editor does it, and leave out pictures and
+        texts of other programs: nothing in NoteBrace is copied from them.
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Before you send it
+      options:
+        - label: I looked for it among the ideas there are, and among what the README says is left out on purpose.
+          required: true

@@ -1,0 +1,67 @@
+//! The language files that ship inside the program. `LangId` is the position among those not hidden.
+
+macro_rules! bundled {
+    ($($key:literal),* $(,)?) => {
+        &[$(($key, include_str!(concat!("../languages/", $key, ".toml")))),*]
+    };
+}
+
+/// Key and source of every file. Plain text comes first; the rest is in alphabetical order of names.
+pub(crate) const FILES: &[(&str, &str)] = bundled![
+    "plain",
+    "c",
+    "csharp",
+    "cpp",
+    "cmake",
+    "css",
+    "dart",
+    "diff",
+    "dockerfile",
+    "elixir",
+    "erlang",
+    "found-in-files",
+    "git-commit",
+    "go",
+    "graphql",
+    "haskell",
+    "hcl",
+    "html",
+    "ini",
+    "java",
+    "javascript",
+    "jsx",
+    "json",
+    "jsonc",
+    "kotlin",
+    "latex",
+    "less",
+    "lua",
+    "makefile",
+    "markdown",
+    "objective-c",
+    "perl",
+    "php",
+    "powershell",
+    "protobuf",
+    "python",
+    "qsharp",
+    "r",
+    "ruby",
+    "rust",
+    "scala",
+    "scss",
+    "shell",
+    "sql",
+    "svelte",
+    "swift",
+    "toml",
+    "tsx",
+    "typescript",
+    "vue",
+    "xml",
+    "yaml",
+    "zig",
+    // Building blocks.
+    "jsx-parts",
+    "make-shell",
+];

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>en</string>
+  </array>
+  <key>CFBundleIdentifier</key>
+  <string>com.eprojac.notebrace</string>
+  <key>CFBundleName</key>
+  <string>NoteBrace</string>
+  <key>CFBundleDisplayName</key>
+  <string>NoteBrace</string>
+  <key>CFBundleExecutable</key>
+  <string>NoteBrace</string>
+  <key>CFBundleIconFile</key>
+  <string>NoteBrace</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleSignature</key>
+  <string>????</string>
+  <key>CFBundleShortVersionString</key>
+  <string>@VERSION@</string>
+  <key>CFBundleVersion</key>
+  <string>@VERSION@</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.developer-tools</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>@SYSTEM@</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSSupportsAutomaticGraphicsSwitching</key>
+  <true/>
+  <key>NSRequiresAquaSystemAppearance</key>
+  <false/>
+  <!-- @FILE_KINDS@: package.sh puts here what "kinds plist" prints. -->
+  <key>NSDocumentsFolderUsageDescription</key>
+  <string>NoteBrace reads and saves the files and folders you open there.</string>
+  <key>NSDesktopFolderUsageDescription</key>
+  <string>NoteBrace reads and saves the files and folders you open there.</string>
+  <key>NSDownloadsFolderUsageDescription</key>
+  <string>NoteBrace reads and saves the files and folders you open there.</string>
+  <key>NSRemovableVolumesUsageDescription</key>
+  <string>NoteBrace reads and saves the files and folders you open there.</string>
+  <key>NSNetworkVolumesUsageDescription</key>
+  <string>NoteBrace reads and saves the files and folders you open there.</string>
+</dict>
+</plist>

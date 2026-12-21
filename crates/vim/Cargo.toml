@@ -1,0 +1,23 @@
+[package]
+name = "notebrace-vim"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Modes, motions, operators and the command line of Vim, for any text with carets"
+
+[lints]
+workspace = true
+
+[dependencies]
+notebrace-text.workspace = true
+notebrace-config.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+fancy-regex.workspace = true
+unicode-width.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,19 @@
+name = "Found in Files"
+
+#---
+# The text that the search writes into its results buffer.
+symbols = { nesting = "flat" }
+
+[contexts.main]
+rules = [
+  { match = '^(".*")( in .*)?(: )(?:([0-9]+)( match(?:es)? in )([0-9]+)( of )([0-9]+)( files?)|(nothing in )([0-9]+)( files?)|(looking…))(.*)$', captures = { 1 = "string", 2 = "comment", 3 = "comment", 4 = "number", 5 = "comment", 6 = "number", 7 = "comment", 8 = "number", 9 = "comment", 10 = "comment", 11 = "number", 12 = "comment", 13 = "comment", 14 = "comment" } },
+  { match = '^Not searched: .*$', scope = "comment" },
+  { match = '^ *([0-9]+)( >)(?: |$)', captures = { 1 = "number", 2 = "operator" }, push = "rest" },
+  { match = '^ *([0-9]+)( \|)(?: |$)', captures = { 1 = "number", 2 = "punctuation" }, push = "rest" },
+  { match = '^ *⋯$', scope = "punctuation" },
+  { match = '^(\S.*)(  \([0-9]+\))$', captures = { 1 = "heading", 2 = "number" }, symbol = { 1 = "other" } },
+]
+
+# The text of a line that was found. It comes from any kind of file, so it stays plain.
+[contexts.rest]
+eol = "pop"

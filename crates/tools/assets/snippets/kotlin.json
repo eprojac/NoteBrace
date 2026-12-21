@@ -1,0 +1,30 @@
+{
+  "language": "kotlin",
+  "snippets": [
+    {
+      "trigger": "fn",
+      "label": "Function",
+      "body": "fun ${1:name}(${2}): ${3:Unit} {\n\t${4:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "dc",
+      "label": "Data class",
+      "body": "data class ${1:Name}(val ${2:id}: ${3:String})"
+    },
+    {
+      "trigger": "when",
+      "label": "Choose by value",
+      "body": "when (${1:value}) {\n\t${2:is String} -> ${3}\n\telse -> ${4}\n}"
+    },
+    {
+      "trigger": "main",
+      "label": "Main function",
+      "body": "fun main() {\n\t${1}\n}"
+    },
+    {
+      "trigger": "seal",
+      "label": "Closed set of results",
+      "body": "sealed interface ${1:Result} {\n\tdata class ${2:Done}(val value: ${3:String}) : $1\n\tdata object ${4:Failed} : $1\n}"
+    }
+  ]
+}

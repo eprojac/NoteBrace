@@ -1,0 +1,43 @@
+{
+  "languages": [
+    "typescript",
+    "tsx"
+  ],
+  "snippets": [
+    {
+      "trigger": "fn",
+      "label": "Function with types",
+      "body": "function ${1:name}(${2:value}: ${3:string}): ${4:void} {\n\t${5:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "afn",
+      "label": "Arrow function with types",
+      "body": "const ${1:name} = (${2:value}: ${3:string}): ${4:void} => {\n\t${5:$TM_SELECTED_TEXT}\n};"
+    },
+    {
+      "trigger": "iface",
+      "label": "Interface",
+      "body": "interface ${1:Name} {\n\t${2:id}: ${3:string};\n}"
+    },
+    {
+      "trigger": "type",
+      "label": "Type made of named cases",
+      "body": "type ${1:Name} =\n\t| { kind: '${2:one}'; ${3:value}: ${4:string} }\n\t| { kind: '${5:two}' };"
+    },
+    {
+      "trigger": "cls",
+      "label": "Class with a typed constructor",
+      "body": "class ${1:Name} {\n\tconstructor(private readonly ${2:store}: ${3:Store}) {}\n\n\t${4:run}(): ${5:void} {\n\t\t${6}\n\t}\n}"
+    },
+    {
+      "trigger": "guard",
+      "label": "Type guard",
+      "body": "function is${1:Name}(value: unknown): value is $1 {\n\treturn typeof value === 'object' && value !== null && '${2:key}' in value;\n}"
+    },
+    {
+      "trigger": "enum",
+      "label": "Constant object used as an enum",
+      "body": "const ${1:Level} = { ${2:Low}: '${2/(.*)/${1:/downcase}/}', ${3:High}: '${3/(.*)/${1:/downcase}/}' } as const;\ntype $1 = (typeof $1)[keyof typeof $1];"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+name = "Elixir"
+extensions = ["ex", "exs", "eex", "leex"]
+file_names = ["mix.lock"]
+interpreters = ["elixir", "iex"]
+line_comment = "#"
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true, increase = '(?:\bdo|->|^\s*(?:else|rescue|catch|after)|\bfn\b[^>]*->)\s*$', decrease = '^\s*(?:end\b.*|else|rescue|catch|after)\s*$' }
+default_indent = { tabs = false, width = 2 }
+
+#---
+word_suffix = "?!"
+symbols = { nesting = "indent" }
+
+[vars]
+ident = '[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*'
+escape = '\\(?:x[0-9A-Fa-f]{2}|x\{[0-9A-Fa-f]+\}|u[0-9A-Fa-f]{4}|u\{[0-9A-Fa-f]+\}|.)'
+open = '[(\[{<]'
+mark = '[|/"\x27]'
+
+[lists]
+control = "if unless else cond case with for do end fn when try rescue catch after receive raise throw reraise quote unquote unquote_splicing"
+keyword = "import require alias use defstruct defexception defoverridable"
+def = "def defp defmacro defmacrop defguard defguardp defdelegate defn defnp"
+module = "defmodule defprotocol defimpl"
+operator = "and or not in"
+constant = "true false nil"
+language = "__MODULE__ __DIR__ __ENV__ __CALLER__ __STACKTRACE__ self"
+common = "IO Enum Map List String Kernel Agent Task GenServer puts inspect map filter reduce length"
+
+[contexts.main]
+rules = [
+  { match = '#', scope = "comment", push = "comment" },
+  { match = '(@(?:module|type|)doc)\s+(?:~[sS])?"""', captures = { 1 = "attribute" }, scope = "doc-comment", push = "doc" },
+  { include = "strings" },
+  { match = '0x[0-9A-Fa-f_]+|0b[01_]+|0o[0-7_]+|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?', scope = "number" },
+  { match = '@@{ident}', scope = "attribute" },
+  { match = '&[0-9]+', scope = "variable-language" },
+  { match = '\?(?:\\.|[^\s\\\x80-\xff]|[\x80-\xff]{2,8})', scope = "constant" },
+  { match = ':(?:@{ident}[?!]?|[-+*/<>=!&|.^~@]+|\[\]|\{\}|%\{\})', not_after = ":", scope = "constant" },
+  { match = '@{ident}[?!]?:', followed_by = '\s|$', scope = "property" },
+  { words = "module", scope = "storage", push = "module-name" },
+  { words = "def", scope = "storage", push = "def-name" },
+  { words = "control", not_after = ".", scope = "keyword-control" },
+  { words = "keyword", not_after = ".", scope = "keyword" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "constant", scope = "constant" },
+  { words = "language", scope = "variable-language" },
+  { match = '[A-Z][A-Za-z0-9_]*(?:\.[A-Z][A-Za-z0-9_]*)*', scope = "type" },
+  { ident = "any", next = "(", scope = "function" },
+  { ident = "any", after = ".", not_after = "..", scope = "function" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { chars = "}[]()", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>?~@\\", scope = "operator" },
+  { chars = ".,;:", scope = "punctuation" },
+]
+
+[contexts.block]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "main" }]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.doc]
+scope = "doc-comment"
+rules = [{ match = '"""', scope = "doc-comment", pop = true }]
+
+[contexts.strings]
+rules = [
+  { match = '"""|\x27\x27\x27', scope = "string", push = "string", carry = "$0" },
+  { match = ':?(["\x27])', scope = "string", push = "string", carry = "$1" },
+  { match = '~r("""|\x27\x27\x27)', scope = "string-regex", push = "regex", carry = "$1" },
+  { match = '~r(@{open})', scope = "string-regex", push = "regex", carry = "$~1" },
+  { match = '~r(@{mark})', scope = "string-regex", push = "regex", carry = "$1" },
+  { match = '~[A-Z]+("""|\x27\x27\x27)', scope = "string", push = "raw-string", carry = "$1" },
+  { match = '~[A-Z]+(@{open})', scope = "string", push = "raw-string", carry = "$~1" },
+  { match = '~[A-Z]+(@{mark})', scope = "string", push = "raw-string", carry = "$1" },
+  { match = '~[a-z]("""|\x27\x27\x27)', scope = "string", push = "string", carry = "$1" },
+  { match = '~[a-z](@{open})', scope = "string", push = "string", carry = "$~1" },
+  { match = '~[a-z](@{mark})', scope = "string", push = "string", carry = "$1" },
+]
+
+[contexts.interpolations]
+rules = [{ match = '@{escape}|\\$', scope = "string-escape" }, { match = '#\{', scope = "string-interpolation", push = "interpolation" }]
+
+[contexts.interpolation]
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { include = "main" }]
+
+[contexts.string]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }, { include = "interpolations" }]
+
+[contexts.raw-string]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }]
+
+[contexts.regex]
+scope = "string-regex"
+rules = [{ closer = "here", scope = "string-regex", set = "regex-flags" }, { include = "interpolations" }]
+
+[contexts.regex-flags]
+eol = "pop"
+otherwise = "pop"
+rules = [{ match = '[a-zA-Z]+', scope = "string-regex", pop = true }, { match = '\s', peek = true, pop = true }]
+
+[contexts.module-name]
+otherwise = "pop"
+rules = [{ match = '[A-Z][A-Za-z0-9_]*(?:\.[A-Z][A-Za-z0-9_]*)*', scope = "type-def", symbol = "module", pop = true }]
+
+[contexts.def-name]
+otherwise = "pop"
+rules = [{ words = "control", peek = true, pop = true }, { match = '@{ident}\s*([-+*/<>=!&|^~.]+)\s*@{ident}', captures = { 1 = "function-def" }, symbol = { 1 = "clause" }, pop = true }, { ident = "any", scope = "function-def", symbol = "clause", pop = true }]

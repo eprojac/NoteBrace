@@ -1,0 +1,390 @@
+# The files NoteBrace offers itself for, in groups people know. This list feeds everything: the
+# settings window, the Mac's Info.plist, the Linux desktop entry and file types, and the registry of
+# Windows. See `src/data.rs` for how it is read.
+#
+# In each group:
+#   id           for settings and tests
+#   title        what the settings window calls it
+#   one          what file managers call a single file of the kind
+#   detail       one sentence about it
+#   recommended  in the set that is ticked at first. Never for files that another app usually opens.
+#   code         source code rather than prose or data, which macOS asks about
+#   endings      without the dot, lower case; each in one group only
+#   names        files known by their whole name; a * stands for anything
+#   mimes        the types Linux itself has for these endings
+
+[[kind]]
+id = "text"
+title = "Plain text"
+one = "Text file"
+detail = "Notes and the files without an ending that come with most projects."
+recommended = true
+endings = ["txt", "text", "nfo", "lst"]
+names = ["README", "LICENSE", "LICENCE", "COPYING", "NOTICE", "AUTHORS", "CONTRIBUTORS", "CHANGELOG", "CHANGES", "INSTALL", "NEWS", "TODO", "VERSION"]
+mimes = ["text/plain", "text/x-nfo", "text/x-readme", "text/x-authors", "text/x-copying", "text/x-install", "text/x-changelog", "text/x-credits"]
+
+[[kind]]
+id = "documents"
+title = "Markdown and documents"
+one = "Text document"
+detail = "Writing with marks in the text: Markdown, LaTeX, reStructuredText, AsciiDoc and diagrams."
+recommended = true
+endings = [
+    "md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "mdx", "rmd", "qmd", "livemd", "rst", "adoc", "asciidoc", "org", "textile", "typ",
+    "tex", "sty", "cls", "latex", "ltx", "dtx", "ins", "tikz", "bib", "bbl", "bst", "texi", "texinfo", "puml", "plantuml", "mmd", "gv",
+]
+names = []
+mimes = ["text/markdown", "text/x-rst", "text/org", "text/x-typst", "text/x-tex", "text/x-bibtex", "text/x-texinfo", "text/vnd.graphviz"]
+
+[[kind]]
+id = "settings"
+title = "Settings and environment"
+one = "Settings file"
+detail = "What programs read when they start: .env, .ini, .toml, .conf and the dot files of a project."
+recommended = true
+endings = [
+    "env", "envrc", "ini", "cfg", "conf", "config", "cnf", "properties", "toml", "tml", "prefs", "lng", "theme", "inf",
+    "editorconfig", "gitconfig", "gitignore", "gitattributes", "gitmodules", "npmrc", "npmignore", "dockerignore", "eslintignore", "prettierignore",
+    "eslintrc", "prettierrc", "babelrc", "service", "socket", "timer", "mount", "target", "unit",
+    "htaccess", "htpasswd", "rules", "local", "example", "sample", "dist", "defaults", "test", "dev", "development", "staging", "prod", "production",
+]
+names = [
+    ".env", ".env.*", ".envrc", ".editorconfig", ".gitconfig", ".gitignore", ".gitattributes", ".gitmodules", ".npmrc", ".npmignore", ".dockerignore",
+    ".yarnrc", ".nvmrc", ".eslintignore", ".prettierignore", ".prettierrc", ".eslintrc", ".babelrc", ".jshintrc", ".swcrc", ".lintstagedrc",
+    ".watchmanconfig", ".pylintrc", ".flake8", ".coveragerc", ".wgetrc", ".curlrc", ".hgrc", ".hgignore", ".inputrc", ".clang-format", ".clang-tidy", ".clangd",
+    ".htaccess", ".htpasswd",
+    "Pipfile",
+]
+mimes = ["application/toml", "application/x-theme", "text/x-dbus-service", "text/x-systemd-unit"]
+
+[[kind]]
+id = "data"
+title = "JSON, YAML and data"
+one = "Data file"
+detail = "Structured data: JSON, YAML, XML, lock files and the schemas of services."
+recommended = true
+endings = [
+    "json", "jsonc", "json5", "hjson", "jsonl", "ndjson", "jsonld", "json-ld", "geojson", "topojson", "webmanifest", "har", "avsc", "mcmeta", "arb", "sarif",
+    "code-workspace", "code-snippets", "notebrace-project", "lock", "yaml", "yml", "cff", "syntax",
+    "xml", "xsd", "xsl", "xslt", "dtd", "xaml", "resx", "props", "targets", "filters", "nuspec", "wsdl", "rng", "iml", "xul", "xliff", "xlf", "wxs", "urdf", "launch",
+    "proto", "textproto", "pbtxt", "txtpb", "graphql", "gql", "graphqls", "thrift", "avdl", "prisma", "capnp", "fbs",
+    "jsonnet", "libsonnet", "tfstate", "manifest", "http",
+]
+names = []
+mimes = [
+    "application/json", "application/schema+json", "application/json5", "application/ld+json", "application/geo+json", "application/x-yaml",
+    "application/yaml", "application/xml", "application/xslt+xml", "application/xml-dtd", "application/vnd.mozilla.xul+xml",
+    "application/xliff+xml", "text/x-maven+xml", "text/cache-manifest",
+]
+
+[[kind]]
+id = "tables"
+title = "Tables"
+one = "Table"
+detail = "Comma- and tab-separated values, which spreadsheets open as well."
+recommended = false
+endings = ["csv", "tsv", "psv"]
+names = []
+mimes = ["text/csv", "text/tab-separated-values"]
+
+[[kind]]
+id = "web-pages"
+title = "Web pages"
+one = "Web page"
+detail = "HTML and SVG. A browser shows them, so a double click would no longer do that."
+recommended = false
+code = true
+endings = ["html", "htm", "xhtml", "shtml", "svg"]
+names = []
+mimes = ["application/xhtml+xml", "text/html", "image/svg+xml"]
+
+[[kind]]
+id = "styles"
+title = "Styles, templates and components"
+one = "Style sheet or template"
+detail = "CSS and its relatives, page templates, and Vue, Svelte and Astro components."
+recommended = true
+code = true
+endings = [
+    "css", "scss", "sass", "less", "styl", "pcss", "postcss", "wxss", "vue", "svelte", "astro",
+    "hbs", "handlebars", "mustache", "ejs", "njk", "jinja", "jinja2", "j2", "liquid", "twig", "pug", "haml", "slim", "tpl", "ftl", "mako", "tt", "mjml",
+]
+names = []
+mimes = ["text/css", "text/x-scss", "text/x-sass", "text/x-twig"]
+
+[[kind]]
+id = "javascript"
+title = "JavaScript and TypeScript"
+one = "JavaScript or TypeScript source"
+detail = "JavaScript, TypeScript and their JSX forms."
+recommended = true
+code = true
+endings = ["js", "mjs", "cjs", "es6", "jsx", "ts", "mts", "cts", "tsx", "coffee"]
+names = ["Jakefile"]
+mimes = ["application/javascript", "text/javascript", "application/vnd.coffeescript"]
+
+[[kind]]
+id = "python"
+title = "Python"
+one = "Python source"
+detail = "Python, Cython and the build files written in Python."
+recommended = true
+code = true
+endings = ["py", "pyi", "pyw", "py3", "pyx", "pxd", "ipy", "gyp", "gypi", "bzl", "bazel", "star"]
+names = ["SConstruct", "SConscript", "wscript", "BUILD", "WORKSPACE", "Snakefile"]
+mimes = ["text/x-python", "text/x-python3", "text/x-scons"]
+
+[[kind]]
+id = "rust"
+title = "Rust"
+one = "Rust source"
+detail = "Rust source."
+recommended = true
+code = true
+endings = ["rs", "ron"]
+names = []
+mimes = ["text/rust"]
+
+[[kind]]
+id = "go"
+title = "Go"
+one = "Go source"
+detail = "Go source and its module files."
+recommended = true
+code = true
+endings = ["go", "mod", "sum", "work", "tmpl", "gotmpl"]
+names = []
+mimes = ["text/x-go"]
+
+[[kind]]
+id = "c"
+title = "C and C++"
+one = "C or C++ source"
+detail = "C, C++, Arduino, CUDA, assembly and shaders, with their headers."
+recommended = true
+code = true
+endings = [
+    "c", "h", "cpp", "cc", "cxx", "c++", "hpp", "hh", "hxx", "h++", "inl", "ipp", "tpp", "txx", "cppm", "ixx", "ino", "cu", "cuh", "idc", "pc",
+    "asm", "s", "cl", "glsl", "vert", "frag", "geom", "comp", "tesc", "tese", "hlsl", "metal", "wgsl", "shader",
+    "inc", "def", "rc", "idl", "l", "ll", "y", "yy", "dtsi",
+]
+names = []
+mimes = ["text/x-c++src", "text/x-csrc", "text/x-chdr", "text/x-c++hdr", "text/x-opencl-src", "text/x-idl", "text/x-devicetree-source"]
+
+[[kind]]
+id = "java"
+title = "Java, Kotlin and Scala"
+one = "Java, Kotlin or Scala source"
+detail = "The languages of the Java world, with Groovy, Gradle and Clojure."
+recommended = true
+code = true
+endings = ["java", "jav", "kt", "kts", "scala", "sc", "sbt", "groovy", "gradle", "clj", "cljs", "cljc", "edn", "jsp", "jspx", "jspf"]
+names = ["Jenkinsfile"]
+mimes = ["text/x-java", "text/x-kotlin", "text/x-scala", "text/x-groovy", "text/x-gradle"]
+
+[[kind]]
+id = "csharp"
+title = "C# and .NET"
+one = ".NET source"
+detail = "C#, F#, Q# and Visual Basic source and web pages, without the project files."
+recommended = true
+code = true
+endings = ["cs", "csx", "fs", "fsi", "fsx", "qs", "vb", "razor", "cshtml", "asp", "aspx", "ascx", "asax", "master"]
+names = []
+mimes = ["text/x-csharp", "text/x-vb", "application/x-asp"]
+
+[[kind]]
+id = "swift"
+title = "Swift and Objective-C"
+one = "Swift or Objective-C source"
+detail = "Source and build settings of apps for Apple systems."
+recommended = true
+code = true
+endings = ["swift", "swiftinterface", "m", "mm", "xcconfig", "entitlements", "strings", "stringsdict", "xcstrings", "pbxproj"]
+names = []
+mimes = ["text/x-objcsrc", "text/x-objc++src"]
+
+[[kind]]
+id = "php"
+title = "PHP"
+one = "PHP source"
+detail = "PHP source and pages."
+recommended = true
+code = true
+endings = ["php", "phtml", "php3", "php4", "php5", "php7", "php8", "phps", "ctp"]
+names = [".php_cs", ".php_cs.dist", "artisan"]
+mimes = ["application/x-php"]
+
+[[kind]]
+id = "ruby"
+title = "Ruby"
+one = "Ruby source"
+detail = "Ruby source and the many files written in it."
+recommended = true
+code = true
+endings = ["rb", "rbw", "rbi", "rake", "gemspec", "podspec", "ru", "jbuilder", "thor", "erb"]
+names = [
+    "Rakefile", "Gemfile", "Guardfile", "Vagrantfile", "Podfile", "Fastfile", "Brewfile", "Capfile", "Berksfile", "Thorfile", ".irbrc", ".pryrc",
+]
+mimes = ["application/x-ruby"]
+
+[[kind]]
+id = "shell"
+title = "Shell scripts"
+one = "Shell script"
+detail = "Scripts for Bash, Zsh, Fish and PowerShell, and the start files of shells."
+recommended = true
+code = true
+endings = ["sh", "bash", "zsh", "ksh", "csh", "fish", "bats", "ebuild", "zsh-theme", "ps1", "psm1", "psd1", "awk", "sed"]
+names = [
+    ".bashrc", ".bash_profile", ".bash_aliases", ".bash_logout", ".profile", ".zshrc", ".zshenv", ".zprofile", ".zlogin", ".zlogout", ".kshrc",
+    ".xinitrc", ".xprofile", "PKGBUILD", "APKBUILD",
+]
+mimes = ["application/x-shellscript", "application/x-csh", "application/x-fishscript", "application/x-powershell", "application/x-awk"]
+
+[[kind]]
+id = "sql"
+title = "SQL"
+one = "SQL script"
+detail = "Queries and scripts for databases."
+recommended = true
+code = true
+endings = ["sql", "ddl", "dml", "psql", "pgsql", "mysql", "plsql", "pls", "hql", "cql"]
+names = []
+mimes = ["application/sql"]
+
+[[kind]]
+id = "build"
+title = "Build files"
+one = "Build file"
+detail = "Make, CMake, Docker, Terraform and what else puts a program together."
+recommended = true
+code = true
+endings = [
+    "mk", "mak", "make", "cmake", "ninja", "dockerfile", "containerfile", "tf", "tfvars", "tofu", "tfstack", "tftest", "hcl", "nomad", "bicep", "nix", "just",
+    "m4", "ac", "am", "in", "build", "gn", "gni", "cabal", "ld", "lds", "spec",
+]
+names = [
+    "Makefile", "makefile", "Makefile.*", "GNUmakefile", "BSDmakefile", "Kbuild", "Dockerfile", "Dockerfile.*", "Containerfile", "Containerfile.*",
+    "Justfile", "justfile", "Procfile", ".terraformrc", "terraform.rc",
+]
+mimes = ["text/x-makefile", "text/x-cmake", "application/x-m4", "text/x-meson", "text/x-rpm-spec"]
+
+[[kind]]
+id = "logs"
+title = "Logs and diffs"
+one = "Log or diff"
+detail = "What programs write down, changes as patches, and the messages of commits."
+recommended = true
+endings = ["log", "diff", "patch", "rej", "orig"]
+names = ["COMMIT_EDITMSG", "MERGE_MSG", "TAG_EDITMSG", "SQUASH_MSG", "NOTES_EDITMSG", "EDIT_DESCRIPTION"]
+mimes = ["text/x-log", "text/x-patch", "text/x-reject"]
+
+[[kind]]
+id = "languages"
+title = "Other languages"
+one = "Source code"
+detail = "Lua, Perl, R, Dart, Elixir, Erlang, Haskell, Zig and more."
+recommended = true
+code = true
+endings = [
+    "lua", "luau", "wlua", "rockspec", "pl", "pm", "t", "pod", "psgi", "cgi", "plx", "r", "rprofile", "rmdx", "dart", "ex", "exs", "eex", "leex", "heex",
+    "erl", "hrl", "escript", "xrl", "yrl", "hs", "lhs", "hsc", "hs-boot", "zig", "zon", "jl", "nim", "cr", "d", "ml", "mli", "el", "lisp", "scm", "rkt", "tcl",
+    "f", "f90", "f95", "for", "pas", "ada", "adb", "ads", "cob", "v", "sv", "vhdl", "sol", "gd", "hx", "elm", "vala", "nsi", "iss", "wat", "qml",
+    "bas", "ahk", "au3", "purs", "lean", "raku", "sas",
+]
+names = ["cpanfile", "Makefile.PL", "Build.PL", ".Rprofile"]
+mimes = [
+    "text/x-lua", "application/x-perl", "application/vnd.dart", "text/x-elixir", "text/x-erlang", "text/x-haskell", "text/x-literate-haskell",
+    "text/julia", "text/x-nim", "text/x-crystal", "text/x-dsrc", "text/x-ocaml", "text/x-common-lisp", "text/x-scheme",
+    "text/tcl", "text/x-fortran", "text/x-pascal", "text/x-adasrc", "text/x-cobol", "text/x-verilog", "text/x-svsrc", "text/x-vhdl",
+    "application/x-gdscript", "text/x-vala", "text/x-qml", "text/x-basic",
+]
+
+[[kind]]
+id = "run"
+title = "Scripts and shortcuts the system starts"
+one = "Script or shortcut"
+detail = "A double click runs these or opens a web page. Choose them only to edit them instead."
+recommended = false
+code = true
+endings = ["command", "bat", "cmd", "reg", "vbs", "wsf", "applescript", "url", "webloc", "desktop", "jnlp"]
+names = []
+mimes = ["application/x-bat", "text/x-ms-regedit", "text/vbscript", "application/x-mswinurl", "application/x-desktop", "application/x-java-jnlp-file"]
+
+[[kind]]
+id = "other-apps"
+title = "Text that other apps open"
+one = "Text of another app"
+detail = "Text inside, but made for another app: notebooks, project files, feeds, maps, subtitles and certificates."
+recommended = false
+endings = [
+    "ipynb", "plist", "storyboard", "xib", "sln", "csproj", "vbproj", "fsproj", "vcxproj", "ui", "qrc", "rss", "atom", "opml", "kml", "gpx", "tmx", "gltf", "dae", "sdf",
+    "srt", "vtt", "po", "ics", "vcf", "eml", "pem", "crt", "csr",
+]
+names = []
+mimes = [
+    "application/x-ipynb+json", "application/x-designer", "application/x-gtk-builder", "application/rss+xml", "application/atom+xml",
+    "text/x-opml+xml", "application/vnd.google-earth.kml+xml", "application/gpx+xml", "application/x-tiled-tmx", "model/gltf+json",
+    "application/x-subrip", "text/vtt", "text/x-gettext-translation", "text/calendar", "text/vcard", "message/rfc822",
+    "application/x-x509-ca-cert",
+]
+
+# Endings that also mean something quite different, which the settings window says beside them. On
+# Linux NoteBrace gives such an ending a type of its own before it takes it, so that only this ending
+# changes hands and not every video or game.
+[other_meanings]
+ts = "video recordings"
+mts = "video recordings"
+tsx = "the tile sets of a map editor"
+mdx = "game cartridges"
+vb = "game cartridges"
+mod = "music modules"
+pls = "playlists"
+pm = "page layouts"
+pxd = "pictures"
+edn = "electronic books"
+theme = "the look of Windows"
+
+# What macOS declares itself (read from CoreTypes and the apps of macOS 26). Info.plist declares the
+# other endings, because the Open With menu leaves NoteBrace out for a file of an unknown type. All
+# of a kind are one type, because macOS asks the user about each type that gets another app. Where an
+# app and macOS both declare an ending, the type of macOS wins: "mjs" is missing here, because older
+# versions do not know it.
+[macos]
+known = [
+    "txt", "text", "json", "yaml", "yml", "xml", "csv", "tsv", "html", "htm", "xhtml", "shtml", "svg",
+    "js", "ts", "mts", "py", "c", "h", "cpp", "cc", "cxx", "c++", "hpp", "hh", "hxx", "h++", "inl", "ipp", "s", "java", "jav",
+    "edn", "swift", "swiftinterface", "m", "mm", "php", "phtml", "php3", "php4", "rb", "rbw", "sh", "bash", "zsh", "ksh", "csh", "pls", "mk",
+    "mak", "make", "log", "diff", "patch", "pl", "pm", "r", "f", "f90", "f95", "for", "pas", "ada", "adb", "ads", "command", "applescript", "url",
+    "webloc", "jnlp", "plist", "rss", "gltf", "dae", "vtt", "ics", "vcf", "eml", "pem", "crt", "l", "ll", "y", "yy",
+]
+# Those of them that are no text to macOS, so that naming public.text does not cover them.
+types = [
+    "public.mpeg-2-transport-stream", "public.avchd-mpeg-2-transport-stream", "com.adobe.edn", "com.microsoft.internet-shortcut",
+    "com.apple.web-internet-location", "com.apple.property-list", "com.apple.mail.email", "public.x509-certificate",
+]
+
+# Endings that older versions of macOS do not know, and the types newer ones have for them. Info.plist
+# declares them under the same names, so that it changes nothing where macOS knows them.
+[macos.newer]
+"net.daringfireball.markdown" = ["md", "markdown"]
+"public.css" = ["css"]
+"public.geojson" = ["geojson"]
+"public.ndjson" = ["ndjson"]
+
+# The endings that had a type in shared-mime-info 2.1 (2021), the oldest one NoteBrace's package
+# meets. The package declares the others, with a weight that lets a newer official type win.
+[linux]
+known = [
+    "txt", "nfo", "md", "markdown", "mkd", "rst", "tex", "sty", "cls", "latex", "ltx", "dtx", "ins", "bib", "theme", "service", "socket", "timer",
+    "mount", "target", "json", "jsonld", "geojson", "yaml", "yml", "xml", "xsd", "xsl", "xslt", "dtd", "rng", "xul", "xliff", "xlf", "csv", "tsv",
+    "html", "htm", "xhtml", "svg", "css", "scss", "sass", "twig", "js", "mjs", "coffee", "py", "py3", "pyx", "rs", "go", "c", "h", "cpp", "cc",
+    "cxx", "c++", "hpp", "hh", "hxx", "h++", "cl", "java", "kt", "scala", "groovy", "gradle", "cs", "m", "mm", "php", "php3", "php4", "php5",
+    "phps", "rb", "sh", "csh", "awk", "sql", "mk", "mak", "cmake", "m4", "log", "diff", "patch", "rej", "lua", "pl", "t", "pod", "erl", "hs",
+    "lhs", "d", "ml", "mli", "el", "lisp", "scm", "tcl", "f", "f90", "f95", "for", "pas", "adb", "ads", "cob", "v", "sv", "vhdl", "vala", "qml",
+    "gv", "texi", "texinfo", "idl", "manifest", "asp", "spec", "reg", "vbs", "url", "desktop", "jnlp", "ipynb", "ui", "rss", "atom", "opml", "kml", "gpx", "srt", "vtt", "po", "ics", "vcf", "eml", "pem",
+    "crt",
+]
+# Those of them that are no kind of text/plain to it, though text editors open them.
+types = ["text/x-ocaml", "text/x-qml", "text/vnd.graphviz"]

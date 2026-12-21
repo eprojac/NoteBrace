@@ -1,0 +1,128 @@
+# NoteBrace: a native code editor, forked from WordCraft (https://github.com/storytold/wordcraft,
+# MIT OR Apache-2.0): its command registry, its crash-safe file writer, the key file of its control
+# channel and its forks of egui and winit are in here. See NOTICE.
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+notebrace-text = { path = "crates/text" }
+notebrace-syntax = { path = "crates/syntax" }
+notebrace-search = { path = "crates/search" }
+notebrace-tools = { path = "crates/tools" }
+notebrace-files = { path = "crates/files" }
+notebrace-bytes = { path = "crates/bytes" }
+notebrace-config = { path = "crates/config" }
+notebrace-meaning = { path = "crates/meaning" }
+notebrace-kinds = { path = "crates/kinds" }
+notebrace-vim = { path = "crates/vim" }
+notebrace-servers = { path = "crates/servers" }
+notebrace-engine = { path = "crates/engine" }
+notebrace-ui = { path = "crates/ui" }
+notebrace-cli = { path = "apps/notebrace-cli" }
+
+# The suite's shared libraries, at WordCraft's pin.
+craft-keymap = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+craft-codepage = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+craft-atomic = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+craft-jsonc = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+craft-dialogs = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+craft-platform = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+craft-window = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+craft-proof = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+craft-host = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+craft-quit = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
+
+# foundation
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "1"
+thiserror = "2"
+log = "0.4"
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
+unicode-segmentation = "1"
+unicode-width = "0.2"
+unicode-normalization = "0.1"
+regex = { version = "1", default-features = false, features = ["std", "unicode", "perf"] }
+regex-automata = { version = "0.4", default-features = false, features = ["std", "syntax", "meta", "nfa-pikevm", "unicode"] }
+fancy-regex = "0.16"
+memchr = "2"
+ropey = { version = "1.6", default-features = false, features = ["simd"] }
+ignore = "0.4"
+similar = "2"
+encoding_rs = "0.8"
+chardetng = "1"
+tempfile = "3"
+winresource = "0.1"
+
+# Laying out source code. The packages of ruff and of swc change with every release, so their versions
+# are fixed, and so is ruff at the last one that needs neither a newer Rust nor a C compiler.
+malva = "0.16"
+markup_fmt = "0.28"
+lax-markup = "0.3"
+swc_next_allocator = "=0.6.1"
+swc_next_ecma_ast = "=0.6.1"
+swc_next_ecma_formatter = "=0.6.1"
+swc_next_ecma_parser = "=0.6.1"
+ruff_formatter = "=0.0.9"
+ruff_python_ast = "=0.0.9"
+ruff_python_formatter = "=0.0.9"
+ruff_python_parser = "=0.0.9"
+ruff_text_size = "=0.0.9"
+
+# ui
+egui = "0.37"
+eframe = { version = "0.37", default-features = false }
+winit = { version = "0.30", default-features = false }
+egui_kittest = "0.37"
+egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
+skrifa = { version = "0.44", default-features = false, features = ["std"] }
+fontique = { version = "0.11.1", default-features = false, features = ["std", "system"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+too_many_arguments = "allow"
+type_complexity = "allow"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+debug = 0
+strip = "symbols"
+
+# The egui and winit forks WordCraft is built with; Cargo does not carry patches over to dependents.
+[patch.crates-io]
+ecolor = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
+emath = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
+epaint = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
+epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
+egui = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
+egui-winit = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
+egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
+egui_glow = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
+egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
+eframe = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636814834c5d846e12ebcf133dc6" }
+winit = { git = "https://github.com/storytold/winit.git", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }
+# The table of all Unicode names is half a megabyte that only reading Python needs: see crates/unicode-names.
+unicode_names2 = { path = "crates/unicode-names" }

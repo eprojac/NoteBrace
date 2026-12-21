@@ -1,0 +1,201 @@
+name = "PHP"
+extensions = ["php", "phtml", "php3", "php4", "php5", "php7", "php8", "phps", "ctp"]
+file_names = [".php_cs", ".php_cs.dist", "artisan"]
+interpreters = ["php"]
+first_line = '^\s*<\?php\b'
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 4 }
+
+#---
+# A file is HTML; wherever `<?php` stands, even inside a tag or a script, code interrupts it.
+initial = ["main", "html:"]
+embedded = ["code"]
+ignore_case = true
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*'
+path = '\\?(?:@{ident}\\)+@{ident}|\\@{ident}'
+
+[lists]
+control = "if else elseif endif for endfor foreach endforeach while endwhile do switch endswitch case default break continue return throw try catch finally match yield from goto declare enddeclare exit die"
+keyword = "echo print include include_once require require_once as list isset unset empty eval"
+operator = "new clone instanceof and or xor insteadof"
+modifier = "public private protected static final abstract readonly global var"
+function = "function fn"
+class = "class interface trait enum"
+clause = "extends implements"
+namespace = "namespace"
+use = "use"
+const = "const"
+constant = "true false null php_eol php_version php_int_max __class__ __dir__ __file__ __function__ __line__ __method__ __namespace__"
+builtin = "int float string bool array object mixed void never iterable callable self parent"
+common = "count strlen print printf isset empty unset implode explode substr trim json_encode json_decode is_array in_array var_dump main"
+
+[contexts.main]
+until = '<\?(?:php\b|=|\s|$)'
+interrupt = "open"
+
+[contexts.open]
+otherwise = "code"
+rules = [{ match = '<\?(?:php\b|=)?', scope = "punctuation", set = "code" }]
+
+[contexts.code]
+rules = [
+  { match = '\?>', scope = "punctuation", pop = true },
+  { match = '<\?(?:php\b|=)', scope = "punctuation" },
+  { include = "comments" },
+  { match = '#\[', scope = "attribute", push = "attribute" },
+  { include = "strings" },
+  { include = "variables" },
+  { match = '0[xX][0-9A-Fa-f_]+|0[bB][01_]+|0[oO][0-7_]+|(?:[0-9][0-9_]*(?:\.[0-9_]+|\.)?|\.[0-9][0-9_]*)(?:[eE][+-]?[0-9_]+)?', scope = "number" },
+  { match = '@{path}', after = "new ", scope = "type" },
+  { match = '@{path}', next = "(", scope = "function" },
+  { match = 'static', followed_by = '\s*::', scope = "type" },
+  { match = '@{path}', scope = "namespace" },
+  { match = '\((?:int|integer|float|double|string|bool|boolean|array|object|binary|unset)\)', scope = "storage" },
+  { ident = "any", after = ["->", "::"], next = "(", scope = "function" },
+  { ident = "constant", after = "::", scope = "constant" },
+  { words = "class", after = "::", scope = "keyword" },
+  { ident = "any", after = ["->", "::"], scope = "property" },
+  { words = ["function", "const"], after = "use ", scope = "storage" },
+  { words = "function", scope = "storage", push = "function-name" },
+  { words = "class", scope = "storage", push = "class-name" },
+  { words = "namespace", scope = "storage", push = "namespace-name" },
+  { words = "use", scope = "keyword" },
+  { words = "const", scope = "storage", push = "const-name" },
+  { words = "clause", scope = "storage-modifier" },
+  { words = "control", scope = "keyword-control" },
+  { words = "keyword", scope = "keyword" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "modifier", scope = "storage-modifier" },
+  { words = "constant", scope = "constant" },
+  { words = "builtin", scope = "type" },
+  { ident = "any", after = "case ", followed_by = '\s*(?:;|=[^=>])', scope = "constant" },
+  { ident = "any", at_line_start = true, followed_by = '\s*:\s*(?:$|/[/*]|#)', scope = "label" },
+  { ident = "any", followed_by = '\s*:(?:[^:]|$)', not_after = ["? ", "case "], scope = "variable-parameter" },
+  { ident = "constant", not_next = "(", scope = "constant" },
+  { ident = "type", not_next = "(", scope = "type" },
+  { ident = "type", after = "new ", scope = "type" },
+  { ident = "any", next = "(", scope = "function" },
+  { chars = "{}[]()", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>?~@.", scope = "operator" },
+  { chars = ",;:\\", scope = "punctuation" },
+]
+
+[contexts.variables]
+rules = [{ match = '\$this\b', scope = "variable-language" }, { match = '\$+@{ident}', scope = "variable" }, { match = '\$', scope = "operator" }]
+
+[contexts.comments]
+rules = [
+  { match = '//', scope = "comment", push = "line-comment" },
+  { match = '#', not_followed_by = '\[', scope = "comment", push = "line-comment" },
+  { match = '/\*\*', not_followed_by = '/', scope = "doc-comment", push = "block-doc" },
+  { match = '/\*', scope = "comment", push = "block-comment" },
+]
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+rules = [{ match = '\?>', peek = true, pop = true }]
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '\*/', scope = "comment", pop = true }]
+
+[contexts.block-doc]
+scope = "doc-comment"
+rules = [{ match = '\*/', scope = "doc-comment", pop = true }]
+
+[contexts.attribute]
+scope = "attribute"
+rules = [
+  { match = '\]', scope = "attribute", pop = true },
+  { match = '\[', scope = "attribute", push = "attribute" },
+  { include = "strings" },
+]
+
+[contexts.strings]
+rules = [
+  { match = '<<<\s*\x27(@{ident})\x27', scope = "string", push_next_line = "nowdoc", carry = "$1" },
+  { match = '<<<\s*"?(@{ident})"?', scope = "string", push_next_line = "heredoc", carry = "$1" },
+  { match = '"', scope = "string", push = "double" },
+  { match = '\x27', scope = "string", push = "single" },
+  { match = '`', scope = "string", push = "backquote" },
+]
+
+[contexts.single]
+scope = "string"
+rules = [{ match = '\x27', scope = "string", pop = true }, { match = '\\[\\\x27]', scope = "string-escape" }]
+
+[contexts.interpolations]
+rules = [
+  { match = '\\(?:x[0-9A-Fa-f]{1,2}|u\{[0-9A-Fa-f]+\}|[0-7]{1,3}|.)', scope = "string-escape" },
+  { match = '\$@{ident}(?:\[[^\]\s]*\]|->@{ident})?', scope = "string-interpolation" },
+  { match = '\{', followed_by = '\$', scope = "string-interpolation", push = "braced" },
+  { match = '\$\{', scope = "string-interpolation", push = "braced" },
+]
+
+[contexts.double]
+scope = "string"
+rules = [{ match = '"', scope = "string", pop = true }, { include = "interpolations" }]
+
+[contexts.backquote]
+scope = "string"
+rules = [{ match = '`', scope = "string", pop = true }, { include = "interpolations" }]
+
+[contexts.heredoc]
+scope = "string"
+rules = [{ closer = "line-start", scope = "string", pop = true }, { include = "interpolations" }]
+
+[contexts.nowdoc]
+scope = "string"
+rules = [{ closer = "line-start", scope = "string", pop = true }]
+
+[contexts.braced]
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { match = '\{', scope = "bracket", push = "braced-block" }, { include = "code" }]
+
+[contexts.braced-block]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "braced" }]
+
+[contexts.function-name]
+otherwise = "pop"
+rules = [
+  { chars = "&", scope = "operator" },
+  { ident = "any", scope = "function-def", symbol = "function", set = "function-head" },
+  { match = '\(', scope = "bracket", set = "params" },
+]
+
+[contexts.function-head]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "params" }]
+
+[contexts.params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '\(', scope = "bracket", push = "group" },
+  { match = '\$@{ident}', scope = "variable-parameter" },
+  { include = "code" },
+]
+
+[contexts.group]
+rules = [{ match = '\)', scope = "bracket", pop = true }, { match = '\(', scope = "bracket", push = "group" }, { include = "code" }]
+
+[contexts.class-name]
+otherwise = "pop"
+rules = [{ words = "clause", peek = true, pop = true }, { ident = "any", scope = "type-def", symbol = "type", pop = true }]
+
+[contexts.namespace-name]
+otherwise = "pop"
+rules = [{ match = '@{ident}(?:\\@{ident})*', scope = "namespace", symbol = "module", pop = true }]
+
+[contexts.const-name]
+otherwise = "pop"
+rules = [
+  { ident = "any", next = "=", scope = "constant", symbol = "constant", pop = true },
+  { words = "builtin", scope = "type" },
+  { ident = "any", scope = "type" },
+]

@@ -1,0 +1,35 @@
+{
+  "language": "swift",
+  "snippets": [
+    {
+      "trigger": "fn",
+      "label": "Function",
+      "body": "func ${1:name}(${2}) -> ${3:Void} {\n\t${4:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "st",
+      "label": "Struct",
+      "body": "struct ${1:Name} {\n\tlet ${2:id}: ${3:String}\n}"
+    },
+    {
+      "trigger": "en",
+      "label": "Enum",
+      "body": "enum ${1:Name} {\n\tcase ${2:first}\n\tcase ${3:second}\n}"
+    },
+    {
+      "trigger": "gl",
+      "label": "Leave early when there is no value",
+      "body": "guard let ${1:value} else {\n\t${2:return}\n}"
+    },
+    {
+      "trigger": "view",
+      "label": "SwiftUI view",
+      "body": "import SwiftUI\n\nstruct ${1:${TM_FILENAME_BASE:ContentView}}: View {\n\tvar body: some View {\n\t\t${2:Text(\"${3:Hello}\")}\n\t}\n}"
+    },
+    {
+      "trigger": "do",
+      "label": "Try and catch",
+      "body": "do {\n\t${1:$TM_SELECTED_TEXT}\n} catch {\n\t${2:print(error)}\n}"
+    }
+  ]
+}

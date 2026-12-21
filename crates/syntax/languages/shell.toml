@@ -1,0 +1,295 @@
+name = "Shell"
+aliases = ["bash", "sh", "zsh", "shellscript", "console", "shell script"]
+extensions = ["sh", "bash", "zsh", "ksh", "command", "ebuild", "bats", "zsh-theme"]
+file_names = [".bashrc", ".bash_profile", ".bash_aliases", ".bash_logout", ".profile", ".zshrc", ".zshenv", ".zprofile", ".zlogin", ".zlogout", ".kshrc", "PKGBUILD", "APKBUILD", ".envrc", ".xinitrc", ".xprofile"]
+interpreters = ["sh", "bash", "zsh", "ksh", "dash", "ash", "bats"]
+line_comment = "#"
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true, increase = '\b(?:then|do|else|in)\s*$', decrease = '^\s*(?:fi|done|esac|else|elif\b.*)\s*$' }
+
+#---
+# In this grammar "a value came before" means "inside the arguments of a command".
+reset_value = true
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '[A-Za-z_][A-Za-z0-9_]*'
+stop = '(?:[\s;&|()<>`]|$)'
+name = '[A-Za-z0-9_.:+@%^/~,\x80-\xff-]+'
+
+[lists]
+control = "if then elif else while until do time coproc"
+close = "fi done esac"
+leave = "return exit break continue"
+for = "for select"
+case = "case"
+in = "in"
+function = "function"
+declare = "export local declare typeset readonly unset alias unalias integer float"
+common = "echo printf read cd pwd test set shift source exec eval trap wait kill ls cat cp mv rm mkdir rmdir touch grep sed awk find sort uniq head tail cut tr wc xargs tee chmod chown sudo ssh curl tar make git which type command main"
+
+[contexts.main]
+rules = [
+  { include = "comments" },
+  { match = '@{name}\s*\(\s*\)', after_value = false, peek = true, push = "function-name" },
+  { words = "function", after_value = false, followed_by = '\s', scope = "storage", push = "function-name" },
+  { words = "control", after_value = false, followed_by = '@{stop}', scope = "keyword-control" },
+  { words = "close", after_value = false, followed_by = '@{stop}', scope = "keyword-control", value = true },
+  { words = "leave", after_value = false, followed_by = '@{stop}', scope = "keyword-control", value = true },
+  { words = "for", after_value = false, followed_by = '\s', scope = "keyword-control", push = "for-head" },
+  { words = "case", after_value = false, followed_by = '\s', scope = "keyword-control", push = "case-head", value = true },
+  { words = "declare", after_value = false, followed_by = '@{stop}', scope = "storage", push = "declare" },
+  { match = '\[\[', after_value = false, followed_by = '\s', scope = "bracket", push = "test" },
+  { match = '\[', after_value = false, followed_by = '\s', scope = "bracket", push = "test-single" },
+  { match = '\(\(', after_value = false, scope = "bracket", push = "arithmetic" },
+  { match = '(@{ident})((?:\[(?:[^\[\]]|\[[^\[\]]*\])*\])?)(\+?=)', after_value = false, captures = { 1 = "variable", 3 = "operator" }, push = "assigned" },
+  { match = '!', after_value = false, followed_by = '\s', scope = "operator" },
+  { match = '[{}]', after_value = false, followed_by = '@{stop}', scope = "bracket" },
+  { include = "words" },
+  { match = '\\$', scope = "punctuation", value = true },
+  { match = '\(', scope = "bracket", push = "subshell" },
+  { match = ';;?&?|\|\|?&?|&&|&', not_followed_by = '>', scope = "operator" },
+  { match = '[A-Za-z0-9_./~+@%\x80-\xff-][A-Za-z0-9_./~+:@%,\x80-\xff-]*', after_value = false, scope = "function", value = true },
+  { match = '--?[A-Za-z0-9][A-Za-z0-9_-]*', after = [" ", "\t"], scope = "variable-parameter", value = true },
+  { match = '[0-9]+', after = [" ", "\t", "="], followed_by = '@{stop}', scope = "number", value = true },
+  { chars = "*?", scope = "operator", value = true },
+  { match = '[A-Za-z0-9_./~+:@%,=#\x80-\xff-]+', value = true },
+  { chars = "{}[])", scope = "bracket", value = true },
+]
+
+# What may stand anywhere in a word: quotes, expansions, redirections.
+[contexts.words]
+rules = [
+  { match = '\$?"', scope = "string", push = "double", value = true },
+  { match = '\$\x27', scope = "string", push = "ansi", value = true },
+  { match = '\x27', scope = "string", push = "single", value = true },
+  { include = "expansions" },
+  { match = '\\.', scope = "string-escape", value = true },
+  { match = '<<<', scope = "operator", value = true },
+  { match = '(<<-)\s*(?:\\([^\s;|&()<>]+)|"([^"]+)"|\x27([^\x27]+)\x27)', captures = { 1 = "operator" }, scope = "string", push_next_line = "heredoc-raw-tabs", carry = "$2$3$4", value = true },
+  { match = '(<<-)\s*([^"\x27\s;|&()<>]+)', captures = { 1 = "operator" }, scope = "string", push_next_line = "heredoc-tabs", carry = "$2", value = true },
+  { match = '(<<)\s*(?:\\([^\s;|&()<>]+)|"([^"]+)"|\x27([^\x27]+)\x27)', captures = { 1 = "operator" }, scope = "string", push_next_line = "heredoc-raw", carry = "$2$3$4", value = true },
+  { match = '(<<)\s*([^"\x27\s;|&()<>]+)', captures = { 1 = "operator" }, scope = "string", push_next_line = "heredoc", carry = "$2", value = true },
+  { match = '[<>]\(', scope = "bracket", push = "subshell" },
+  { match = '[0-9]*(?:>>|>\||<>|[<>]&[0-9-]?|[<>])|&>>?', scope = "operator", value = true },
+]
+
+[contexts.expansions]
+rules = [{ match = '\$\{', scope = "string-interpolation", push = "parameter" }, { include = "simple-expansions" }]
+
+# Inside of double quotes, where a single quote is a character like others.
+[contexts.quoted-expansions]
+rules = [{ match = '\$\{', scope = "string-interpolation", push = "parameter-quoted" }, { include = "simple-expansions" }]
+
+[contexts.simple-expansions]
+rules = [
+  { match = '\$\(\(', scope = "string-interpolation", push = "arithmetic-value" },
+  { match = '\$\(', scope = "string-interpolation", push = "substitution" },
+  { match = '\$(?:@{ident}|[0-9@*#?$!_-])', scope = "variable", value = true },
+  { match = '`', scope = "string-interpolation", push = "backquote" },
+]
+
+[contexts.comments]
+rules = [{ match = '#', at_line_start = true, scope = "comment", push = "comment" }, { match = '#', after = [" ", "\t", ";", "(", "|", "&"], scope = "comment", push = "comment" }]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.double]
+scope = "string"
+rules = [{ match = '"', scope = "string", pop = true, value = true }, { match = '\\(?:["$`\\]|$)', scope = "string-escape" }, { include = "quoted-expansions" }]
+
+[contexts.single]
+scope = "string"
+rules = [{ match = '\x27', scope = "string", pop = true, value = true }]
+
+[contexts.ansi]
+scope = "string"
+rules = [{ match = '\x27', scope = "string", pop = true, value = true }, { match = '\\(?:x[0-9A-Fa-f]{1,2}|u[0-9A-Fa-f]{1,4}|[0-7]{1,3}|.)', scope = "string-escape" }]
+
+[contexts.subshell]
+rules = [{ match = '\)', scope = "bracket", pop = true, value = true }, { include = "main" }]
+
+[contexts.substitution]
+rules = [{ match = '\)', scope = "string-interpolation", pop = true, value = true }, { include = "main" }]
+
+[contexts.backquote]
+rules = [{ match = '`', scope = "string-interpolation", pop = true, value = true }, { match = '\\`', scope = "string-escape" }, { include = "main" }]
+
+[contexts.parameter]
+scope = "string-interpolation"
+rules = [{ match = '\x27', scope = "string", push = "single" }, { include = "parameter-parts" }, { include = "expansions" }]
+
+[contexts.parameter-quoted]
+scope = "string-interpolation"
+rules = [{ include = "parameter-parts" }, { include = "quoted-expansions" }]
+
+[contexts.parameter-parts]
+rules = [
+  { match = '\}', scope = "string-interpolation", pop = true, value = true },
+  { match = '([#!]?@{ident})(\[)', after = "{", captures = { 1 = "variable", 2 = "bracket" }, push = "subscript" },
+  { match = '[#!]?@{ident}|[0-9@*#?$!]+', after = "{", scope = "variable" },
+  { match = '"', scope = "string", push = "double" },
+  { match = '\\.', scope = "string-escape" },
+  { match = ':[-=?+]?|##?|%%?|//?|\^\^?|,,?|[-=?+@]', scope = "operator" },
+]
+
+[contexts.subscript]
+rules = [
+  { match = '\]', scope = "bracket", pop = true },
+  { match = '"', scope = "string", push = "double" },
+  { match = '\\.', scope = "string-escape" },
+  { include = "expansions" },
+  { match = '[0-9]+', scope = "number" },
+  { ident = "any", scope = "variable" },
+  { chars = "@*+-/%", scope = "operator" },
+]
+
+[contexts.arithmetic]
+rules = [
+  { match = '\)\)', scope = "bracket", pop = true, value = true },
+  { match = '\(', scope = "bracket", push = "arithmetic-group" },
+  { include = "arithmetic-parts" },
+]
+
+[contexts.arithmetic-value]
+rules = [
+  { match = '\)\)', scope = "string-interpolation", pop = true, value = true },
+  { match = '\(', scope = "bracket", push = "arithmetic-group" },
+  { include = "arithmetic-parts" },
+]
+
+[contexts.arithmetic-group]
+rules = [{ match = '\)', scope = "bracket", pop = true }, { match = '\(', scope = "bracket", push = "arithmetic-group" }, { include = "arithmetic-parts" }]
+
+[contexts.arithmetic-parts]
+rules = [
+  { match = '"', scope = "string", push = "double" },
+  { include = "expansions" },
+  { match = '0[xX][0-9A-Fa-f]+|[0-9]+(?:#[0-9A-Za-z]+)?', scope = "number" },
+  { ident = "any", scope = "variable" },
+  { chars = "+-*/%&|^!=<>?:~", scope = "operator" },
+  { chars = "[]{}", scope = "bracket" },
+  { chars = ",;", scope = "punctuation" },
+]
+
+[contexts.assigned]
+eol = "pop"
+rules = [
+  { match = '[\s;&|)]', peek = true, pop = true },
+  { match = '\(', scope = "bracket", set = "array" },
+  { match = '[0-9]+', followed_by = '@{stop}', scope = "number" },
+  { include = "words" },
+  { match = '[^\s;&|)$`"\x27\\<>]+', scope = "string" },
+]
+
+[contexts.array]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { include = "comments" },
+  { match = '\[', scope = "bracket", push = "subscript" },
+  { include = "words" },
+  { chars = "=", scope = "operator" },
+  { match = '[^\s;&|)$`"\x27\\<>#=]+', scope = "string" },
+]
+
+[contexts.declare]
+eol = "pop-unless-escaped"
+rules = [
+  { match = '[;&|)}]', peek = true, pop = true },
+  { include = "comments" },
+  { match = '[-+][A-Za-z]+', scope = "variable-parameter" },
+  { match = '(@{ident})((?:\[(?:[^\[\]]|\[[^\[\]]*\])*\])?)(\+?=)', captures = { 1 = "variable", 3 = "operator" }, push = "assigned" },
+  { match = '\\$', scope = "punctuation" },
+  { include = "words" },
+  { ident = "any", scope = "variable" },
+]
+
+[contexts.function-name]
+otherwise = "pop"
+rules = [{ match = '@{name}', scope = "function-def", symbol = "function", set = "function-head" }]
+
+[contexts.function-head]
+otherwise = "pop"
+eol = "pop"
+rules = [{ match = '\(\s*\)', scope = "bracket", pop = true }]
+
+[contexts.for-head]
+eol = "pop-unless-escaped"
+rules = [
+  { match = '\(\(', scope = "bracket", set = "arithmetic" },
+  { words = "in", after = [" ", "\t"], scope = "keyword-control", pop = true, value = true },
+  { match = ';', peek = true, pop = true },
+  { ident = "any", scope = "variable" },
+]
+
+[contexts.case-head]
+rules = [{ words = "in", after = [" ", "\t"], followed_by = '@{stop}', scope = "keyword-control", set = "case-patterns" }, { include = "words" }]
+
+[contexts.case-patterns]
+rules = [
+  { match = 'esac', followed_by = '@{stop}', scope = "keyword-control", pop = true, value = true },
+  { include = "comments" },
+  { match = '\)', scope = "bracket", push = "case-commands" },
+  { include = "words" },
+  { match = '[^\s|()"\x27$`\\*?\[\]]+', scope = "string" },
+  { chars = "|*?", scope = "operator" },
+  { chars = "([]", scope = "bracket" },
+]
+
+[contexts.case-commands]
+rules = [{ match = ';;&?|;&', scope = "operator", pop = true }, { match = 'esac', after_value = false, followed_by = '@{stop}', peek = true, pop = true }, { include = "main" }]
+
+[contexts.test]
+rules = [{ match = '\]\]', scope = "bracket", pop = true, value = true }, { include = "test-parts" }]
+
+[contexts.test-single]
+rules = [{ match = '\]', after = [" ", "\t"], scope = "bracket", pop = true, value = true }, { match = ';', peek = true, pop = true }, { include = "test-parts" }]
+
+[contexts.test-parts]
+rules = [
+  { include = "comments" },
+  { match = '-(?:eq|ne|lt|le|gt|ge|nt|ot|ef|[a-zA-Z])', after = [" ", "\t"], followed_by = '@{stop}', scope = "keyword-operator" },
+  { match = '=~\s*', scope = "operator", push = "test-regex" },
+  { match = '==?|!=|&&|\|\||[<>!]', scope = "operator" },
+  { include = "words" },
+  { match = '[0-9]+', followed_by = '@{stop}', scope = "number" },
+  { chars = "()[]", scope = "bracket" },
+]
+
+# The pattern after `=~` ends at a space outside of parentheses.
+[contexts.test-regex]
+scope = "string-regex"
+eol = "pop"
+rules = [
+  { match = '\s', peek = true, pop = true },
+  { match = '"', scope = "string", push = "double" },
+  { match = '\\.', scope = "string-escape" },
+  { include = "expansions" },
+  { match = '\(', push = "test-regex-group" },
+]
+
+[contexts.test-regex-group]
+scope = "string-regex"
+eol = "close"
+rules = [{ match = '\)', pop = true }, { match = '\\.', scope = "string-escape" }, { include = "expansions" }, { match = '\(', push = "test-regex-group" }]
+
+[contexts.heredoc-parts]
+rules = [{ match = '\\[$`\\]|\\$', scope = "string-escape" }, { include = "quoted-expansions" }]
+
+[contexts.heredoc]
+scope = "string"
+rules = [{ closer = "line", scope = "string", pop = true }, { include = "heredoc-parts" }]
+
+[contexts.heredoc-tabs]
+scope = "string"
+rules = [{ closer = "indented-line", scope = "string", pop = true }, { include = "heredoc-parts" }]
+
+[contexts.heredoc-raw]
+scope = "string"
+rules = [{ closer = "line", scope = "string", pop = true }]
+
+[contexts.heredoc-raw-tabs]
+scope = "string"
+rules = [{ closer = "indented-line", scope = "string", pop = true }]

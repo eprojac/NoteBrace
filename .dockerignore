@@ -1,0 +1,5 @@
+# What the images do not need to build. `dist` goes in by another way; see docker/build.sh.
+/target
+/dist
+/.git
+.DS_Store

@@ -1,0 +1,35 @@
+{
+  "language": "sql",
+  "snippets": [
+    {
+      "trigger": "sel",
+      "label": "Select",
+      "body": "SELECT ${1:*}\nFROM ${2:table}\nWHERE ${3:condition}\nORDER BY ${4:1};"
+    },
+    {
+      "trigger": "ins",
+      "label": "Insert a row",
+      "body": "INSERT INTO ${1:table} (${2:column})\nVALUES (${3:value});"
+    },
+    {
+      "trigger": "upd",
+      "label": "Update rows",
+      "body": "UPDATE ${1:table}\nSET ${2:column} = ${3:value}\nWHERE ${4:condition};"
+    },
+    {
+      "trigger": "tab",
+      "label": "Create a table",
+      "body": "CREATE TABLE ${1:name} (\n\tid ${2:INTEGER} PRIMARY KEY,\n\t${3:title} ${4:TEXT} NOT NULL\n);"
+    },
+    {
+      "trigger": "join",
+      "label": "Join another table",
+      "body": "${1|INNER,LEFT,RIGHT,FULL|} JOIN ${2:other} ON $2.${3:id} = ${4:table}.${5:other_id}"
+    },
+    {
+      "trigger": "cte",
+      "label": "Named subquery",
+      "body": "WITH ${1:recent} AS (\n\t${2:${TM_SELECTED_TEXT:SELECT *\n\tFROM items}}\n)\nSELECT *\nFROM $1;"
+    }
+  ]
+}

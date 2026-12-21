@@ -1,0 +1,114 @@
+name = "HTML"
+extensions = ["html", "htm", "xhtml", "shtml", "hbs", "handlebars", "mustache", "ejs", "njk", "jinja", "jinja2", "j2", "liquid", "astro"]
+first_line = '(?i)^\s*<(?:!doctype\s+html|html)\b'
+block_comment = ["<!--", "-->"]
+brackets = ["<>", "{}", "[]", "()"]
+indent = { brackets = true, increase = '(?i)<(?:html|head|body|div|section|article|main|nav|header|footer|aside|ul|ol|li|dl|table|thead|tbody|tfoot|tr|td|th|form|fieldset|select|script|style|template|svg|button|figure|details|p|a|span)\b[^<>]*>\s*$', decrease = '^\s*</[A-Za-z][A-Za-z0-9:-]*>\s*$' }
+
+#---
+ignore_case = true
+symbols = { nesting = "flat" }
+
+[vars]
+name = '[A-Za-z][A-Za-z0-9:._-]*'
+attribute = '[^\s"\x27<>/={}][^\s"\x27<>/=]*'
+
+[contexts.main]
+rules = [
+  { match = '<!--(?:-?>)', scope = "comment" },
+  { match = '<!--', scope = "comment", push = "comment" },
+  { match = '<!\[CDATA\[', scope = "punctuation", push = "cdata" },
+  { match = '<!doctype\b', scope = "keyword", push = "doctype" },
+  { match = '<\?', scope = "punctuation", push = "instruction" },
+  { match = '(<)(script)\b', followed_by = '[^>]*\stype\s*=\s*["\x27]?(?:application/(?:[a-z]+\+)?json|importmap|speculationrules)', captures = { 1 = "punctuation", 2 = "tag" }, push = ["script", "json:", "tag-of-script"] },
+  { match = '(<)(script)\b', followed_by = '[^>]*\stype\s*=\s*["\x27]?text/(?:html|template|x-[a-z-]*template|x-handlebars|ng-template)', captures = { 1 = "punctuation", 2 = "tag" }, push = ["script", "main", "tag-of-script"] },
+  { match = '(<)(script)\b', followed_by = '[^>]*\slang\s*=\s*["\x27]?(?:tsx?|typescript)\b', captures = { 1 = "punctuation", 2 = "tag" }, push = ["script", "typescript:", "tag-of-script"] },
+  { match = '(<)(script)\b', captures = { 1 = "punctuation", 2 = "tag" }, push = ["script", "javascript:", "tag-of-script"] },
+  { match = '(<)(style)\b', followed_by = '[^>]*\slang\s*=\s*["\x27]?s[ac]ss\b', captures = { 1 = "punctuation", 2 = "tag" }, push = ["style", "scss:", "tag-of-script"] },
+  { match = '(<)(style)\b', followed_by = '[^>]*\slang\s*=\s*["\x27]?less\b', captures = { 1 = "punctuation", 2 = "tag" }, push = ["style", "less:", "tag-of-script"] },
+  { match = '(<)(style)\b', captures = { 1 = "punctuation", 2 = "tag" }, push = ["style", "css:", "tag-of-script"] },
+  { match = '(<)(textarea)\b', captures = { 1 = "punctuation", 2 = "tag" }, push = ["textarea", "tag"] },
+  { match = '(<)(title)\b', captures = { 1 = "punctuation", 2 = "tag" }, push = ["title", "tag"] },
+  { match = '(</?)(@{name})', captures = { 1 = "punctuation", 2 = "tag" }, push = "tag" },
+  { include = "entities" },
+]
+
+[contexts.entities]
+rules = [{ match = '&(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#x[0-9A-Fa-f]+);', scope = "constant" }]
+
+[contexts.comment]
+scope = "comment"
+rules = [{ match = '--!?>', scope = "comment", pop = true }]
+
+[contexts.cdata]
+scope = "string"
+rules = [{ match = '\]\]>', scope = "punctuation", pop = true }]
+
+[contexts.doctype]
+rules = [{ match = '>', scope = "keyword", pop = true }, { match = '"[^"]*"|\x27[^\x27]*\x27', scope = "string" }, { match = '[A-Za-z]+', scope = "constant" }]
+
+[contexts.instruction]
+rules = [{ match = '\?>', scope = "punctuation", pop = true }, { match = '"[^"]*"', scope = "string" }, { match = '@{name}', scope = "tag-attribute" }]
+
+# The body of a script or style ends at its closing tag, whatever is open in the code. While the
+# opening tag is read, `tag-of-script` lies on top of the embedded language.
+[contexts.script]
+until = '</script\b'
+rules = [{ match = '(</)(script)', captures = { 1 = "punctuation", 2 = "tag" }, set = "tag" }]
+
+[contexts.style]
+until = '</style\b'
+rules = [{ match = '(</)(style)', captures = { 1 = "punctuation", 2 = "tag" }, set = "tag" }]
+
+# Text in which `<` is nothing special.
+[contexts.textarea]
+rules = [{ match = '(</)(textarea)\b', captures = { 1 = "punctuation", 2 = "tag" }, set = "tag" }, { include = "entities" }]
+
+[contexts.title]
+rules = [{ match = '(</)(title)\b', captures = { 1 = "punctuation", 2 = "tag" }, set = "tag" }, { include = "entities" }]
+
+[contexts.tag-of-script]
+rules = [{ match = '/>', scope = "punctuation", pop = 3 }, { include = "tag" }]
+
+[contexts.tag]
+rules = [
+  { match = '/?>', scope = "punctuation", pop = true },
+  { match = '<', peek = true, pop = true },
+  { include = "attributes" },
+]
+
+[contexts.attributes]
+rules = [
+  { match = '(id)\s*(=)\s*("([^"]*)"|\x27([^\x27]*)\x27)', after = [" ", "\t"], captures = { 1 = "tag-attribute", 2 = "operator", 3 = "string" }, symbol = { 4 = "tag", 5 = "tag" } },
+  { match = '(style)\s*(=)\s*(")', captures = { 1 = "tag-attribute", 2 = "operator", 3 = "string" }, push = ["code-in-double", "css:declarations"] },
+  { match = '(style)\s*(=)\s*(\x27)', captures = { 1 = "tag-attribute", 2 = "operator", 3 = "string" }, push = ["code-in-single", "css:declarations"] },
+  { match = '(on[a-z]+)\s*(=)\s*(")', captures = { 1 = "tag-attribute", 2 = "operator", 3 = "string" }, push = ["code-in-double", "javascript:"] },
+  { match = '(on[a-z]+)\s*(=)\s*(\x27)', captures = { 1 = "tag-attribute", 2 = "operator", 3 = "string" }, push = ["code-in-single", "javascript:"] },
+  { match = '@{attribute}', scope = "tag-attribute" },
+  { match = '=', scope = "operator", push = "value" },
+]
+
+[contexts.code-in-double]
+until = '"'
+rules = [{ match = '"', scope = "string", pop = true }]
+
+[contexts.code-in-single]
+until = '\x27'
+rules = [{ match = '\x27', scope = "string", pop = true }]
+
+[contexts.value]
+otherwise = "pop"
+rules = [
+  { match = '"', scope = "string", set = "double" },
+  { match = '\x27', scope = "string", set = "single" },
+  { match = '/>', peek = true, pop = true },
+  { match = '[^\s"\x27<>=`]+', scope = "string", pop = true },
+]
+
+[contexts.double]
+scope = "string"
+rules = [{ match = '"', scope = "string", pop = true }, { include = "entities" }]
+
+[contexts.single]
+scope = "string"
+rules = [{ match = '\x27', scope = "string", pop = true }, { include = "entities" }]

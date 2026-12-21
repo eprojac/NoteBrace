@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>NoteBrace @VERSION@</title>
+  <organization>com.eprojac</organization>
+  <background file="background.png" mime-type="image/png" alignment="bottomleft" scaling="none"/>
+  <background-darkAqua file="background.png" mime-type="image/png" alignment="bottomleft" scaling="none"/>
+  <welcome file="welcome.html" mime-type="text/html"/>
+  <conclusion file="conclusion.html" mime-type="text/html"/>
+  <options customize="never" require-scripts="false" hostArchitectures="@ARCHS@"/>
+  <!-- For everybody on this Mac into /Applications, or for one person into ~/Applications. -->
+  <domains enable_localSystem="true" enable_currentUserHome="true" enable_anywhere="false"/>
+  <volume-check>
+    <allowed-os-versions>
+      <os-version min="@SYSTEM@"/>
+    </allowed-os-versions>
+  </volume-check>
+  <choices-outline>
+    <line choice="notebrace"/>
+  </choices-outline>
+  <choice id="notebrace" title="NoteBrace">
+    <pkg-ref id="com.eprojac.notebrace.pkg"/>
+  </choice>
+  <pkg-ref id="com.eprojac.notebrace.pkg" version="@VERSION@" onConclusion="none">NoteBrace.pkg</pkg-ref>
+  <pkg-ref id="com.eprojac.notebrace.pkg">
+    <must-close>
+      <app id="com.eprojac.notebrace"/>
+    </must-close>
+  </pkg-ref>
+</installer-gui-script>

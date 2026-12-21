@@ -1,0 +1,22 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.rs]
+max_line_length = 150
+
+[*.{sh,json,jsonc,toml,yml,yaml,html,svg,in,ts}]
+indent_size = 2
+
+[postinstall]
+indent_size = 2
+
+# Two spaces at the end of a line are a line break there.
+[*.md]
+trim_trailing_whitespace = false

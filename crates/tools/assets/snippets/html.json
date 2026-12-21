@@ -1,0 +1,50 @@
+{
+  "language": "html",
+  "snippets": [
+    {
+      "trigger": "page",
+      "label": "Whole page",
+      "body": "<!doctype html>\n<html lang=\"${1:en}\">\n<head>\n\t<meta charset=\"utf-8\">\n\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\t<title>${2:Title}</title>\n</head>\n<body>\n\t${3}\n</body>\n</html>"
+    },
+    {
+      "trigger": "a",
+      "label": "Link",
+      "body": "<a href=\"${1:address}\">${2:${TM_SELECTED_TEXT:text}}</a>"
+    },
+    {
+      "trigger": "ul",
+      "label": "List",
+      "body": "<ul>\n\t<li>${1}</li>\n\t<li>${2}</li>\n</ul>"
+    },
+    {
+      "trigger": "form",
+      "label": "Form",
+      "body": "<form action=\"${1:address}\" method=\"${2|post,get|}\">\n\t<label>${3:Name} <input name=\"${4:name}\"></label>\n\t<button>${5:Send}</button>\n</form>"
+    },
+    {
+      "trigger": "img",
+      "label": "Picture",
+      "body": "<img src=\"${1:address}\" alt=\"${2:description}\" width=\"${3:640}\" height=\"${4:400}\">"
+    },
+    {
+      "trigger": "css",
+      "label": "Link to a style sheet",
+      "body": "<link rel=\"stylesheet\" href=\"${1:style.css}\">"
+    },
+    {
+      "trigger": "js",
+      "label": "Script file",
+      "body": "<script type=\"module\" src=\"${1:main.js}\"></script>"
+    },
+    {
+      "trigger": "table",
+      "label": "Table",
+      "body": "<table>\n\t<thead>\n\t\t<tr><th>${1:Name}</th><th>${2:Value}</th></tr>\n\t</thead>\n\t<tbody>\n\t\t<tr><td>${3}</td><td>${4}</td></tr>\n\t</tbody>\n</table>"
+    },
+    {
+      "trigger": "fig",
+      "label": "Picture with a caption",
+      "body": "<figure>\n\t<img src=\"${1:address}\" alt=\"${2:description}\">\n\t<figcaption>${3:caption}</figcaption>\n</figure>"
+    }
+  ]
+}

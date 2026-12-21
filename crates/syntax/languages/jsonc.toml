@@ -1,0 +1,26 @@
+name = "JSON with Comments"
+aliases = ["json5", "hjson"]
+extensions = ["jsonc", "json5", "code-workspace", "code-snippets", "hjson", "notebrace-project"]
+file_names = ["settings.json", "keymap.json", "keybindings.json", "launch.json", "tasks.json", "tsconfig.json", "jsconfig.json", "tsconfig.*.json", ".eslintrc", ".eslintrc.json", ".babelrc", ".jshintrc", ".swcrc", "devcontainer.json", "tslint.json", "api-extractor.json", "bun.lock", "deno.jsonc"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 2 }
+
+#---
+extends = ["json"]
+
+# What JSON5 adds: bare keys, single quotes, other numbers.
+[contexts.extra]
+rules = [
+  { match = '[+-]?(?:0[xX][0-9A-Fa-f]+|(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|Infinity\b|NaN\b)', scope = "number" },
+  { match = '[A-Za-z_$\x80-\xff][A-Za-z0-9_$\x80-\xff]*', followed_by = '\s*:', scope = "property", symbol = "key" },
+  { match = '\x27((?:[^\x27\\]|\\.)*)\x27', followed_by = '\s*:', scope = "property", symbol = { 1 = "key" } },
+  { match = '\x27', scope = "string", push = "single" },
+]
+
+[contexts.single]
+scope = "string"
+eol = "close"
+rules = [{ match = '\x27', scope = "string", pop = true }, { match = '\\(?:x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|.)', scope = "string-escape" }]

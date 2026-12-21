@@ -1,0 +1,55 @@
+name = "JSON"
+extensions = ["json", "geojson", "topojson", "webmanifest", "har", "ipynb", "jsonl", "ndjson", "json-ld", "jsonld", "gltf", "avsc", "mcmeta", "arb", "sarif", "tfstate"]
+file_names = [".watchmanconfig", "composer.lock", "Pipfile.lock", "flake.lock", ".prettierrc", ".lintstagedrc"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 2 }
+
+#---
+symbols = { nesting = "brackets", max_depth = 2 }
+
+[vars]
+text = '(?:[^"\\]|\\.)*'
+
+[lists]
+constant = "true false null"
+
+[contexts.main]
+rules = [
+  { include = "comments" },
+  { match = '"(@{text})"', followed_by = '\s*:', scope = "property", symbol = { 1 = "key" } },
+  { match = '"', scope = "string", push = "string" },
+  { match = '-?0[0-9]+', scope = "invalid" },
+  { match = '-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?', scope = "number" },
+  { words = "constant", scope = "constant" },
+  { include = "extra" },
+  { chars = "{}[]", scope = "bracket" },
+  { chars = ",:", scope = "punctuation" },
+  { match = '[^\s"{}\[\],:]+', scope = "invalid" },
+]
+
+# Not in the standard, but in many files called JSON.
+[contexts.comments]
+rules = [{ match = '//', scope = "comment", push = "line-comment" }, { match = '/\*', scope = "comment", push = "block-comment" }]
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '\*/', scope = "comment", pop = true }]
+
+[contexts.extra]
+rules = []
+
+[contexts.string]
+scope = "string"
+eol = "close"
+rules = [
+  { match = '"', scope = "string", pop = true },
+  { match = '\\(?:["\\/bfnrt]|u[0-9A-Fa-f]{4})', scope = "string-escape" },
+  { match = '\\.?', scope = "invalid" },
+]

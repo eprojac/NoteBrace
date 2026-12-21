@@ -1,0 +1,30 @@
+name = "Makefile recipe"
+hidden = true
+counts_as = "shell"
+
+#---
+# The shell as it is written in a recipe: `$(x)`, `$@` and `$<` belong to make, and `$$` is the
+# shell's own dollar.
+extends = ["shell"]
+
+[contexts.expansions]
+before = [
+  { match = '\$\$\{', scope = "string-interpolation", push = "parameter" },
+  { match = '\$\{', scope = "string-interpolation", push = "makefile:call-brace", value = true },
+]
+
+[contexts.quoted-expansions]
+before = [
+  { match = '\$\$\{', scope = "string-interpolation", push = "parameter-quoted" },
+  { match = '\$\{', scope = "string-interpolation", push = "makefile:call-brace", value = true },
+]
+
+[contexts.simple-expansions]
+before = [
+  { match = '\$\$\(\(', scope = "string-interpolation", push = "arithmetic-value" },
+  { match = '\$\$\(', scope = "string-interpolation", push = "substitution" },
+  { match = '\$\$(?:@{ident}|[0-9@*#?!_-]|\$\$)?', scope = "variable", value = true },
+  { match = '\$[@<^+?*%|](?:[DF]\b)?|\$[({][@<^+?*%][DF]?[)}]', scope = "variable-language", value = true },
+  { match = '\$\(', scope = "string-interpolation", push = "makefile:call", value = true },
+  { match = '\$[A-Za-z]', scope = "variable", value = true },
+]

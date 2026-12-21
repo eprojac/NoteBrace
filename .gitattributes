@@ -1,0 +1,12 @@
+# Line breaks are \n on every system: tests compare files with texts, and scripts run in containers.
+* text=auto eol=lf
+
+*.icns binary
+*.ico binary
+*.png binary
+*.ttf binary
+*.safetensors binary
+packaging/macos/disk-image/DS_Store binary
+
+# Made by cargo; GitHub folds it in a comparison.
+Cargo.lock linguist-generated

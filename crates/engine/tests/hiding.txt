@@ -1,0 +1,1189 @@
+Files as people have them. «…» is around what must not show while secrets are hidden: each line with
+five equals signs starts another file. The sign ¦ is not part of the file: it keeps other programs
+from taking an example for a real key.
+===== .env
+# The shop
+export APP_ENV=«production»
+PORT=«3000»
+DB_HOST=«db.example.com»
+DB_PASSWORD=«plum»
+PGPASSWORD=«plum»
+SMTP_USER=«robot@example.com»
+LOGIN=«me:plum»
+ADMIN_EMAIL='«robot@example.com»' # who to ask
+DATABASE_URL="«postgres://me:plum@db/shop»"
+STRANGE='«$plum.pass»'
+STRANGE=«&plum»
+EMPTY=
+OTHER=«${DB_PASSWORD}»
+WORD=«no»
+WORD=«none$plum»
+NOTE=«two words» # a note
+HASH=«$2b$10$abcdefghijklmnopqrstuv»
+MIXED=«ab'plum'»
+MIXED=«"ab"plum»
+COLON: «plum»
+#OLD_PASSWORD=«plum»
+# OLD_NAME="«two words»"
+# Note: ask for the password first.
+# How to fill this in is written in the README.
+KEY="«first»
+  «second»
+«third»"
+JOINED="«first»
+«second»"«'plum'»
+AFTER=«plum»
+PRIVATE_KEY="«-----BEGIN PRIVATE KEY-----»
+«MIIabcd»
+«Ab3=»
+-----END PRIVATE KEY-----"
+LAST=«plum»
+===== .env.example
+DB_PASSWORD=«postgres»
+API_KEY=«<your key>»
+===== .envrc
+source_env ..
+layout python3
+export PLACE=«home»
+export API_KEY="«$(cat key)»"
+if has direnv; then use flake; fi
+if has nix; then PLACE=«home» use nix; fi
+PATH_add bin
+===== shop.tfvars
+db_password = "«$plum»"
+region      = "«eu-west-1»"
+zones       = ["«a»", "«b»"]
+tags = {
+  team = "«shop»"
+}
+===== .netrc
+machine «db.example.com» login «me» password «plum»
+machine «other.example.com»
+  login «me»
+  password «plum»
+===== .npmrc
+registry=«https://registry.example.com/»
+//registry.example.com/:_authToken=«plum»
+always-auth=«true»
+===== credentials
+[default]
+aws_access_key_id = «plum»
+aws_secret_access_key = «plum/plum+plum»
+region = «eu-west-1»
+===== secrets.yaml
+# Passwords of the shop
+shop:
+  user: «me»
+  password: «two plum words»
+  key: |
+    «first»
+    «second»
+  hosts:
+    - «one.example.com»
+    - "«two.example.com»"
+  empty:
+  inline: {a: «one», b: ["«two»", «3»]}
+===== secrets.json
+{
+  "user": "«me»",
+  "port": «3000»,
+  "hosts": ["«one»", "«two»"],
+  "on": «true»,
+  "deep": { "password": "«pl,um»" }
+}
+===== .secrets.json
+{"user": "«me»", "hosts": ["«one»", «2»]}
+===== secrets.xml
+<?xml version="1.0"?>
+<shop color="«red»">
+  <user>«me»</user>
+  <password>
+    «plum»
+  </password>
+</shop>
+===== .pgpass
+«db.example.com:5432:shop:me:plum»
+===== .htpasswd
+«me:$apr1$abcd$efgh»
+===== server.pem
+-----BEGIN PRIVATE KEY-----
+«Ab3=»
+-----END PRIVATE KEY-----
+===== config.yaml
+name: shop
+password: «plum»   # old
+password: "«$plum»"
+password: «$plum»
+password: «&plum»
+password: "«[plum!»"
+password: |
+  «plum»
+  «orchard»
+user: me
+password: >-
+  «plum»
+
+  «orchard»
+api_key:
+  «plum»
+other: plum
+tokens:
+  - «plum»
+  - "«orchard»"
+  # two of them
+  - name: shop
+    value: «plum»
+passwords:
+  root: «plum»
+  guest: "«plum»"
+passwords: ["«plum»", # the old one
+  "«orchard»"]
+password: !Ref Password
+password: ${PASSWORD}
+password: ${PASSWORD:-«plum»}
+password: $(cat password)
+password: {{ .Values.password }}
+password: %PASSWORD%
+password:
+  length: 12
+  policy: strong
+env:
+  - name: DB_PASSWORD
+    value: «plum»
+  - name: DB_HOST
+    value: db.example.com
+  - name: API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: shop
+        key: api-key
+  - { name: DB_PASSWORD, value: «plum» }
+  - { name: DB_HOST, value: db.example.com }
+secretName: web-tls
+tokenizer: words
+key: name
+max_tokens: 4096
+seed: 42
+pin: 12
+on: [push]
+monkey: banana
+passwords:
+  group:
+    a: «plum»
+  root: «plum»
+pass:
+  name: pass
+  needs:
+    - style
+===== docker-compose.yml
+services:
+  db:
+    image: postgres:16
+    ports: ["5432:5432"]
+    environment:
+      - "DB_PASSWORD=«ab&plum»"
+      - DB_PASSWORD=«ab,plum»
+      - DB_HOST=db
+      POSTGRES_PASSWORD: «plum»
+      POSTGRES_USER: me
+      URL: postgres://me:«ab@plum»@db/shop
+      URL: postgres://me:«ab/plum»@db/shop
+      URL: http://db.example.com:8080/a@b
+    command: redis-server --requirepass «plum»
+    secrets:
+      - db_password
+      - source: mail
+        target: mail_password
+secrets:
+  db_password:
+    file: ./db_password.txt
+===== workflow.yml
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  build:
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
+      - run: make
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+          shared-key: build-${{ matrix.target }}
+      - run: git push "https://x-access-token:${TOKEN}@example.com/me/shop.git"
+      - run: 'publish --token=$TOKEN'
+===== app.json
+{
+  "name": "shop",
+  "apiKey": "«abc»",
+  "password": "«$plum»",
+  "password":
+    "«plum»",
+  "tokens": [
+    "«one»",
+    "«two»"
+  ],
+  "secrets": { "db": "«plum»", "mail": "«plum»" },
+  "environment": [
+    { "name": "DB_PASSWORD", "value": "«plum»" },
+    { "name": "DB_HOST", "value": "db.example.com" },
+    { "value": "«plum»", "name": "DB_PASSWORD" },
+    {
+      "name": "API_KEY",
+      "value": "«plum»"
+    },
+    {
+      "name": "PLACE",
+      "value": "home"
+    }
+  ],
+  "url": "Server=db;User=me;Password=«ab&plum»;Port=2",
+  "max_tokens": 4096,
+  "tokenLimit": 10,
+  "passwordHint": "the usual one",
+  "keys": ["ctrl+a"],
+  "key": "value"
+}
+===== app.ini
+[database]
+password = «plum»
+password = "«plum»"
+password=«two plum words ; old»
+user = me
+authenticator = local
+===== main.tf
+variable "db_password" {
+  type    = string
+  default = "«plum»"
+}
+variable "region" {
+  default = "eu-west-1"
+}
+resource "db" "main" {
+  password = "«$plum»"
+  password = var.db_password
+  password = "${var.db_password}"
+  username = "me"
+}
+===== run.sh
+#!/bin/sh
+TOKEN=«abc» ./run --password «plum» --fast
+export API_KEY="«plum»"
+PASSWORD=«ab\ plum»
+PASSWORD='«$plum»'
+PASSWORD="$OTHER"
+PASSWORD=$OTHER
+PASSWORD=$(cat password)
+if [ "$TOKEN" = "" ]; then echo "no token"; fi
+curl -H "Authorization: Bearer «abcdefgh12»" https://example.com
+curl -H "Authorization: Basic «bWU6cGx1bQ==»" https://example.com
+curl -H "Authorization: Bearer $TOKEN" https://example.com
+curl -u me:«plum» https://example.com
+curl -u "$LOGIN" https://example.com
+curl "https://example.com/?token=«plum»&page=2"
+mysql -u me -p«plum» shop
+mysql -u me -p shop
+sshpass -p «plum» ssh me@example.com
+docker login -u me -p «plum» registry.example.com
+docker login -u me --password-stdin
+docker run -p 3306:3306 mysql
+docker run mysql -p3306:3306
+redis-cli -a «plum» ping
+PGPASSWORD=«plum» psql -U me
+read -s PASSWORD
+echo "$PASSWORD"
+echo "${PASSWORD:-«plum»}" "${PASSWORD}"
+: "${PASSWORD:=«plum»}"
+: "${PASSWORD:?is not set}"
+git clone https://«abcdefghijklmnop12»@example.com/me/shop.git
+pass "all tests"
+docker run -v "$(pwd)":/home/me/src shop
+OLDPWD=/home/me
+===== Dockerfile
+FROM debian:12
+ENV API_KEY «plum»
+ENV API_KEY=«plum»
+ARG TOKEN
+RUN --mount=type=secret,id=token make
+RUN echo "root:«plum»" | chpasswd
+CMD ["redis-server", "--requirepass", "«plum»"]
+===== redis.conf
+port 6379
+requirepass «plum»
+masterauth «plum»
+# requirepass foobared is an example
+===== app.py
+import os
+password = '«$plum»'
+password = "«two words»" if local else read()
+password = (
+    "«plum»"
+)
+password = """«plum»
+«orchard»"""
+PASSWORD = os.environ["DB_PASSWORD"]
+PASSWORD = os.environ.get("DB_PASSWORD", "«plum»")
+PASSWORD = os.getenv("DB_PASSWORD") or "«plum»"
+API_KEYS = ["«plum»", "«orchard»"]
+config = {"password": "«plum»", "user": "me"}
+connect(user="me", password="«plum»")
+connect(password=password)
+headers = {'Authorization': 'Token «abcdefgh»'}
+headers = {"Authorization": f"Bearer {token}"}
+line = 'Authorization: Basic «bWU6cGx1bQ==»'
+token = '«Zk3vQ9tTn7LwBd2RyE8m»'
+token = "comma"
+token = next(tokens)
+for token in tokens: yield token
+tokens = text.split(" ")
+key = "id"
+keys = ["left", "right"]
+seed = 42
+password_label = "Password"
+label = {"password": "Password", "token": "Access token"}
+error = "The password must have 8 letters."
+parser.add_argument("--password", help="the password of the shop")
+assert password == "«plum»"
+open(f"https://example.com/?token={token}")
+open("https://example.com/?api_key=«plum»&page=2")
+check_password("«me»", "«plum»")
+ask_password("Enter your password")
+===== app.js
+const apiKey = "«a\"b»";
+const API_KEY =
+  "«plum»";
+const openaiKey = '«sk¦-Zk3vQ9tTn7LwBd2RyE8m»';
+const stripeKey = '«Zk3vQ9tTn7LwBd2RyE8m»';
+const sessionKey = "user-session-key";
+const password = process.env.DB_PASSWORD || '«plum»';
+const password = process.env.DB_PASSWORD ?? "«plum»";
+const password = process.env.DB_PASSWORD;
+const key = "id";
+const token = lexer.next();
+const tokens = ["(", ")"];
+if (token === "comma") return;
+switch (token.type) { case "string": break; }
+export const PASSWORD_RESET = "password/reset";
+const { password } = req.body;
+<input type="password" name="password" placeholder="Your password" />
+<li key="item">
+store.commit("SET_TOKEN", token);
+headers: { Authorization: `Bearer ${token}` }
+localStorage.getItem("token");
+===== main.rs
+let password: &str = "«plum»";
+let password = String::from("«plum»");
+const SECRET_KEY: &[u8] = b"«plum»";
+let token = Token::new("comma");
+let token = self.next_token()?;
+enum Key { Left, Right }
+Key::Enter => self.accept(),
+"password" => Place::Env,
+let secrets = secrets::read("shop");
+#[serde(rename = "api_key")]
+println!("{token}");
+let url = "postgres://me:«plum»@db/shop";
+let url = "https://example.com:8080/@me";
+let url = format!("postgres://{user}:{password}@{host}/shop");
+/// The result is an `RSAPrivateKey` or `ECPrivateKey` or similar.
+// The comments are aligned by the post-pass (`int y;` joins them).
+check_pass("FIXME(me)");
+const TOKEN_KEY: &str = "0x8";
+////////////////////////////////////////////////////////////////////////////////
+"1000000000000000000000000000000000000000000000000000000000000000000000",
+===== app.php
+define('DB_PASSWORD', '«plum»');
+$password = '«plum»';
+$password = getenv('DB_PASSWORD') ?: $other;
+===== shop.sql
+CREATE USER me IDENTIFIED BY '«plum»';
+CREATE ROLE me WITH LOGIN PASSWORD '«plum»';
+ALTER USER me IDENTIFIED WITH caching_sha2_password BY '«plum»';
+CREATE TABLE users (id int, password text, token varchar(40));
+SELECT password FROM users WHERE token = 'abc';
+===== settings.xml
+<settings>
+  <server password="«plum»" port="80"/>
+  <password>«plum»</password>
+  <password>
+    «plum»
+  </password>
+  <password></password>
+  <password>${env.PASSWORD}</password>
+  <add key="ApiKey" value="«plum»"/>
+  <add key="Color" value="red"/>
+  <property name="password" value="«plum»"/>
+  <property name="password"><value>«plum»</value></property>
+  <property name="password">
+    <value>«plum»</value>
+  </property>
+  <string name="api_key">«plum»</string>
+  <string name="title">My password</string>
+  <value>Server=db;User=me;Password=«plum»;Port=2</value>
+  <args>-Dpassword=«plum» -Dport=80</args>
+  <key>DbPassword</key>
+  <string>«plum»</string>
+  <key>Color</key>
+  <string>red</string>
+</settings>
+  <entry name="password" value="8" summary="input a password"/>
+  <assemblyIdentity name="Controls" publicKeyToken="6595b64144ccf1df"/>
+===== index.html
+<label for="password">Password</label>
+<input type="password" name="password" id="password" autocomplete="current-password">
+<button class="token">Copy</button>
+<script>const apiKey = "«plum»";</script>
+<script>let token=next();</script>
+===== notes.md
+# Password manager
+The password must have 8 letters. A token is a word of a program.
+**Password:** «plum»
+Password: «two plum words»
+`API_KEY=«plum»`
+| name | value |
+| --- | --- |
+| user | me |
+| password | «plum» |
+| token | string | What to send along |
+Run it with `--token «plum»`, then look at the key: it is on the left.
+Set `DB_PASSWORD` first. See [tokens](https://example.com/tokens).
+License: MIT
+Key: the first column.
+1. Password: ask the one who set it up.
+Here `secret1` or `secret2` are random numbers.
+[password]: https://example.com/password
+[![badge](https://example.com/badge.svg?token=«MQ1BBEZ3UC»)](https://example.com)
+const SERVER: Token = Token(0);
+pub fn shuffle(text: &str, seed: u64) -> String;
+--seed N           the seed
+--password PASSWORD  the password
+The result `should use braces for every clause when only the first needs them` is fine.
+===== notes.txt
+the key is hunter
+wifi password: «plum orchard 9»
+PIN: «4821»
+This is how to choose a new password:
+thinking
+password=«plum» user=me
+Login: me, Password: «plum», Port: 22
+===== output.log
+* Server auth using Basic with user 'me'
+> Authorization: Basic «bWU6cGx1bU9yY2hhcmQ5»
+< Set-Cookie: id=«plum»; Path=/
+connecting with password=«hunter2» to db
+password: «ab,plum»
+{"level":"info","password":"«plum»","port":80}
+message="{\"password\":\"«plum»\",\"port\":80}"
+test result: pass: 12, fail: 0
+PASS src/token.test.js
+Total tokens: 1234
+Completion tokens: 99, prompt tokens: 100
+error: unexpected token: `}`
+warning: unused variable: `password`
+error[E0425]: cannot find value `token` in this scope
+License: MIT
+Server=db;Password=«plum»;Port=2
+https://shop.blob.example.com/a?sv=1&sig=«ab%2Fcd%3D»&se=2
+OLDPWD=/home/me
+PWD=/home/me
+PASS: all of them
+unexpected token: foo
+Password:
+«plum»
+«bWU6cGx1bU9yY2hhcmQ5bWU6cGx1bU9yY2hhcmQ5bWU6cGx1bU9yY2hhcmQ5bWU6cGx1bQ==»
+_set_encrypt_key:
+.cfi_startproc
+===== tokens.rs
+use("«xapp¦-1-A0-123-abcdefabcdef»");
+use("«whsec¦_abcdefghijklmnop12»");
+use("«pypi¦-AgEIcHlwaS5vcmcabcdef»");
+use("«GOCSPX¦-abcdefghijkl1234»");
+use("«dckr_pat¦_abcdefghijkl1234»");
+use("«shpat¦_abcdefghijkl1234»");
+use("«glpat¦-abcdefghijkl1234»");
+use("«glrt¦-abcdefghijkl1234»");
+use("«hvs¦.abcdefghijkl1234»");
+use("«AGE-SECRET-KEY¦-1ABCDEFGHIJKLMNOPQRSTUV»");
+use("«gsk¦_abcdefghijkl1234»");
+use("«xai¦-abcdefghijkl1234»");
+use("«r8¦_abcdefghijkl1234»");
+use("«lin_api¦_abcdefghijkl1234»");
+use("«figd¦_abcdefghijkl1234»");
+use("«ntn¦_abcdefghijkl1234»");
+use("«ATATT3x¦abcdefghijkl1234»");
+use("«ghp¦_abcdefghijklmnopqrst1234»");
+use("«AKIA¦ABCDEFGH12345678»");
+use("«sk¦-abcdefghijklmnopq12»");
+use("«sk¦_live_abcdefghijkl12»");
+use("«xoxb¦-1234567890-abc»");
+use("«123456789:AA¦abcdefghijklmnopqrstuvwxyz1234567»");
+use("«eyJ¦hbGciOiJI.eyJzdWIiOiIx.abc»");
+use("https://hooks.slack.com/services/«T0¦/B0/abc»");
+use("clé«ghp¦_abcdefghijklmnopqrst1234»");
+use("«AKIA¦ABCDEFGH12345678»é");
+use("sk-fading-circle-and-more-of-it");
+use("task-management-for-everyone");
+use("bearer authentication scheme");
+===== package.json
+{
+  "name": "js-tokens",
+  "version": "9.0.0",
+  "license": "MIT",
+  "private": true,
+  "keywords": ["password", "token", "secret"],
+  "author": "Example <me@example.com>",
+  "scripts": { "token": "node token.js", "test": "jest --token" },
+  "dependencies": {
+    "js-tokens": "^4.0.0",
+    "password-hash": "1.2.2",
+    "jsonwebtoken": "~9.0.2",
+    "keytar": "*",
+    "secrets": "workspace:*"
+  },
+  "packageManager": "pnpm@9.0.0"
+}
+===== package-lock.json
+{
+  "node_modules/js-tokens": {
+    "version": "4.0.0",
+    "resolved": "https://registry.example.com/js-tokens/-/js-tokens-4.0.0.tgz",
+    "integrity": "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ=="
+  }
+}
+===== Cargo.toml
+[package]
+name = "token"
+license = "MIT OR Apache-2.0"
+keywords = ["password", "key"]
+
+[dependencies]
+jwt = "9"
+secrecy = "0.10"
+password-hash = { version = "0.5", features = ["std"] }
+keyring = { version = "3" }
+===== Cargo.lock
+[[package]]
+name = "password-hash"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "346f04948ba92c43e8469c1ee6736c7563d71012b17d40745260fe106aac2166"
+===== style.css
+.password { color: red; }
+.token.keyword { color: #a0b1c2; }
+input[type="password"]:focus { outline: none; }
+--key-color: blue;
+===== tokenizer.go
+type Token struct { Kind string }
+func (l *Lexer) NextToken() Token {
+	return Token{Kind: "comma"}
+}
+var keywords = map[string]int{"key": 1, "token": 2}
+password := "«plum»"
+os.Setenv("API_KEY", "«plum»")
+key := fmt.Sprintf("%s:%d", name, id)
+===== shop.desktop
+[Desktop Entry]
+Name=Password Manager
+Keywords=password;keys;
+===== locales/de.json
+{
+  "password": "Passwort",
+  "unexpected token": "das passt nicht",
+  "note": "«sk¦-Zk3vQ9tTn7LwBd2RyE8m»"
+}
+===== words.txt
+wallet: «apple river stone cloud table green horse light paper music ocean tiger»
+"long long long long long long long long long long long words"
+===== backup.key
+«abcd»
+===== .dev.vars
+PLACE=«home»
+===== .flaskenv
+PLACE=«home»
+===== .env~
+PLACE=«home»
+===== prod.env.bak
+PLACE=«home»
+===== .env-local
+PLACE=«home»
+===== credentials.csv
+«User name,Password,Access key ID,Secret access key»
+«me,plum,AKIA,plum/plum»
+===== db_password.txt
+«plum»
+===== .vault_pass
+«plum»
+===== password_policy.txt
+At least 8 letters.
+===== .bash_history
+curl -b "session=«plum»" https://example.com
+aws configure set aws_secret_access_key «plum»
+echo «plum» | docker login -u me --password-stdin
+echo «plum» | sudo -S ls
+echo "root:«plum»" | chpasswd
+htpasswd -b users me «plum»
+openssl aes-256-cbc -k «plum» -in a -out b
+openssl pkcs12 -in a.p12 -passin pass:«plum»
+ssh-keygen -t ed25519 -N "«plum»" -f key
+zip -P «plum» a.zip b
+unzip -P «plum» a.zip
+7z x -p«plum» a.7z
+mongosh -u me -p «plum» --authenticationDatabase admin
+smbclient //db/shop -U me%«plum»
+vault login «plum»
+vault login -method=userpass username=me
+kubectl create secret generic shop --from-literal=name=«plum» --from-literal=user=«me»
+gh secret set API_KEY --body "«plum»"
+gh secret set API_KEY -b «plum»
+fly secrets set SHOP_KEY=«plum» OTHER=«plum2»
+npm config set //registry.example.com/:_authToken «plum»
+az login -u me -p «plum»
+sqlcmd -S db -U sa -P «plum»
+sqlplus me/«plum»@db
+ldapsearch -D cn=admin -w «plum» -b dc=example
+set -x OPENAI_API_KEY «plum»
+echo "$PASSWORD" | docker login -u me --password-stdin
+docker login -u ci -p $CI_JOB_TOKEN registry.example.com
+docker run -p 3306:3306 mysql
+mysql -u root -p shop
+passwd me
+grep -rn password src
+net user me «plum» /add
+===== run.ps1
+$password = ConvertTo-SecureString "«plum»" -AsPlainText -Force
+$password = ConvertTo-SecureString -String "«plum»" -AsPlainText -Force
+[Environment]::SetEnvironmentVariable("API_KEY", "«plum»", "User")
+$password = Read-Host -AsSecureString "Password"
+===== run.bat
+setx API_KEY "«plum»"
+===== config.fish
+set -gx OPENAI_API_KEY «plum»
+set -x API_KEY "«plum»"
+set -U fish_greeting
+===== Makefile
+	curl -H "Authorization: Bearer $(TOKEN)" https://example.com
+===== secret.yml
+apiVersion: v1
+kind: Secret
+data:
+  username: «bWU=»
+  password: «cGx1bQ==»
+  tls.key: «LS0tLS1CRUdJTg==»
+  config: «cGx1bQ==»
+stringData:
+  DATABASE_HOST: «db»
+  notes.txt: |
+    «plum»
+  other: "«plum»"
+---
+kind: ConfigMap
+data:
+  username: me
+  mode: fast
+  hash: 5f4dcc3b5aa765d61d8327deb882cf99
+===== kubectl.yaml
+apiVersion: v1
+data:
+  shop.conf: «cGx1bSBvcmNoYXJk»
+kind: Secret
+===== values.yaml
+jwt:
+  key: «plum-orchard»
+  issuer: shop
+api:
+  url: https://example.com
+  key: «plum»
+encryption:
+  key: «plum»
+cache:
+  key: shop
+command: ["redis-server", "--requirepass", "«plum»"]
+command: ["mysqladmin", "-u", "root", "-p«plum»", "ping"]
+command:
+  - redis-server
+  - --requirepass
+  - «plum»
+password: ${DB_PASSWORD:«plum»}
+password: ${DB_PASSWORD:?is not set}
+===== wg0.conf
+PrivateKey = «cGx1bSBvcmNoYXJkIGFuZCBhIGxvdCBvZiB0ZXh0IQ=»
+PublicKey = cGx1bSBvcmNoYXJkIGFuZCBhIGxvdCBvZiB0ZXh0IQ=
+PresharedKey = «cGx1bSBvcmNoYXJkIGFuZCBhIGxvdCBvZiB0ZXh0IQ=»
+===== wpa_supplicant.conf
+  psk="«plum orchard»"
+  wep_key0="«plum»"
+===== client.ovpn
+-----BEGIN OpenVPN Static key V1-----
+«0123456789abcdef0123456789abcdef»
+-----END OpenVPN Static key V1-----
+===== key.asc
+-----BEGIN PGP PRIVATE KEY BLOCK-----
+
+«lQWGBGEabcd»
+«=Ab3d»
+-----END PGP PRIVATE KEY BLOCK-----
+===== kubeconfig.yaml
+    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0t
+    client-key-data: «LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVkt»
+===== nginx.conf
+  proxy_set_header Authorization "Basic «bWU6cGx1bQ==»";
+  proxy_set_header X-Api-Key "«plum»";
+  fastcgi_param DB_PASSWORD «plum»;
+===== httpd.conf
+SetEnv DB_PASSWORD «plum»
+===== application.properties
+jwt.key=«plum»
+api.key=«plum»
+stripe.api.key=«plum»
+app.encryption.key=«plum»
+signing.keyId=«12345678»
+cache.key.prefix=shop
+message.key=greeting
+===== appsettings.json
+{
+  "Jwt": {
+    "Key": "«plum-orchard»",
+    "Issuer": "https://example.com"
+  },
+  "Jwt": { "Key": "«plum»", "Issuer": "shop" },
+  "SendGrid": { "Key": "«plum»" },
+  "Api": { "Key": "«plum»", "Url": "https://example.com" },
+  "Logging": { "LogLevel": { "Default": "Information" } }
+}
+===== one.json
+{"apiVersion":"v1","data":{"password":"«cGx1bQ==»","username":"«bWU4NTc2bWU=»"},"kind":"Secret"}
+{"db_password":{"sensitive":true,"type":"string","value":"«plum»"},"region":{"value":"eu"}}
+{"user":{"name":"me","password":"«plum»"},"API Key":"«plum»","Secret Key":"«plum»"}
+["--password","«plum»","--port","80"]
+===== terraform.tfstate
+{
+  "outputs": {
+    "db_password": {
+      "value": "«plum»",
+      "type": "string"
+    }
+  }
+}
+===== shop.tf
+  password = <<-EOT
+    «plum»
+  EOT
+  user = "me"
+===== wp-config.php
+define( 'DB_NAME', 'shop' );
+define( 'DB_PASSWORD', '«plum»' );
+define( 'AUTH_KEY',         '«x^D+#a;,//b <(c) "d"»' );
+define( 'NONCE_SALT',       '«Kp9#xZ2!mQ7vL4$wR8&nT»' );
+define( 'WP_DEBUG', false );
+===== db.php
+$conn = mysqli_connect("localhost", "me", "«plum»", "shop");
+$conn = new mysqli('localhost', 'me', '«plum»', 'shop');
+$pdo = new PDO("mysql:host=localhost;dbname=shop", "me", "«plum»");
+$pdo = new PDO($dsn, $user, $password);
+$pdo = new PDO(sprintf("mysql:host=%s", $host), "me", "«plum»");
+$conn = mysqli_connect("localhost",
+===== settings.py
+SECRET_KEY = env("SECRET_KEY", default="«plum»")
+SECRET_KEY = config('SECRET_KEY', default='«plum»')
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+]
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher"]
+server.login("me@example.com", "«plum»")
+server.login(USER, PASSWORD)
+requests.get(url, auth=("me", "«plum»"))
+requests.get(url, auth=HTTPBasicAuth("me", "«plum»"))
+subprocess.run(["mysql", "--password", "«plum»"])
+password = "«abc»" + "«def»"
+password = getpass.getpass("Password: ")
+jwt.encode(payload, "«plum»", algorithm="HS256")
+jwt.decode(token, '«plum»', algorithms=["HS256"])
+os.environ.setdefault("API_KEY", "«plum»")
+===== server.js
+app.use(cookieParser('«plum»'));
+jwt.sign(payload, '«plum»', { expiresIn: '1h' });
+jwt.verify(token, "«plum»", (err, user) => {});
+jwt.verify(token, process.env.JWT_SECRET);
+crypto.createHmac('sha256', '«plum»').update(body);
+password ||= '«plum»';
+password ??= "«plum»";
+headers: { Authorization: 'Basic ' + btoa('me:«plum»') }
+headers: { Authorization: "Basic " + Buffer.from("me:«plum»").toString("base64") }
+errors.password = 'Required';
+password: 'string',
+const apiKey = "«abc»" +
+  "«def»";
+===== main.go
+req.SetBasicAuth("me", "«plum»")
+===== Main.java
+Connection c = DriverManager.getConnection("jdbc:mysql://db/shop", "me", "«plum»");
+Connection c = DriverManager.getConnection(url, "me", "«plum»");
+@Value("${db.password:«plum»}")
+throw new BadCredentialsException("Wrong password");
+SecretKeySpec key = new SecretKeySpec("«plum»".getBytes(), "AES");
+Map.of("password", "«plum»", "user", "me");
+===== sketch.ino
+char password[32] = "«plum»";
+#define WIFI_PASSWORD "«plum»"
+#define SECRET_PASS "«plum»"
+#define API_KEY "«plum»"
+#define KEY_LEFT 0x50
+#define PASSWORD_LENGTH 8
+WiFi.begin("Shop", "«plum»");
+WiFi.begin(ssid, password);
+WiFi.begin("Shop");
+===== build.gradle
+storePassword "«plum»"
+keyPassword '«plum»'
+keyAlias "upload"
+    password "«plum»"
+password project.findProperty("password")
+buildConfigField "String", "API_KEY", "\"«plum»\""
+buildConfigField("String", "API_KEY", "\"«plum»\"")
+resValue("string", "api_key", "«plum»")
+===== app.rb
+ENV["API_KEY"] ||= "«plum»"
+===== Main.kt
+storePassword = System.getenv("X") ?: "«plum»"
+===== cli.rs
+#[arg(long, env = "API_KEY", default_value = "«plum»")]
+===== schema.sql
+CREATE USER 'me'@'%' IDENTIFIED BY "«plum»";
+===== server.log
+127.0.0.1 - - [20/Dec/2026:10:00:00 +0000] "GET /login?user=me&password=«plum» HTTP/1.1" 200 12
+[Note] A temporary password is generated for root@localhost: «aX)3kplum»
+Password for the elastic user: «plum»
+Password for the elastic user (reset with `bin/reset`): «plum»
+Your password is: «plum»
+Your API key is: «plum»
+API key: «plum9»
+API Key: «plumorchard»
+Secret key: «plum»
+Secret Access Key: «plum»
+Access token: «plumorchard»
+Private key: «plum»
+Parameters: {"user"=>{"password"=>"[FILTERED]"}}
+      + password             = (sensitive value)
+      + password             = (known after apply)
+usage: {"prompt_tokens":100,"completion_tokens":99}
+See the password policy: at least 8 characters.
+Password reset: follow the link.
+Access denied for user 'me'@'localhost' (using password: YES)
+FATAL: password authentication failed for user "me"
+Password must be at least 8 characters
+public key: abcd
+===== setup.md
+- **API key:** «plum9x»
+- API key: `«plum9x»`
+===== ci.yml
+      - run: |
+          curl -H "Authorization: Bearer $TOKEN" https://example.com
+          curl -H "Authorization: Bearer ${TOKEN}" https://example.com
+===== .gitlab-ci.yml
+script:
+  - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN registry.example.com
+===== service-account.json
+{
+  "type": "service_account",
+  "project_id": "shop-123",
+  "private_key_id": "«0123456789abcdef0123456789abcdef01234567»",
+  "private_key": "«-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END PRIVATE KEY-----\n»",
+  "client_email": "shop@shop-123.iam.example.com",
+  "client_id": "123456789012345678901"
+}
+===== .pypirc
+[pypi]
+username = «__token__»
+password = «pypi-AgEIcHlwaS5vcmcCJGFiY2Q»
+===== pip.conf
+[global]
+index-url = https://me:«plum»@pypi.example.com/simple
+===== config.json
+{
+  "auths": {
+    "registry.example.com": {
+      "auth": "«bWU6cGx1bQ==»"
+    }
+  },
+  "credsStore": "desktop"
+}
+===== .yarnrc.yml
+npmAuthToken: "«plum-orchard-42»"
+npmRegistryServer: "https://registry.example.com"
+===== .s3cfg
+[default]
+access_key = «AKIAIOSFODNN7EXAMPLE»
+secret_key = «plum»
+host_base = «s3.example.com»
+===== rclone.conf
+[drive]
+type = drive
+token = {"access_token":"«plum»","token_type":"Bearer","refresh_token":"«plum2»","expiry":"2026-12-20"}
+===== .my.cnf
+[client]
+user=«me»
+password=«plum»
+===== database.yml
+default: &default
+  adapter: postgresql
+  password: <%= ENV["DB_PASSWORD"] %>
+production:
+  password: «plum»
+===== application.yml
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/shop
+    username: me
+    password: «plum»
+  mail:
+    password: ${MAIL_PASSWORD:«plum»}
+jwt:
+  secret: «plum-orchard»
+  expiration: 86400
+===== web.config
+<appSettings>
+  <add key="ApiKey" value="«plum»" />
+  <add key="PageSize" value="20" />
+</appSettings>
+<connectionStrings>
+  <add name="Shop" connectionString="Server=db;Database=shop;User Id=me;Password=«plum»;" />
+</connectionStrings>
+===== appsettings.Development.json
+{
+  "ConnectionStrings": {
+    "Default": "Server=db;Database=shop;User Id=me;Password=«plum»;"
+  }
+}
+===== release.yml
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          username: me
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      - uses: actions/cache@v4
+        with:
+          key: ${{ runner.os }}-cargo
+    env:
+      API_KEY: «plum»
+===== providers.tf
+provider "aws" {
+  access_key = "«AKIAIOSFODNN7EXAMPLE»"
+  secret_key = "«plum»"
+  region     = "eu-west-1"
+}
+variable "db_password" {
+  type    = string
+  default = "«plum»"
+}
+===== group_vars.yml
+ansible_become_pass: «plum»
+ansible_user: me
+ansible_ssh_private_key_file: ~/.ssh/id_ed25519
+===== cloud-init.yml
+ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPlumOrchard me@example.com
+===== .zsh_history
+: 1700000000:0;export API_KEY=«plum»
+: 1700000001:0;curl -H "X-API-Key: «plum»" https://example.com
+curl -H 'Authorization: token «plum»' https://example.com
+curl -d '{"password":"«plum»"}' https://example.com
+curl -d "user=me&password=«plum»" https://example.com
+curl --oauth2-bearer «plum» https://example.com
+http -a me:«plum» example.com
+wget --http-password=«plum» https://example.com
+git clone https://me:«plum»@example.com/shop.git
+PGPASSWORD=«plum» psql -h db -U me
+mysql -u me -p«plum» shop
+mysql -u me --password=«plum» shop
+docker run -e "API_KEY=«plum»" shop
+keytool -genkey -storepass «plum» -keypass «plum»
+openssl req -new -passout pass:«plum»
+cd ~/shop && ls
+git commit -m "Rotate the API key"
+===== run.fish
+set -gx API_KEY «plum»
+set -x PATH $PATH ~/bin
+===== app.log
+{"level":"info","msg":"login","password":"«plum»","token":"«eyJhbGciOiJIUzI1NiJ9.e30.plumorchard»"}
+DEBUG Connecting to postgres://me:«plum»@db:5432/shop
+Set-Cookie: session=«abc123def456ghi789»; Path=/; HttpOnly
+"Env": ["POSTGRES_PASSWORD=«plum»", "PATH=/usr/bin"]
+Authorization: Bearer «eyJhbGciOiJIUzI1NiJ9.e30.plumorchard»
+LOG:  statement: ALTER USER me WITH PASSWORD '«plum»'
+Token refreshed for user me
+Password changed for user me
+INFO: 12 tokens used
+===== guide.md
+Set the API key in the dashboard, then the secret key.
+Rotate the API key every 90 days.
+Token: a short string that names the user.
+Key: Ctrl+K
+| Name | Value |
+| API_KEY | «plum» |
+```sh
+export API_KEY=«plum»
+```
+===== everyday.ts
+interface Login { password: string; token?: string }
+const tokenizer = new Tokenizer();
+if (token.type === "string") { return; }
+localStorage.setItem("token", token);
+const headers = { "Content-Type": "application/json" };
+input.setAttribute("type", "password");
+const label = "Password: ";
+throw new Error("Invalid token: expected a string");
+const keys = Object.keys(map);
+===== everyday.py
+def check_password(password: str) -> bool:
+    return len(password) >= 8
+print(f"Your token: {token}")
+password = getpass.getpass("Password: ")
+api_key = os.environ["API_KEY"]
+===== keys.json
+{"Primary Key": "id", "Sort Key": "date", "Public Key": "abcd"}
+===== sorted.yaml
+primaryKey: id
+sortKey: createdAt
+===== deploy.mk
+TOKEN ?= $(shell cat token.txt)
+deploy:
+	curl -H "Authorization: Bearer $(TOKEN)" https://example.com
+===== notebook.ipynb
+   "source": [
+    "import os\n",
+    "api_key = \"«plum-Orchard-42»\"\n",
+    "os.environ[\"API_KEY\"] = \"«plum-Orchard-42»\"\n",
+    "print(api_key)\n"
+   ]
+===== collection.json
+{"key": "apiKey", "value": "«plum»", "type": "string"}
+===== .gitconfig
+[http]
+	extraheader = AUTHORIZATION: basic «bWU6cGx1bQ==»
+[credential]
+	helper = store
+===== tf-output.txt
+db_password = <sensitive>
+api_key = (sensitive value)
+===== deploy.yml
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - run: curl -u admin:«plum» https://example.com
+      - run: helm upgrade shop ./chart --set password=«plum» --set replicas=2
+===== aws.json
+{"Credentials": {"AccessKeyId": "«AKIAIOSFODNN7EXAMPLE»", "SecretAccessKey": "«plum»", "SessionToken": "«FwoGZXIvYXdzEabcdefghijklmnop»", "Expiration": "2026-12-20T10:00:00Z"}}
+===== streamlit.toml
+[connections.db]
+password = "«plum»"
+===== callback.log
+GET /callback?code=abc123&state=xyz HTTP/1.1
+GET /api?access_token=«plumOrchard42» HTTP/1.1
+===== traceback.txt
+  File "app.py", line 3, in connect
+    db = connect(user='me', password='«plum»')
+===== firebase.js
+const firebaseConfig = { apiKey: "«AIzaSyA-abcdefghijklmnopqrstuvwxyz01234»", authDomain: "shop.example.com", projectId: "shop" };
+===== faq.md
+The token is stored in the keychain.
+Use `git config credential.helper store` to keep the password.
+Press the Key: Enter to save.
+Password reset links expire after 24 hours.
+| Setting | Default |
+| password_min_length | 8 |
+===== Startup.cs
+var conn = new SqlConnection("Server=db;Database=shop;User Id=me;Password=«plum»;");
+builder.Services.AddAuthentication().AddJwtBearer(o => o.TokenValidationParameters = new() { IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("«plum-Orchard-42-plum-Orchard»")) });
+===== base_settings.py
+DATABASES = {"default": {"ENGINE": "django.db.backends.postgresql", "NAME": "shop", "USER": "me", "PASSWORD": "«plum»", "HOST": "db"}}
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "«plum»")
+===== theme.css
+.password-input { color: red; }
+.token { font-weight: bold; }
+===== wrap.rs
+pub fn verify_token(token: &str, key: &[u8]) -> bool { token.len() == key.len() }
+let secret = Secret::new("«name»");
+===== beginnings.txt
+«hvs.CAESIabcdefghijklmnopqrstuvwxyz0123456789»
+«gsk_abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOP»
+«xai-abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ab»
+«r8_abcdefghijklmnopqrstuvwxyz0123456789»
+«ntn_abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHI»
+===== .env.staging
+DB_PASSWORD="«$plumtr0ng»"
+===== roles.sql
+SELECT 'it''s' AS note;
+CREATE USER shop WITH PASSWORD '«pl''um-77»';
+===== shop.yaml
+note: 'it''s here'
+password: '«pl''um-77»'
+registry_creds: [«robot», "«plum-77»"]
+===== Shop.cs
+var conn = "Server=db;User Id=me;Password=«@Plum2024»;";
+var sql = "UPDATE users SET password = @password WHERE id = @id";
+var key = Encoding.UTF8.GetBytes("«plum-Orchard-42-plum»");
+var key = cache.Key(user);
+var cache_key = "user:" + id;
+===== said.md
+The password is "«plum-77»".
+The password is "DB_PASSWORD".
+The password is `«plum-77»` for now.
+===== maps.html
+<script src="https://maps.example.com/api/js?key=«AIzaSyA-abcdefghijklmnopq¦rstuvwxyz01234»&callback=init"></script>
+<a href="https://example.com/find?key=value&page=2">Find</a>
+===== asked.rs
+let res = client.get(url).bearer_auth("«plum-Orchard-42-plum»").send()?;
+let res = client.get(url).basic_auth("me", Some("«plum-77»")).send()?;
+let res = client.get(url).bearer_auth(&token).send()?;
+let label = "key=value pairs are split at the first sign";
+let url = format!("https://api.example.com/v1/items?key={}&page={}", api_key, page);
+json!({"token": "rust-analyzer/flycheck/0", "value": 1});
+===== settings.xml
+<settings><servers><server><id>shop</id><password><![CDATA[«pl<um&77»]]></password></server></servers></settings>
+===== mail.properties
+mail.password «plum-77»
+mail.host smtp.example.com
+login.password=«Password»
+===== nslcd.conf
+binddn cn=reader,dc=example,dc=com
+bindpw «plum-77»
+  password hash
+===== deploy.pl
+my %db = (user => 'me', password => '«pl%um-77»');
+===== check.js
+const check = password => password.length > 8;
+===== setup.R
+password <- "«plum-77»"
+===== users.csv
+id,email,password,role
+1,robot@example.com,«plum-77»,admin
+2,shop@example.com,"«Orchard,42»",user
+
+name,note
+Plum,ok
+===== psql.txt
+ id | username | password_hash
+----+----------+--------------
+  1 | robot    | «$2b$10$abcdefghijklmnopqrstuv»
+(1 row)
+ 2 | after | the end
+===== logins.md
+| user | password |
+| --- | --- |
+| robot | «plum-77» |
+
+| Admin password | `«plum-88»` |
+| Hide secrets | `⇧⌘H` |
+| password hash | `x` |
+===== en.json
+{"password": "Password", "change_password": "Change my password", "new_password": "New password"}
+===== app.ini
+totp_issuer = Shop
+===== schema.json
+{"secrets": {"type": "array", "items": {"$ref": "#/definitions/secret"}}}
+===== nginx.conf
+proxy_set_header Authorization $http_authorization;
+===== rules.php
+$rules = ['password' => 'required|min:8|confirmed'];

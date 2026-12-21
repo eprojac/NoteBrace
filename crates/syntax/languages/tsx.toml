@@ -1,0 +1,13 @@
+name = "TSX"
+aliases = ["typescriptreact"]
+extensions = ["tsx"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+
+#---
+extends = ["typescript", "jsx-parts"]
+
+[contexts.jsx-attributes]
+before = [{ match = '<', scope = "operator", push = "type-params" }]

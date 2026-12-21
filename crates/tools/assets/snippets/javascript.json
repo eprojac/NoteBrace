@@ -1,0 +1,28 @@
+{
+  "languages": [
+    "javascript",
+    "jsx"
+  ],
+  "snippets": [
+    {
+      "trigger": "fn",
+      "label": "Function",
+      "body": "function ${1:name}(${2:args}) {\n\t${3:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "afn",
+      "label": "Arrow function",
+      "body": "const ${1:name} = (${2:args}) => {\n\t${3:$TM_SELECTED_TEXT}\n};"
+    },
+    {
+      "trigger": "cls",
+      "label": "Class",
+      "body": "class ${1:Name} {\n\tconstructor(${2:args}) {\n\t\t${3}\n\t}\n}"
+    },
+    {
+      "trigger": "getj",
+      "label": "Fetch JSON and check the answer",
+      "body": "const ${1:response} = await fetch(${2:url});\nif (!$1.ok) {\n\tthrow new Error(`Request failed: \\${$1.status}`);\n}\nconst ${3:data} = await $1.json();"
+    }
+  ]
+}

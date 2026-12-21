@@ -1,0 +1,58 @@
+[package]
+name = "notebrace"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "../../packaging/windows/build.rs"
+description = "NoteBrace, a fast editor for code and text"
+default-run = "notebrace-app"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "notebrace-app"
+path = "src/main.rs"
+
+[dependencies]
+notebrace-cli.workspace = true
+notebrace-config.workspace = true
+notebrace-engine.workspace = true
+notebrace-files.workspace = true
+notebrace-kinds.workspace = true
+notebrace-ui.workspace = true
+craft-dialogs.workspace = true
+craft-host.workspace = true
+craft-platform = { workspace = true, features = ["clipboard-system", "apple-events"] }
+craft-quit.workspace = true
+craft-window = { workspace = true, features = ["appkit"] }
+eframe = { workspace = true, features = ["accesskit", "clipboard", "default_fonts", "links", "wgpu"] }
+egui.workspace = true
+image.workspace = true
+log.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+winit.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+craft-platform = { workspace = true, features = ["appearance"] }
+eframe = { workspace = true, features = ["wayland", "x11"] }
+# The version craft-dialogs uses. "xdg-portal" is its choice too.
+rfd = { version = "0.17.2", default-features = false, features = ["xdg-portal"] }
+# "wayland-csd-adwaita" draws the title bar where the desktop leaves that to the program, as on GNOME.
+winit = { workspace = true, features = ["wayland", "wayland-dlopen", "wayland-csd-adwaita"] }
+
+[target.'cfg(windows)'.dependencies]
+# A message for someone who started the app without a console.
+rfd = { version = "0.17.2", default-features = false }
+# The PATH of the user, for the command.
+windows-registry = "0.6"
+
+# The icon, the version and the manifest of the program for Windows.
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

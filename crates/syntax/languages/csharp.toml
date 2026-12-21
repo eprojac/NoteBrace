@@ -1,0 +1,214 @@
+name = "C#"
+aliases = ["cs", "c sharp"]
+extensions = ["cs", "csx"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 4 }
+
+#---
+extends = ["java"]
+
+[vars]
+ident = '@?[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*'
+escape = '\\(?:x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)'
+number = '(?:0[xX][0-9A-Fa-f_]+|0[bB][01_]+|(?:[0-9][0-9_]*(?:\.[0-9][0-9_]*)?|\.[0-9][0-9_]*)(?:[eE][+-]?[0-9_]+)?)[uUlLfFdDmM]*'
+
+[lists]
+control = "if else for foreach while do switch case default break continue return throw try catch finally goto yield await when checked unchecked lock fixed"
+import = ""
+using = "using"
+namespace = "namespace"
+operator = "new is as sizeof typeof nameof stackalloc not and or with"
+modifier = "public private protected internal static readonly const abstract virtual override sealed extern unsafe volatile partial async ref out in params required file scoped"
+clause = "where"
+class = "class struct interface"
+delegate = "delegate"
+language = "this base"
+constant = "true false null"
+builtin = "void bool byte sbyte char decimal double float int uint nint nuint long ulong object short ushort string dynamic var"
+storage = "event"
+accessor = "get set init add remove"
+linq = "select where orderby group join let into on equals by ascending descending"
+const = "const"
+operator_word = "operator implicit explicit"
+common = "String Int32 Boolean Object Exception Console Math List Dictionary Task Action Func DateTime Guid WriteLine Main"
+
+[contexts.main]
+before = [
+  { include = "attributes" },
+  { words = "using", scope = "keyword", push = "using" },
+  { words = "namespace", scope = "storage", push = "namespace-name" },
+]
+
+[contexts.base]
+before = [
+  { match = '#\s*if\b', at_line_start = true, scope = "keyword-control", push = "directive", branch = "open" },
+  { match = '#\s*(?:elif|else)\b', at_line_start = true, scope = "keyword-control", push = "directive", branch = "next" },
+  { match = '#\s*endif\b', at_line_start = true, scope = "keyword-control", push = "directive", branch = "close" },
+  { match = '#\s*(?:region|endregion|define|undef|pragma|error|warning|line|nullable|r|load)\b', at_line_start = true, scope = "keyword-control", push = "directive" },
+  { match = '@@{ident}', scope = "text" },
+]
+
+[contexts.types]
+rules = [
+  { match = '(record)(\s+(?:class|struct))?', followed_by = '\s+@{ident}\s*(?:@{type_args})?\s*[({:;]', scope = "storage", push = "class-name" },
+  { words = "class", scope = "storage", push = "class-name" },
+  { words = "enum", followed_by = '\s+@{ident}', scope = "storage", push = "enum-name" },
+  { words = "delegate", followed_by = '\s+[A-Za-z_]', scope = "storage", push = "delegate-head" },
+  { words = "delegate", scope = "storage" },
+]
+
+[contexts.words]
+before = [
+  { words = "operator_word", scope = "storage" },
+  { match = 'in\b', after = " ", not_after = ", ", scope = "keyword-control" },
+  { words = "storage", scope = "storage" },
+  { words = "using", scope = "keyword" },
+  { match = '(from)\s+(?:(@{ident})\s+)??(@{ident})\s+(in)\b', captures = { 1 = "keyword", 2 = "type", 3 = "variable", 4 = "keyword" } },
+  { words = "linq", after = [" ", "\t"], followed_by = '\s+[A-Za-z_(]', not_followed_by = '\s+(?:is|as|and|or)\b', scope = "keyword" },
+  { words = "accessor", followed_by = '\s*(?:;|\{|=>|$)', scope = "keyword" },
+]
+
+[contexts.names]
+before = [
+  { ident = "any", followed_by = '@{type_args}\s*\(', scope = "function" },
+  { ident = "any", followed_by = '\s*=>', scope = "variable-parameter" },
+  { ident = "type", after = "new ", scope = "type" },
+]
+
+[contexts.directive]
+eol = "close"
+rules = [{ include = "comments" }]
+
+[contexts.using]
+eol = "pop"
+rules = [
+  { match = ';', scope = "punctuation", pop = true },
+  { match = '\(', scope = "bracket", set = "parens" },
+  { words = ["modifier", "builtin"], peek = true, pop = true },
+  { include = "comments" },
+  { match = '@{ident}', followed_by = '\s*=', scope = "type-def" },
+  { ident = "any", followed_by = '\s+@{ident}', scope = "type", pop = true },
+  { ident = "any", scope = "namespace" },
+  { chars = ".,:", scope = "punctuation" },
+  { chars = "=<>", scope = "operator" },
+]
+
+[contexts.namespace-name]
+otherwise = "pop"
+rules = [{ match = '@{ident}(?:\.@{ident})*', scope = "namespace", symbol = "module", set = "namespace-head" }]
+
+[contexts.namespace-head]
+otherwise = "pop"
+rules = [{ include = "comments" }, { match = '\{', scope = "bracket", set = "namespace-body" }]
+
+[contexts.namespace-body]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "main" }]
+
+# `[Attribute(...)]` at the start of a line.
+[contexts.attributes]
+rules = [{ match = '\[', at_line_start = true, followed_by = '\s*(?:[a-z]+\s*:\s*)?[A-Z][A-Za-z0-9_.]*\s*[\](,]', scope = "attribute", push = "attribute" }]
+
+[contexts.attribute]
+scope = "attribute"
+rules = [
+  { match = '\]', scope = "attribute", pop = true },
+  { match = '\[', scope = "attribute", push = "attribute" },
+  { include = "comments" },
+  { include = "strings" },
+  { match = '@{number}', scope = "number" },
+]
+
+[contexts.class-head]
+before = [{ chars = ":", scope = "punctuation" }, { words = "operator", scope = "keyword-operator" }, { words = "class", scope = "storage" }]
+
+[contexts.enum-head]
+before = [{ match = '\{', scope = "bracket", set = "enum-body" }]
+
+[contexts.delegate-head]
+otherwise = "pop"
+rules = [
+  { ident = "any", followed_by = '\s*(?:@{type_args})?\s*\(', scope = "type-def", symbol = "type" },
+  { match = '\(', scope = "bracket", set = "params" },
+  { include = "comments" },
+  { include = "words" },
+  { ident = "any", scope = "type" },
+  { chars = "<>?", scope = "operator" },
+  { chars = "[]", scope = "bracket" },
+  { chars = ".,", scope = "punctuation" },
+]
+
+[contexts.class-body]
+before = [
+  { include = "attributes" },
+  { match = '(operator)\s*([-+*/%&|^!~=<>]+|true\b|false\b)', captures = { 1 = "storage", 2 = "function-def" }, symbol = { 0 = "function" } },
+  { match = '(this)\s*(\[)', captures = { 1 = "variable-language", 2 = "bracket" } },
+  { match = '=>', scope = "operator", push = "initializer" },
+]
+
+[contexts.members]
+before = [
+  { ident = "any", after = "const string ", next = "=", scope = "constant", symbol = "constant" },
+  { ident = "any", followed_by = '@{type_args}\s*\(', scope = "function-def", symbol = "function" },
+  { ident = "any", after = [" ", "\t"], followed_by = '\s*(?:\{|=>|$)', scope = "property" },
+]
+
+[contexts.comments]
+before = [{ match = '///', not_followed_by = '/', scope = "doc-comment", push = "line-doc" }]
+
+[contexts.line-doc]
+scope = "doc-comment"
+eol = "close"
+
+[contexts.strings]
+rules = [
+  { match = '(\$+)("{3,})', scope = "string", push = "raw-interpolated", carry = "$2" },
+  { match = '"{3,}', scope = "string", push = "raw", carry = "$0" },
+  { match = '(?:\$@|@\$)"', scope = "string", push = "verbatim-interpolated" },
+  { match = '\$"', scope = "string", push = "interpolated" },
+  { match = '@"', scope = "string", push = "verbatim" },
+  { match = '"', scope = "string", push = "string" },
+  { match = '\x27', scope = "string", push = "char" },
+]
+
+[contexts.raw]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }]
+
+[contexts.raw-interpolated]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }, { match = '\{\{?', scope = "string-interpolation", push = "interpolation" }]
+
+[contexts.verbatim]
+scope = "string"
+rules = [{ match = '""', scope = "string-escape" }, { match = '"', scope = "string", pop = true }]
+
+[contexts.verbatim-interpolated]
+scope = "string"
+rules = [
+  { match = '""|\{\{|\}\}', scope = "string-escape" },
+  { match = '"', scope = "string", pop = true },
+  { match = '\{', scope = "string-interpolation", push = "interpolation" },
+]
+
+[contexts.interpolated]
+scope = "string"
+eol = "close"
+rules = [
+  { match = '"', scope = "string", pop = true },
+  { match = '@{escape}|\{\{|\}\}', scope = "string-escape" },
+  { match = '\{', scope = "string-interpolation", push = "interpolation" },
+]
+
+[contexts.interpolation]
+rules = [
+  { match = '\}\}?', scope = "string-interpolation", pop = true },
+  { match = ':[^{}"]*', followed_by = '\}', not_followed_by = ':', scope = "string-escape" },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { include = "base" },
+  { include = "words" },
+  { include = "names" },
+]

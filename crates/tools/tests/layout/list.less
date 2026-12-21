@@ -1,0 +1,10 @@
+@import (reference) "foo";
+@w:10px;@h:@w+10;
+.m(@a;@b:2){width:@a}
+.n when (iscolor(@c)){color:black}
+#a{.m(1px;2px);.n();width:~"calc(100% - @{w})";&:extend(.x all);
+// c
+.b;.c !important;@media (min-width:768px){float:left}
+@r:{a:b};@r();color:fade(@black,10%);filter:~"ms:alwaysHasItsOwnSyntax.For.Stuff()"}
+.@{name}-x{a:b}
+.guard when (@mode=huge){width:100%}

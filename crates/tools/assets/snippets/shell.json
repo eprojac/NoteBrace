@@ -1,0 +1,40 @@
+{
+  "language": "shell",
+  "snippets": [
+    {
+      "trigger": "sh",
+      "label": "Start of a script that stops at the first error",
+      "body": "#!/usr/bin/env bash\nset -euo pipefail\n\n${1}"
+    },
+    {
+      "trigger": "if",
+      "label": "If",
+      "body": "if [[ ${1:-n \"\\$value\"} ]]; then\n\t${2:$TM_SELECTED_TEXT}\nfi"
+    },
+    {
+      "trigger": "for",
+      "label": "Loop over files",
+      "body": "for ${1:file} in ${2:*.txt}; do\n\t${3:echo \"\\$$1\"}\ndone"
+    },
+    {
+      "trigger": "fn",
+      "label": "Function",
+      "body": "${1:name}() {\n\tlocal ${2:value}=\"\\$1\"\n\t${3:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "case",
+      "label": "Choose by value",
+      "body": "case \"\\$${1:value}\" in\n\t${2:start})\n\t\t${3}\n\t\t;;\n\t*)\n\t\techo \"Unknown: \\$$1\" >&2\n\t\texit 1\n\t\t;;\nesac"
+    },
+    {
+      "trigger": "read",
+      "label": "Read a file line by line",
+      "body": "while IFS= read -r ${1:line}; do\n\t${2:echo \"\\$$1\"}\ndone < \"${3:file.txt}\""
+    },
+    {
+      "trigger": "tmp",
+      "label": "Temporary folder that is removed at the end",
+      "body": "${1:work}=\"\\$(mktemp -d)\"\ntrap 'rm -rf \"\\$$1\"' EXIT"
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+// The colour schemes that come with NoteBrace. Each starts from twelve colours; the editor works out
+// the rest and nudges a colour where it would be hard to read. A scheme file of your own holds one
+// such { } group; put it into the folder "schemes" of your settings folder.
+[
+  {
+    "type": "notebrace-scheme",
+    "id": "clay-dark", "name": "Clay Dark", "kind": "dark",
+    "about": "Warm charcoal, ivory text and clay orange. The default in dark mode.",
+    "colors": {
+      "bg": "#262624", "fg": "#f0eee6", "chrome": "#1f1e1d", "accent": "#d97757",
+      "comment": "#918f86", "string": "#b9c58f", "keyword": "#e58e6f", "func": "#8fbbe0",
+      "type": "#e2bd85", "number": "#dc97b0", "tag": "#a8cabd", "selection": "#50392f"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "clay-light", "name": "Clay Light", "kind": "light",
+    "about": "Ivory paper, dark ink and clay orange. The default in light mode.",
+    "colors": {
+      "bg": "#faf9f5", "fg": "#262624", "chrome": "#f0eee6", "accent": "#bb5836",
+      "comment": "#87867f", "string": "#5a6f35", "keyword": "#b24a28", "func": "#2c67a3",
+      "type": "#8a6010", "number": "#a03c66", "tag": "#2d7066", "selection": "#f2d9cc"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "key-lime-dark", "name": "Key Lime Dark", "kind": "dark",
+    "about": "Lime on dark moss.",
+    "colors": {
+      "bg": "#1b2118", "fg": "#e4e9da", "chrome": "#141911", "accent": "#a6d93a",
+      "comment": "#75806a", "string": "#e5c76b", "keyword": "#8fd14f", "func": "#6fcfb0",
+      "type": "#f0a35e", "number": "#e58fb0", "tag": "#b4e06a", "selection": "#3b4f24"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "key-lime-light", "name": "Key Lime Light", "kind": "light",
+    "about": "Pale paper and green ink for bright rooms.",
+    "colors": {
+      "bg": "#fafbf4", "fg": "#23291b", "chrome": "#eef1e2", "accent": "#5f9412",
+      "comment": "#8b9479", "string": "#9a6a00", "keyword": "#3f7d0c", "func": "#0f7a66",
+      "type": "#b4521a", "number": "#b02f66", "tag": "#4c7f10", "selection": "#d9ecb0"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "harbor-night", "name": "Harbor Night", "kind": "dark",
+    "about": "Deep navy with cool blue, soft green and gold.",
+    "colors": {
+      "bg": "#131c2b", "fg": "#d7e1f0", "chrome": "#0d1420", "accent": "#5aa0ff",
+      "comment": "#647691", "string": "#a8d08d", "keyword": "#7ab0ff", "func": "#79dbe6",
+      "type": "#f2c879", "number": "#f29e8e", "tag": "#8fc1ff", "selection": "#274468"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "blood-orange", "name": "Blood Orange", "kind": "dark",
+    "about": "Warm charcoal and red citrus.",
+    "colors": {
+      "bg": "#251a18", "fg": "#f1e1da", "chrome": "#1b1210", "accent": "#ff7a5c",
+      "comment": "#8f7670", "string": "#f3c06b", "keyword": "#ff8a70", "func": "#ffc3a0",
+      "type": "#e8d27a", "number": "#f08bb4", "tag": "#ff9d7d", "selection": "#5a2f26"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "fig-violet", "name": "Fig Violet", "kind": "dark",
+    "about": "Dusk purple with pinks and soft gold.",
+    "colors": {
+      "bg": "#1f1930", "fg": "#e6def5", "chrome": "#171226", "accent": "#a98bff",
+      "comment": "#7a6f98", "string": "#f0c987", "keyword": "#b99cff", "func": "#8fd8f0",
+      "type": "#f59fc0", "number": "#ffb27a", "tag": "#c7afff", "selection": "#43356b"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "honey-pot", "name": "Honey Pot", "kind": "dark",
+    "about": "Brown sugar and amber.",
+    "colors": {
+      "bg": "#231d10", "fg": "#f0e6cf", "chrome": "#1a150a", "accent": "#f5b63a",
+      "comment": "#8d8163", "string": "#c3d37a", "keyword": "#f8bd4f", "func": "#f5e08a",
+      "type": "#f09766", "number": "#e9a0a0", "tag": "#ffd07a", "selection": "#574417"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "raspberry-light", "name": "Raspberry Light", "kind": "light",
+    "about": "White page, pink and berry ink.",
+    "colors": {
+      "bg": "#fffafa", "fg": "#33202a", "chrome": "#f8ebee", "accent": "#c81e4f",
+      "comment": "#a3909a", "string": "#7a6a00", "keyword": "#c01c4c", "func": "#7a3fb0",
+      "type": "#b05a12", "number": "#0c7a70", "tag": "#a51843", "selection": "#ffd7e0"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "dragonfruit", "name": "Dragonfruit", "kind": "dark",
+    "about": "Near-black, hot pink and sea green.",
+    "colors": {
+      "bg": "#211522", "fg": "#f3e2ef", "chrome": "#180e19", "accent": "#ff6db8",
+      "comment": "#8c7089", "string": "#9fe0b0", "keyword": "#ff85c4", "func": "#8fe3e0",
+      "type": "#ffd08a", "number": "#c6a0ff", "tag": "#ff9ed0", "selection": "#5b2850"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "lemon-grove", "name": "Lemon Grove", "kind": "dark",
+    "about": "Olive and bright yellow.",
+    "colors": {
+      "bg": "#1f2012", "fg": "#ecebd2", "chrome": "#16170b", "accent": "#e2d43a",
+      "comment": "#83845f", "string": "#a9d87c", "keyword": "#e8dc55", "func": "#8fd8c0",
+      "type": "#f5aa5e", "number": "#f08f8f", "tag": "#d9e36a", "selection": "#4b4a18"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "blue-paper", "name": "Blue Paper", "kind": "light",
+    "about": "Drafting-table blues on white.",
+    "colors": {
+      "bg": "#f7f9ff", "fg": "#1d2540", "chrome": "#e8edfb", "accent": "#3154d6",
+      "comment": "#8690ae", "string": "#2f7a3d", "keyword": "#2d4fd0", "func": "#0f7490",
+      "type": "#a85a08", "number": "#a92d7c", "tag": "#3f5fd8", "selection": "#cfdafd"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "mint-leaf", "name": "Mint Leaf", "kind": "dark",
+    "about": "Cool green glass.",
+    "colors": {
+      "bg": "#10211d", "fg": "#d8efe6", "chrome": "#0b1815", "accent": "#34e0a6",
+      "comment": "#5f8478", "string": "#f2d584", "keyword": "#54e5b4", "func": "#8fd4ff",
+      "type": "#f5a987", "number": "#e6a0d0", "tag": "#7eeac5", "selection": "#1d5344"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "cinnamon", "name": "Cinnamon", "kind": "dark",
+    "about": "Baked earth tones and a soft cream.",
+    "colors": {
+      "bg": "#261c15", "fg": "#efe0d2", "chrome": "#1c140e", "accent": "#e58a4a",
+      "comment": "#8f7a68", "string": "#d8c27a", "keyword": "#ee9a5d", "func": "#f5cfa0",
+      "type": "#b9cf8d", "number": "#e8989a", "tag": "#f2ae7c", "selection": "#593822"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "deep-teal", "name": "Deep Teal", "kind": "dark",
+    "about": "Quiet sea colors with sand and coral.",
+    "colors": {
+      "bg": "#10262b", "fg": "#d6eaec", "chrome": "#0a1b1f", "accent": "#3fc3d6",
+      "comment": "#5f868d", "string": "#e9cf8e", "keyword": "#5bd0e0", "func": "#9fe3b4",
+      "type": "#f5a77a", "number": "#d8a8e8", "tag": "#86dfea", "selection": "#1c4f5a"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "papaya-light", "name": "Papaya Light", "kind": "light",
+    "about": "Cream page, orange and leaf-green ink.",
+    "colors": {
+      "bg": "#fffaf2", "fg": "#33261a", "chrome": "#f8eedf", "accent": "#cc5410",
+      "comment": "#a39480", "string": "#4d7a1a", "keyword": "#c24d0c", "func": "#0f7a78",
+      "type": "#8a5a00", "number": "#a8327a", "tag": "#b5500f", "selection": "#ffe0bd"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "forest-floor", "name": "Forest Floor", "kind": "dark",
+    "about": "Moss, bark and a little late afternoon light.",
+    "colors": {
+      "bg": "#18211a", "fg": "#dde8dc", "chrome": "#111812", "accent": "#4fc57c",
+      "comment": "#6b8070", "string": "#dfc784", "keyword": "#6dd394", "func": "#a9d8e8",
+      "type": "#eba66f", "number": "#d79fc6", "tag": "#8ddfa9", "selection": "#27492f"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "midnight-contrast", "name": "Midnight Contrast", "kind": "dark", "contrast": "high",
+    "about": "Black ground and clear, bright colours for the strongest contrast.",
+    "colors": {
+      "bg": "#000000", "fg": "#ffffff", "chrome": "#0c0c0c", "accent": "#c6f24e",
+      "comment": "#b8bfb2", "string": "#ffd97a", "keyword": "#8fd0ff", "func": "#7df0c4",
+      "type": "#ffb37a", "number": "#ffa6d2", "tag": "#b9e6ff", "selection": "#1f4a8a"
+    }
+  },
+  {
+    "type": "notebrace-scheme",
+    "id": "daylight-contrast", "name": "Daylight Contrast", "kind": "light", "contrast": "high",
+    "about": "White ground and deep colours for the strongest contrast.",
+    "colors": {
+      "bg": "#ffffff", "fg": "#000000", "chrome": "#f1f2ee", "accent": "#2f5600",
+      "comment": "#4d524a", "string": "#6b3d00", "keyword": "#00358f", "func": "#00514a",
+      "type": "#7c2400", "number": "#7d0058", "tag": "#1d4780", "selection": "#b9d8ff"
+    }
+  }
+]

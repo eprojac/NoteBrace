@@ -1,0 +1,70 @@
+name: Something does not work
+description: NoteBrace does something wrong, or not at all
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If it lets somebody read, change or run what they should not, do not write it here: SECURITY.md says
+        how to report it in private.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you see, and what you expected instead. A picture helps when it is about looks.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: Step by step from an empty window. A small file that shows it helps.
+      placeholder: |
+        1. Open a file with ...
+        2. Press ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of NoteBrace
+      description: "`notebrace --version` prints it, and so does About NoteBrace in the menu. For a build of your own, the commit."
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - macOS
+        - Linux with Wayland
+        - Linux with X11
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: Version of the system
+      placeholder: macOS 15.6 on an M1, Ubuntu 24.04 with GNOME, Windows 11 24H2
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Settings and log
+      description: |
+        Settings of your own that may have to do with it, and what the newest file in the folder `Logs` says.
+        `Logs` is beside the folder `User`, which Settings > Open Settings Folder shows. Paths in a log can
+        hold your name: look it over before you send it.
+      render: text
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Before you send it
+      options:
+        - label: I looked for it among the reports there are.
+          required: true
+        - label: Nothing in it is private, neither in the text nor in the pictures.
+          required: true

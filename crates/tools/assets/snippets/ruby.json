@@ -1,0 +1,30 @@
+{
+  "language": "ruby",
+  "snippets": [
+    {
+      "trigger": "def",
+      "label": "Method",
+      "body": "def ${1:name}${2:(${3:args})}\n\t${4:$TM_SELECTED_TEXT}\nend"
+    },
+    {
+      "trigger": "cls",
+      "label": "Class",
+      "body": "class ${1:Name}\n\tdef initialize(${2:value})\n\t\t@$2 = $2\n\tend\nend"
+    },
+    {
+      "trigger": "each",
+      "label": "Loop over a list",
+      "body": "${1:items}.each do |${2:item}|\n\t${3:$TM_SELECTED_TEXT}\nend"
+    },
+    {
+      "trigger": "beg",
+      "label": "Rescue an error",
+      "body": "begin\n\t${1:$TM_SELECTED_TEXT}\nrescue ${2:StandardError} => error\n\t${3:raise}\nend"
+    },
+    {
+      "trigger": "it",
+      "label": "Example in a spec",
+      "body": "it \"${1:does something}\" do\n\texpect(${2:actual}).to eq(${3:expected})\nend"
+    }
+  ]
+}

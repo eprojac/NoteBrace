@@ -1,0 +1,338 @@
+name = "C"
+extensions = ["c", "idc", "pc"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+
+#---
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*'
+escape = '\\(?:x[0-9A-Fa-f]+|[0-7]{1,3}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)'
+format = '%[-+#0]*(?:\*|[0-9]+)?(?:\.(?:\*|[0-9]+))?(?:hh|ll|[hljztLq])?[diouxXeEfFgGaAcspn%@]'
+number = '0[xX][0-9A-Fa-f\x27]*(?:\.[0-9A-Fa-f\x27]*)?(?:[pP][+-]?[0-9]+)?[uUlLfFzZ]*|(?:0[bB][01\x27]+|[0-9][0-9\x27]*\.?[0-9\x27]*(?:[eE][+-]?[0-9]+)?|\.[0-9][0-9\x27]*(?:[eE][+-]?[0-9]+)?)[A-Za-z0-9_]*'
+to_semicolon = '\s*\(.*;\s*(?:/[/*].*)?$'
+line_if = '#\s*(?:if|ifdef|ifndef)\b'
+
+[lists]
+control = "if else for while do switch case default break continue return"
+goto = "goto"
+storage = "auto register static extern inline _Thread_local thread_local"
+modifier = "const volatile restrict _Atomic _Noreturn __inline __inline__ __restrict __extension__"
+attribute = "__attribute__ __declspec _Alignas alignas __asm__ __asm asm __volatile__"
+operator = "sizeof _Alignof alignof typeof __typeof__ _Generic _Static_assert static_assert offsetof"
+typedef = "typedef"
+struct = "struct union"
+enum = "enum"
+extern = "extern"
+constant = "NULL true false nullptr __FILE__ __LINE__ __func__ __VA_ARGS__"
+builtin = "void char short int long float double signed unsigned bool _Bool _Complex _Imaginary _BitInt FILE"
+common = "printf fprintf sprintf snprintf scanf malloc calloc realloc free memcpy memset memcmp strlen strcmp strcpy strcat strdup fopen fclose fread fwrite exit assert main size_t ssize_t ptrdiff_t int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t"
+
+[contexts.main]
+rules = [
+  { include = "base" },
+  { words = "extern", followed_by = '\s*"', scope = "storage-modifier", push = "extern-head" },
+  { words = "typedef", scope = "storage", push = "typedef" },
+  { include = "words" },
+  { include = "scope-names" },
+  { match = '=', not_followed_by = '=', scope = "operator", push = "initializer" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { match = '\(', scope = "bracket", push = "params" },
+  { include = "names" },
+]
+
+# At file scope a name before a parenthesis is a function being declared.
+[contexts.scope-names]
+rules = [
+  { ident = "constant", next = "(", scope = "macro" },
+  { ident = "any", followed_by = '@{to_semicolon}', scope = "function-def", symbol = "declaration" },
+  { ident = "any", next = "(", scope = "function-def", symbol = "function" },
+]
+
+[contexts.base]
+rules = [{ include = "comments" }, { include = "preprocessor" }, { include = "strings" }, { match = '@{number}', scope = "number" }]
+
+[contexts.words]
+rules = [
+  { words = "struct", scope = "storage", push = "struct-name" },
+  { words = "enum", scope = "storage", push = "enum-name" },
+  { words = "goto", scope = "keyword-control", push = "goto-label" },
+  { words = "control", scope = "keyword-control" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "attribute", scope = "storage-modifier", push = "attribute-head" },
+  { words = ["storage", "modifier"], scope = "storage-modifier" },
+  { words = "constant", scope = "constant" },
+  { words = "builtin", scope = "type" },
+]
+
+[contexts.names]
+rules = [
+  { ident = "any", after = [".", "->"], not_after = "..", next = "(", scope = "function" },
+  { ident = "any", after = [".", "->"], not_after = "..", scope = "property" },
+  { ident = "constant", next = "(", scope = "macro" },
+  { ident = "any", next = "(", scope = "function" },
+  { ident = "constant", scope = "constant" },
+  { ident = "posix-type", scope = "type" },
+  { ident = "type", scope = "type" },
+  { chars = "{}[]()", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>?~", scope = "operator" },
+  { chars = ".,;:", scope = "punctuation" },
+]
+
+[contexts.block]
+rules = [
+  { match = '\}', scope = "bracket", pop = true },
+  { match = '\{', scope = "bracket", push = "block" },
+  { include = "base" },
+  { words = "control", scope = "keyword-control" },
+  { ident = "any", at_line_start = true, followed_by = '\s*:(?:[^:]|$)', scope = "label" },
+  { include = "words" },
+  { include = "names" },
+]
+
+[contexts.goto-label]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "label", pop = true }]
+
+[contexts.extern-head]
+otherwise = "pop"
+rules = [{ include = "strings" }, { match = '\{', scope = "bracket", set = "declarations" }]
+
+[contexts.declarations]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "main" }]
+
+[contexts.attribute-head]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "parens" }]
+
+[contexts.parens]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { include = "base" },
+  { include = "words" },
+  { include = "names" },
+]
+
+[contexts.params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '(\()(\s*[*^]\s*)(@{ident})(\s*)(\))', next = "(", captures = { 1 = "bracket", 2 = "operator", 3 = "variable-parameter", 5 = "bracket" } },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { include = "base" },
+  { include = "words" },
+  { ident = "posix-type", scope = "type" },
+  { ident = "any", after = [" ", "*", "&"], next = [",", ")", "[", "=", "$"], not_next = "==", scope = "variable-parameter" },
+  { include = "names" },
+]
+
+# Macros may stand in for the semicolon: what follows `}` or starts a line at its very beginning is new.
+[contexts.initializer]
+rules = [
+  { match = '[;}]', peek = true, pop = true },
+  { ident = "any", after = ["}", "} "], peek = true, pop = true },
+  { match = '^@{ident}', peek = true, pop = true },
+  { match = '\{', scope = "bracket", push = "block" },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { include = "base" },
+  { include = "words" },
+  { include = "names" },
+]
+
+[contexts.typedef]
+rules = [
+  { match = ';', scope = "punctuation", pop = true },
+  { match = '(\(\s*[*^]\s*)(@{ident})(\s*\))', captures = { 1 = "operator", 2 = "type-def", 3 = "bracket" }, symbol = { 2 = "type" } },
+  { include = "base" },
+  { include = "words" },
+  { ident = "any", next = [";", "[", ","], scope = "type-def", symbol = "type" },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { match = '<', scope = "operator", push = "typedef-args" },
+  { include = "names" },
+]
+
+[contexts.typedef-args]
+rules = [
+  { match = '>', scope = "operator", pop = true },
+  { match = '<', scope = "operator", push = "typedef-args" },
+  { match = ';', peek = true, pop = true },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { include = "base" },
+  { include = "words" },
+  { include = "names" },
+]
+
+[contexts.struct-name]
+otherwise = "pop"
+rules = [
+  { include = "comments" },
+  { words = "attribute", scope = "storage-modifier", push = "attribute-head" },
+  { match = '\{', scope = "bracket", set = "struct-body" },
+  { ident = "any", next = ["{", "$"], scope = "type-def", symbol = "type", set = "struct-head" },
+  { ident = "any", scope = "type", pop = true },
+]
+
+[contexts.struct-head]
+otherwise = "pop"
+rules = [{ include = "comments" }, { match = '\{', scope = "bracket", set = "struct-body" }]
+
+[contexts.struct-body]
+rules = [
+  { match = '\}', scope = "bracket", pop = true },
+  { include = "base" },
+  { include = "words" },
+  { match = '(\()(\s*[*^]\s*)(@{ident})(\s*)(\))', captures = { 1 = "bracket", 2 = "operator", 3 = "property", 5 = "bracket" } },
+  { match = '\(', scope = "bracket", push = "params" },
+  { match = '=', scope = "operator", push = "initializer" },
+  { include = "members" },
+  { include = "names" },
+]
+
+[contexts.members]
+rules = [{ ident = "any", after = [" ", "*", "&", "\t"], next = [";", ",", "[", "=", ":"], not_next = "::", scope = "property" }]
+
+[contexts.enum-name]
+otherwise = "pop"
+rules = [
+  { include = "comments" },
+  { match = '\{', scope = "bracket", set = "enum-body" },
+  { ident = "any", next = ["{", "$", ":"], not_next = "::", scope = "type-def", symbol = "type", set = "enum-head" },
+  { ident = "any", scope = "type", pop = true },
+]
+
+[contexts.enum-head]
+otherwise = "pop"
+rules = [
+  { include = "comments" },
+  { match = '\{', scope = "bracket", set = "enum-body" },
+  { chars = ":", scope = "punctuation" },
+  { words = "builtin", scope = "type" },
+  { ident = "any", scope = "type" },
+]
+
+[contexts.enum-body]
+rules = [
+  { match = '\}', scope = "bracket", pop = true },
+  { include = "base" },
+  { match = '=', scope = "operator", push = "enum-value" },
+  { ident = "any", scope = "constant" },
+  { chars = ",", scope = "punctuation" },
+]
+
+[contexts.enum-value]
+rules = [
+  { match = '[,}]', peek = true, pop = true },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { include = "base" },
+  { include = "words" },
+  { include = "names" },
+]
+
+[contexts.comments]
+rules = [
+  { match = '//[/!]', not_followed_by = '/', scope = "doc-comment", push = "line-doc" },
+  { match = '//', scope = "comment", push = "line-comment" },
+  { match = '/\*[*!]', not_followed_by = '[*/]', scope = "doc-comment", push = "block-doc" },
+  { match = '/\*', scope = "comment", push = "block-comment" },
+]
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close-unless-escaped"
+
+[contexts.line-doc]
+scope = "doc-comment"
+eol = "close-unless-escaped"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '\*/', scope = "comment", pop = true }]
+
+[contexts.block-doc]
+scope = "doc-comment"
+rules = [{ match = '\*/', scope = "doc-comment", pop = true }]
+
+[contexts.strings]
+rules = [
+  { match = '(?:L|u8|u|U)?"', scope = "string", push = "string" },
+  { match = '(?:L|u8|u|U)?\x27', scope = "string", push = "char" },
+]
+
+[contexts.string]
+scope = "string"
+eol = "close-unless-escaped"
+rules = [
+  { match = '"', scope = "string", pop = true },
+  { match = '@{escape}|\\$', scope = "string-escape" },
+  { match = '@{format}', scope = "string-escape" },
+]
+
+[contexts.char]
+scope = "string"
+eol = "close-unless-escaped"
+rules = [{ match = '\x27', scope = "string", pop = true }, { match = '@{escape}|\\$', scope = "string-escape" }]
+
+[contexts.preprocessor]
+rules = [
+  { match = '#\s*if\s+0\b', followed_by = '\s*(?://.*|/\*(?:[^*]|\*[^/])*\*/\s*)?$', at_line_start = true, scope = "keyword-control", push = ["disabled", "preprocessor-line"], branch = "open" },
+  { match = '(#\s*define)\s+(@{ident})(\()', at_line_start = true, captures = { 1 = "keyword-control", 2 = "macro", 3 = "bracket" }, symbol = { 2 = "macro" }, push = ["preprocessor-line", "macro-params"] },
+  { match = '(#\s*define)\s+(@{ident})', at_line_start = true, captures = { 1 = "keyword-control", 2 = "macro" }, symbol = { 2 = "macro" }, push = "preprocessor-line" },
+  { match = '#\s*(?:include|include_next|import|embed)\b', at_line_start = true, scope = "keyword-control", push = "include" },
+  { match = '#\s*(?:error|warning)\b', at_line_start = true, scope = "keyword-control", push = "preprocessor-message" },
+  { match = '#\s*(?:pragma|line|region|endregion)\b', at_line_start = true, scope = "keyword-control", push = "pragma" },
+  { match = '#\s*(?:if|ifdef|ifndef)\b', at_line_start = true, scope = "keyword-control", push = "preprocessor-line", branch = "open" },
+  { match = '#\s*(?:elif|elifdef|elifndef|else)\b', at_line_start = true, scope = "keyword-control", push = "preprocessor-line", branch = "next" },
+  { match = '#\s*endif\b', at_line_start = true, scope = "keyword-control", push = "preprocessor-line", branch = "close" },
+  { match = '#\s*undef\b', at_line_start = true, scope = "keyword-control", push = "preprocessor-line" },
+]
+
+[contexts.preprocessor-line]
+eol = "close-unless-escaped"
+rules = [
+  { match = 'defined\b', scope = "keyword-operator" },
+  { match = '##?', scope = "operator" },
+  { match = '\\$', scope = "punctuation" },
+  { include = "comments" },
+  { include = "strings" },
+  { match = '@{number}', scope = "number" },
+  { include = "words" },
+  { include = "names" },
+]
+
+[contexts.macro-params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { ident = "any", scope = "variable-parameter" },
+  { match = '\.\.\.', scope = "operator" },
+  { chars = ",", scope = "punctuation" },
+]
+
+[contexts.include]
+eol = "close-unless-escaped"
+rules = [{ include = "comments" }, { match = '<[^>]*>', scope = "string" }, { include = "strings" }, { ident = "any", scope = "macro" }]
+
+[contexts.preprocessor-message]
+scope = "string"
+eol = "close-unless-escaped"
+
+[contexts.pragma]
+scope = "attribute"
+eol = "close-unless-escaped"
+rules = [{ include = "comments" }, { include = "strings" }]
+
+# Between `#if 0` and its `#else` or `#endif`.
+[contexts.disabled]
+scope = "comment"
+rules = [
+  { match = '#\s*(?:else|elif|elifdef|elifndef|endif)\b', at_line_start = true, peek = true, pop = true },
+  { match = '@{line_if}', at_line_start = true, push = "disabled-inside" },
+]
+
+[contexts.disabled-inside]
+scope = "comment"
+rules = [{ match = '@{line_if}', at_line_start = true, push = "disabled-inside" }, { match = '#\s*endif\b', at_line_start = true, pop = true }]

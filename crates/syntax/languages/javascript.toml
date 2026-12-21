@@ -1,0 +1,300 @@
+name = "JavaScript"
+aliases = ["node", "ecmascript", "js"]
+extensions = ["js", "mjs", "cjs", "es6"]
+file_names = ["Jakefile"]
+interpreters = ["node", "nodejs", "deno", "bun"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+
+#---
+word_start = "$"
+word_continue = "$"
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '[A-Za-z_$\x80-\xff][A-Za-z0-9_$\x80-\xff]*'
+escape = '\\(?:x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|u\{[0-9A-Fa-f]+\}|[0-7]{1,3}|.)'
+parens = '\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)'
+returns = '(?:\s*:[^=(){};]*)?'
+arrow = '(?:async\s+)?(?:@{parens}@{returns}|@{ident})\s*=>'
+regex_part = '(?:[^/\\\[]|\\.|\[(?:[^\]\\]|\\.)*\])'
+
+[lists]
+condition = "if while with"
+switch = "switch"
+control = "if else for while do switch case default break continue return throw try catch finally await yield with"
+keyword = "import export debugger"
+operator = "new delete typeof void in instanceof"
+storage = "var let const"
+function = "function"
+class = "class"
+extends = "extends"
+language = "this super arguments"
+constant = "true false null undefined NaN Infinity"
+class_modifier = "static get set async accessor"
+contextual = "as of"
+from = "from"
+async = "async"
+accessor = "get set"
+default = "default"
+common = "Object Array String Number Boolean Symbol Map Set WeakMap WeakSet Promise Date Math JSON RegExp Error TypeError RangeError Function Proxy Reflect BigInt Intl console window document process module exports require globalThis log error warn parseInt parseFloat isNaN isFinite setTimeout setInterval clearTimeout clearInterval fetch main"
+
+[contexts.main]
+rules = [
+  { include = "comments" },
+  { include = "strings" },
+  { match = '^#!.*', scope = "comment" },
+  { match = '0[xX][0-9A-Fa-f_]+n?|0[bB][01_]+n?|0[oO][0-7_]+n?|[0-9][0-9_]*(?:\.[0-9_]+|\.)?(?:[eE][+-]?[0-9_]+)?n?|\.[0-9][0-9_]*(?:[eE][+-]?[0-9_]+)?', scope = "number", value = true },
+  { match = '/', after_value = false, after = ["= ", "=", "(", ", ", ",", ": ", "return ", "default ", "&& ", "|| ", "=> ", "[", "!", "? "], not_followed_by = '[*/]', scope = "string-regex", push = "regex" },
+  { match = '/', after_value = false, not_followed_by = '[*/]', followed_by = '@{regex_part}+/', scope = "string-regex", push = "regex" },
+  { match = '@@{ident}(?:\.@{ident})*', scope = "attribute" },
+  { match = '#@{ident}', next = "(", scope = "function", value = true },
+  { match = '#@{ident}', scope = "property", value = true },
+
+  { ident = "any", after = ".", not_after = ["...", "module."], followed_by = '\s*=\s*(?:(?:async\s+)?function\b|@{arrow})', scope = "function-def", symbol = "function", value = true },
+  { ident = "any", after = ".", not_after = "...", next = "(", scope = "function", value = true },
+  { ident = "any", after = ".", not_after = "...", scope = "property", value = true },
+  { words = "default", followed_by = '\s*:(?:\s*(?:\{\s*)?(?:$|/[/*])|[^,]*;)', scope = "keyword-control" },
+  { words = "default", next = ":", scope = "property" },
+  { ident = "any", followed_by = '\s*[=:]\s*(?:(?:async\s+)?function\b|@{arrow})|\s*=\s*(?:async\s*\(|\(\{)[^()]*$', scope = "function-def", symbol = "function", value = true },
+  { include = "definitions" },
+  { words = "async", followed_by = '\s*(?:function\b|[(<]|@{ident}\s*=>|\*?\s*#?@{ident}\s*\()', scope = "storage-modifier" },
+  { words = "accessor", followed_by = '\s+(?:@{ident}|"[^"]*"|\x27[^\x27]*\x27|\[[^\]]*\])\s*\(', scope = "storage-modifier" },
+  { ident = "any", followed_by = '\s*:\s*(?:for|while|do|switch)\b', scope = "label" },
+  { ident = "any", not_after = ["? ", "?", "case "], next = ":", not_next = "::", scope = "property" },
+  { words = "condition", next = "(", scope = "keyword-control", push = "condition" },
+  { words = "switch", next = "(", scope = "keyword-control", push = ["switch", "condition"] },
+  { words = "control", scope = "keyword-control" },
+  { words = "keyword", scope = "keyword" },
+  { words = "from", followed_by = '\s*["\x27]', scope = "keyword" },
+  { words = "contextual", followed_by = '\s+[A-Za-z0-9_$\[({"\x27`\x80-\xff]', after_value = true, scope = "keyword-operator" },
+  { words = "contextual", after = ["] ", "} ", "* ", "default "], followed_by = '\s+[A-Za-z0-9_$\[({"\x27`\x80-\xff]', scope = "keyword-operator" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "storage", scope = "storage" },
+  { words = "language", scope = "variable-language", value = true },
+  { words = "constant", scope = "constant", value = true },
+
+  { ident = "any", followed_by = '\s*=>', scope = "variable-parameter" },
+  { ident = "any", followed_by = '\s*@{parens}@{returns}\s*\{', scope = "function-def", symbol = "function", push = "function-head" },
+  { ident = "constant", after = "const ", scope = "constant", symbol = "constant", value = true },
+  { ident = "constant", not_next = "(", scope = "constant", value = true },
+  { ident = "type", scope = "type", value = true },
+  { ident = "any", followed_by = '\s*(?:\(|\?\.\()|`', scope = "function", value = true },
+
+  { include = "arrow-params" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { chars = ")]", scope = "bracket", value = true },
+  { match = '\+\+|--', after_value = true, scope = "operator", value = true },
+  { chars = "([}", scope = "bracket" },
+  { chars = "+-*/%=<>!&|^~?", scope = "operator" },
+  { chars = ".,;:", scope = "punctuation" },
+]
+
+# The brackets after `if` are no value: a regex may follow them, and no division.
+[contexts.condition]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "condition-body" }]
+
+[contexts.condition-body]
+rules = [{ match = '\)', scope = "bracket", pop = true, value = false }, { chars = "([", scope = "bracket", push = "group" }, { include = "main" }]
+
+[contexts.switch]
+otherwise = "pop"
+rules = [{ include = "comments" }, { match = '\{', scope = "bracket", set = "switch-body" }]
+
+[contexts.switch-body]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { words = "default", next = ":", scope = "keyword-control" }, { include = "main" }]
+
+[contexts.arrow-params]
+rules = [{ match = '\(', followed_by = '(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)@{returns}\s*=>', scope = "bracket", push = "params" }]
+
+# Words that open a definition.
+[contexts.definitions]
+rules = [
+  { words = "function", not_next = [":", ","], scope = "storage", push = "function-name" },
+  { words = "class", not_next = [":", ",", "=", ")", "}"], scope = "storage", push = "class-name" },
+]
+
+[contexts.block]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "main" }]
+
+# Brackets in places that end at a bracket, comma or semicolon of their own.
+[contexts.group]
+rules = [
+  { match = '[)\]]', scope = "bracket", pop = true, value = true },
+  { match = '\}', scope = "bracket", pop = true },
+  { include = "arrow-params" },
+  { chars = "([", scope = "bracket", push = "group" },
+  { include = "main" },
+]
+
+[contexts.comments]
+rules = [
+  { match = '//', scope = "comment", push = "line-comment" },
+  { match = '/\*\*', not_followed_by = '/', scope = "doc-comment", push = "doc-comment" },
+  { match = '/\*', scope = "comment", push = "block-comment" },
+]
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '\*/', scope = "comment", pop = true }]
+
+[contexts.doc-comment]
+scope = "doc-comment"
+rules = [{ match = '\*/', scope = "doc-comment", pop = true }]
+
+[contexts.strings]
+rules = [
+  { match = '"', scope = "string", push = "double" },
+  { match = "'", scope = "string", push = "single" },
+  { match = '`', scope = "string", push = "template" },
+]
+
+[contexts.double]
+scope = "string"
+eol = "close-unless-escaped"
+rules = [
+  { match = '"', scope = "string", pop = true, value = true },
+  { match = '@{escape}|\\$', scope = "string-escape" },
+]
+
+[contexts.single]
+scope = "string"
+eol = "close-unless-escaped"
+rules = [
+  { match = "'", scope = "string", pop = true, value = true },
+  { match = '@{escape}|\\$', scope = "string-escape" },
+]
+
+[contexts.template]
+scope = "string"
+rules = [
+  { match = '`', scope = "string", pop = true, value = true },
+  { match = '@{escape}|\\$', scope = "string-escape" },
+  { match = '\$\{', scope = "string-interpolation", push = "template-code" },
+]
+
+[contexts.template-code]
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { include = "main" }]
+
+[contexts.regex]
+scope = "string-regex"
+eol = "close"
+rules = [
+  { match = '/[A-Za-z]*', scope = "string-regex", pop = true, value = true },
+  { match = '\\(?:u[0-9A-Fa-f]{4}|[pP]\{[^}]*\}|k<[^>]*>|.)', scope = "string-escape" },
+  { match = '\[\^?', scope = "string-regex", push = "regex-class" },
+]
+
+[contexts.regex-class]
+scope = "string-regex"
+eol = "close"
+rules = [{ match = '\]', scope = "string-regex", pop = true }, { match = '\\(?:u[0-9A-Fa-f]{4}|[pP]\{[^}]*\}|.)', scope = "string-escape" }]
+
+[contexts.function-name]
+otherwise = "pop"
+rules = [
+  { include = "comments" },
+  { chars = "*", scope = "operator" },
+  { match = '\(', scope = "bracket", set = "params" },
+  { ident = "any", scope = "function-def", symbol = "function", set = "function-head" },
+]
+
+[contexts.function-head]
+otherwise = "pop"
+rules = [{ include = "comments" }, { match = '\(', scope = "bracket", set = "params" }]
+
+[contexts.params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '=', scope = "operator", push = "param-value" },
+  { include = "param-names" },
+]
+
+[contexts.param-names]
+rules = [
+  { include = "comments" },
+  { include = "strings" },
+  { match = '@@{ident}(?:\.@{ident})*', scope = "attribute" },
+  { match = '\.\.\.', scope = "operator" },
+  { ident = "any", next = ":", scope = "property" },
+  { words = "language", scope = "variable-language" },
+  { ident = "any", scope = "variable-parameter" },
+  { chars = "{[(", scope = "bracket", push = "param-pattern" },
+  { chars = ",:;.", scope = "punctuation" },
+]
+
+[contexts.param-pattern]
+rules = [
+  { chars = "}])", scope = "bracket", pop = true },
+  { match = '=', scope = "operator", push = "param-value" },
+  { include = "param-names" },
+]
+
+[contexts.param-value]
+rules = [
+  { match = '[,)\]}]', peek = true, pop = true },
+  { include = "arrow-params" },
+  { chars = "([", scope = "bracket", push = "group" },
+  { include = "main" },
+]
+
+[contexts.class-name]
+otherwise = "class-head"
+rules = [
+  { include = "comments" },
+  { words = "extends", peek = true, set = "class-head" },
+  { ident = "any", scope = "type-def", symbol = "type", set = "class-head" },
+]
+
+[contexts.class-head]
+rules = [
+  { match = '\{', scope = "bracket", set = "class-body" },
+  { match = '[;})]', peek = true, pop = true },
+  { words = "extends", scope = "storage-modifier" },
+  { ident = "any", next = "(", scope = "function" },
+  { chars = "([", scope = "bracket", push = "group" },
+  { include = "main" },
+]
+
+[contexts.class-body]
+rules = [
+  { match = '\}', scope = "bracket", pop = true },
+  { include = "comments" },
+  { include = "class-members" },
+  { match = '@@{ident}(?:\.@{ident})*', scope = "attribute", push = "decorator" },
+  { match = '\(', scope = "bracket", push = "params" },
+  { match = '\[', scope = "bracket", push = "group" },
+  { match = '=', scope = "operator", push = "initializer" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { include = "main" },
+]
+
+[contexts.class-members]
+rules = [
+  { words = "class_modifier", followed_by = '\s+[A-Za-z0-9_$#\[*"\x27\x80-\xff]|\s*\{', scope = "storage-modifier" },
+  { match = '#?@{ident}', followed_by = '\s*\(', scope = "function-def", symbol = "function" },
+  { match = '#?@{ident}', followed_by = '\s*=\s*(?:(?:async\s+)?function\b|@{arrow})', scope = "function-def", symbol = "function" },
+  { match = '#?@{ident}', next = ["=", ";", "$", "}"], scope = "property" },
+]
+
+[contexts.decorator]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "group" }]
+
+# The value of a field: to the semicolon, or to the end of the line if nothing is open.
+[contexts.initializer]
+eol = "pop"
+rules = [
+  { match = ';', scope = "punctuation", pop = true },
+  { match = '\}', peek = true, pop = true },
+  { include = "arrow-params" },
+  { chars = "([", scope = "bracket", push = "group" },
+  { include = "main" },
+]

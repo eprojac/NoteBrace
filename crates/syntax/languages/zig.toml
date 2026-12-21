@@ -1,0 +1,110 @@
+name = "Zig"
+extensions = ["zig", "zon"]
+line_comment = "//"
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 4 }
+
+#---
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '[A-Za-z_][A-Za-z0-9_]*'
+escape = '\\(?:x[0-9A-Fa-f]{2}|u\{[0-9A-Fa-f]+\}|.)'
+
+[lists]
+control = "if else while for switch return break continue defer errdefer try catch orelse suspend resume await nosuspend unreachable"
+keyword = "usingnamespace asm async"
+storage = "var const struct enum union opaque error anyframe threadlocal"
+fn = "fn"
+const = "const"
+test = "test"
+modifier = "pub extern export inline noinline packed comptime volatile align allowzero noalias linksection callconv addrspace"
+operator = "and or"
+constant = "true false null undefined"
+language = "_"
+builtin = "bool void noreturn type anytype anyerror anyopaque comptime_int comptime_float isize usize c_char c_short c_ushort c_int c_uint c_long c_ulong c_longlong c_ulonglong c_longdouble f16 f32 f64 f80 f128"
+common = "std print main init deinit"
+
+[contexts.main]
+rules = [
+  { match = '//[/!]', not_followed_by = '/', scope = "doc-comment", push = "line-doc" },
+  { match = '//', scope = "comment", push = "line-comment" },
+  { match = '\\\\', scope = "string", push = "line-string" },
+  { match = '@"', scope = "string", push = "string" },
+  { match = '"', scope = "string", push = "string" },
+  { match = '\x27(?:(@{escape})|[^\x27\\])[^\x27]{0,7}\x27', scope = "string", captures = { 1 = "string-escape" } },
+  { match = '@@{ident}', scope = "function" },
+  { match = '0x[0-9A-Fa-f_]+(?:\.[0-9A-Fa-f_]+)?(?:[pP][+-]?[0-9_]+)?|0o[0-7_]+|0b[01_]+|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?', scope = "number" },
+  { match = '[iu][0-9]+\b', scope = "type" },
+  { words = "fn", scope = "storage", push = "fn-name" },
+  { words = "test", followed_by = '\s*(?:"|\{|@{ident}\s*\{)', scope = "storage", push = "test-name" },
+  { words = "const", followed_by = '\s+@{ident}\s*=\s*(?:(?:extern|packed)\s+)?(?:struct|enum|union|opaque|error)\b', scope = "storage", push = "type-name" },
+  { words = "control", scope = "keyword-control" },
+  { words = "keyword", scope = "keyword" },
+  { words = "storage", scope = "storage" },
+  { words = "modifier", scope = "storage-modifier" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "constant", scope = "constant" },
+  { words = "builtin", scope = "type" },
+  { ident = "constant", after = "const ", scope = "constant", symbol = "constant" },
+  { ident = "any", followed_by = ':\s*(?:\{|while\b|for\b|switch\b)', scope = "label" },
+  { ident = "any", after = ":", not_after = "::", at_line_start = false, followed_by = '\s*[;({]', scope = "label" },
+  { ident = "constant", scope = "constant" },
+  { ident = "type", scope = "type" },
+  { ident = "any", next = "(", scope = "function" },
+  { ident = "any", after = ".", not_after = "..", scope = "property" },
+  { chars = "{}[]()", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>?~", scope = "operator" },
+  { chars = ".,;:", scope = "punctuation" },
+]
+
+[contexts.line-doc]
+scope = "doc-comment"
+eol = "close"
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+
+[contexts.line-string]
+scope = "string"
+eol = "close"
+
+[contexts.string]
+scope = "string"
+eol = "close"
+rules = [
+  { match = '"', scope = "string", pop = true },
+  { match = '@{escape}', scope = "string-escape" },
+  { match = '\{\{|\}\}', scope = "string-escape" },
+  { match = '\{[^{}"\\]*\}', scope = "string-interpolation" },
+]
+
+[contexts.fn-name]
+otherwise = "pop"
+rules = [
+  { ident = "any", scope = "function-def", symbol = "function", set = "fn-head" },
+  { match = '@"[^"]*"', scope = "function-def", symbol = "function", set = "fn-head" },
+  { match = '\(', scope = "bracket", set = "params" },
+]
+
+[contexts.fn-head]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "params" }]
+
+[contexts.params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '\(', scope = "bracket", push = "params" },
+  { ident = "any", next = ":", scope = "variable-parameter" },
+  { include = "main" },
+]
+
+[contexts.test-name]
+otherwise = "pop"
+rules = [{ match = '"((?:[^"\\]|\\.)*)"', scope = "string", symbol = { 1 = "function" }, pop = true }, { ident = "any", scope = "function-def", symbol = "function", pop = true }]
+
+[contexts.type-name]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "type-def", symbol = "type", pop = true }]

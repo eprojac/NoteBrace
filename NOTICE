@@ -1,0 +1,425 @@
+NoteBrace
+Copyright (c) 2026 the NoteBrace contributors.
+Licensed under the MIT License or the Apache License, Version 2.0, at your option
+(LICENSE-MIT, LICENSE-APACHE).
+
+NoteBrace is an independent work. Apart from the software named below it contains no code, files, icons
+or texts of another program, and it is not made, endorsed or supported by the maker of another editor.
+Names of other products are trademarks of their owners.
+
+The app icon, the picture of the installer and the screenshots in docs/ were made for NoteBrace.
+
+The GitHub icon of the manual (site/make.py) is the brand-github icon of Tabler Icons,
+https://tabler.io/icons, with its numbers rounded:
+
+  Copyright (c) 2020-2026 Paweł Kuna
+  Licensed under the MIT License (LICENSE-MIT has its text).
+
+
+WordCraft
+---------
+
+NoteBrace is built on source code of WordCraft, https://github.com/storytold/wordcraft, which has
+been changed for it:
+
+  Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.
+  Licensed under the MIT License or the Apache License, Version 2.0, at your option.
+
+The command registry, the file writer and the key file of the control channel are adapted from
+WordCraft; the files say so at the place.
+
+The ArtCraft name, wordmark and logos are trademarks of the ArtCraft Team. They are not covered by
+that licence, and NoteBrace uses none of them.
+
+
+Libraries of the same suite
+---------------------------
+
+craft-libs, https://github.com/storytold/craft-libs, revision 823197fcff9ec689f6e09abca9d6976f64f06f84:
+
+  Copyright (c) 2026 ArtCraft Team and the craft-libs contributors.
+  Licensed under the MIT License or the Apache License, Version 2.0, at your option.
+
+egui, the fork at https://github.com/storytold/egui, revision dab3e05b3ee4636814834c5d846e12ebcf133dc6,
+of https://github.com/emilk/egui:
+
+  Copyright (c) 2018-2021 Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
+  Licensed under the MIT License or the Apache License, Version 2.0, at your option.
+
+winit, the fork at https://github.com/storytold/winit, revision 60d49bec0ab21a0f085dd0f89587771d42fdeda4,
+of https://github.com/rust-windowing/winit:
+
+  Licensed under the Apache License, Version 2.0.
+  The fork changes winit 0.30.13; its PATCHES.md lists the changes.
+
+
+Rust packages
+-------------
+
+The other packages the app contains are listed in THIRD-PARTY.md. Their full licence texts are in
+OTHERS.txt beside this file in every build; packaging/licences.py makes it.
+
+option-ext 0.2.0 by Simon Ochsenreither is under the Mozilla Public License 2.0 and is used unchanged.
+Its source code can be had at https://crates.io/crates/option-ext/0.2.0 and
+https://github.com/soc/option-ext. The licence is in OTHERS.txt and at https://mozilla.org/MPL/2.0/.
+
+
+Rust standard library
+---------------------
+
+The programs contain the Rust standard library, https://www.rust-lang.org:
+
+  Copyright (c) The Rust Project Developers (see https://thanks.rust-lang.org)
+  Licensed under the MIT License or the Apache License, Version 2.0, at your option.
+
+Parts of it are Copyright (c) 2014 Alex Crichton and Copyright (c) 2019 The Crossbeam Project
+Developers, under the same licences; Copyright (c) 1991-2024 Unicode, Inc., under the Unicode License
+v3 (text in OTHERS.txt beside this file in every build); and Copyright (c) 2003-2019 University of Illinois at Urbana-Champaign,
+under the Apache License 2.0 with the LLVM exception. Among the packages in it are gimli, Copyright (c)
+2015 The Rust Project Developers, and rustc-demangle, Copyright (c) 2014 Alex Crichton, both under the MIT
+License or the Apache License 2.0. The compiler's own list of them is in RUST-STANDARD-LIBRARY.html beside
+this file in every build.
+
+
+Names of keys and mouse pointers (W3C)
+--------------------------------------
+
+The names of keys in winit (src/keyboard.rs) include material copied from or derived from UI Events
+KeyboardEvent key Values, https://www.w3.org/TR/2017/CR-uievents-key-20170601/, and UI Events
+KeyboardEvent code Values, https://www.w3.org/TR/2017/CR-uievents-code-20170601/. Copyright © 2017
+W3C® (MIT, ERCIM, Keio, Beihang).
+
+The names of the mouse pointers in cursor-icon 1.2.0 (src/lib.rs) include material copied from or
+derived from CSS Basic User Interface Module Level 3, https://www.w3.org/TR/css-ui-3/#cursor.
+Copyright © 2018 W3C® (MIT, ERCIM, Keio, Beihang).
+
+The licence of the W3C for both:
+
+License
+
+By obtaining and/or copying this work, you (the licensee) agree that you have read, understood,
+and will comply with the following terms and conditions.
+
+Permission to copy, modify, and distribute this work, with or without modification, for any
+purpose and without fee or royalty is hereby granted, provided that you include the following on
+ALL copies of the work or portions thereof, including modifications:
+
+- The full text of this NOTICE in a location viewable to users of the redistributed or derivative
+  work.
+- Any pre-existing intellectual property disclaimers, notices, or terms and conditions. If none
+  exist, the W3C Software and Document Short Notice should be included.
+- Notice of any changes or modifications, through a copyright statement on the new code or
+  document such as "This software or document includes material copied from or derived from
+  [title and URI of the W3C document]. Copyright © [YEAR] W3C® (MIT, ERCIM, Keio, Beihang)."
+
+Disclaimers
+
+THIS WORK IS PROVIDED "AS IS," AND COPYRIGHT HOLDERS MAKE NO REPRESENTATIONS OR WARRANTIES,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO, WARRANTIES OF MERCHANTABILITY OR FITNESS FOR
+ANY PARTICULAR PURPOSE OR THAT THE USE OF THE SOFTWARE OR DOCUMENT WILL NOT INFRINGE ANY THIRD
+PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+
+COPYRIGHT HOLDERS WILL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, SPECIAL OR CONSEQUENTIAL DAMAGES
+ARISING OUT OF ANY USE OF THE SOFTWARE OR DOCUMENT.
+
+The name and trademarks of copyright holders may NOT be used in advertising or publicity
+pertaining to the work without specific, written prior permission. Title to copyright in this
+work will at all times remain with copyright holders.
+
+The short notice of winit:
+
+winit: https://github.com/rust-windowing/winit
+
+Copyright © 2021 World Wide Web Consortium, (Massachusetts Institute of Technology, European
+Research Consortium for Informatics and Mathematics, Keio University, Beihang). All Rights
+Reserved. This work is distributed under the W3C® Software License [1] in the hope that it will
+be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.
+
+[1] http://www.w3.org/Consortium/Legal/copyright-software
+
+The short notice of cursor-icon:
+
+winit: https://github.com/rust-windowing/cursor-icon
+
+Copyright © 2023 World Wide Web Consortium, (Massachusetts Institute of
+Technology, European Research Consortium for Informatics and Mathematics,
+Keio University, Beihang). All Rights Reserved. This work is distributed
+under the W3C® Software License [1] in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.
+
+[1] http://www.w3.org/Consortium/Legal/copyright-software
+
+
+AccessKit
+---------
+
+AccessKit, https://github.com/AccessKit/accesskit, makes the window readable for screen readers:
+
+  Copyright (c) The AccessKit contributors.
+  Licensed under the MIT License or the Apache License, Version 2.0, at your option.
+
+Parts of accesskit, accesskit_consumer, accesskit_macos, accesskit_windows and accesskit_atspi_common
+are derived from the accessibility code of Chromium, Copyright 2017, 2018 and 2021 The Chromium
+Authors. Its licence, LICENSE.chromium in the repository of AccessKit:
+
+Copyright 2015 The Chromium Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+English word list
+-----------------
+
+craft-proof contains the words of the Moby Hyphenator II list by Grady Ward, in the public domain
+(Project Gutenberg eBook #3204).
+
+
+Word model
+----------
+
+The search in the settings contains the numbers of a word model, potion-base by the Minish Lab,
+https://huggingface.co/minishlab:
+
+  potion-base-2M, 1.9 MB of numbers and words
+  Copyright (c) 2024 Thomas van Dongen
+  Licensed under the MIT License, whose text is in LICENSE-MIT.
+
+It was distilled from BAAI/bge-base-en-v1.5, https://huggingface.co/BAAI/bge-base-en-v1.5, by the
+Beijing Academy of Artificial Intelligence:
+
+  Copyright (c) 2022 staoxiao
+  Licensed under the MIT License too.
+
+
+Fonts
+-----
+
+Inter 4.001 (assets/fonts/Inter-*.ttf), with some glyphs and the glyph names left out to make the
+files smaller:
+  Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+  SIL Open Font License 1.1, see OFL-Inter.txt beside this file, in the source in assets/fonts.
+
+JetBrains Mono (assets/fonts/JetBrainsMono-Regular.ttf), unchanged:
+  Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+  SIL Open Font License 1.1, see OFL-JetBrainsMono.txt beside this file, in the source in assets/fonts.
+
+egui contains three more fonts. Their notices follow.
+
+
+Hack (Hack-Regular.ttf)
+-----------------------
+
+The work in the Hack project is Copyright 2018 Source Foundry Authors and licensed under the MIT
+License
+
+The work in the DejaVu project was committed to the public domain.
+
+Bitstream Vera Sans Mono Copyright 2003 Bitstream Inc. and licensed under the Bitstream Vera License
+with Reserved Font Names "Bitstream" and "Vera"
+MIT License
+
+Copyright (c) 2018 Source Foundry Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+BITSTREAM VERA LICENSE
+
+Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of
+Bitstream, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of the fonts
+accompanying this license ("Fonts") and associated documentation files (the "Font Software"), to
+reproduce and distribute the Font Software, including without limitation the rights to use, copy,
+merge, publish, distribute, and/or sell copies of the Font Software, and to permit persons to whom
+the Font Software is furnished to do so, subject to the following conditions:
+
+The above copyright and trademark notices and this permission notice shall be included in all copies
+of one or more of the Font Software typefaces.
+
+The Font Software may be modified, altered, or added to, and in particular the designs of glyphs or
+characters in the Fonts may be modified and additional glyphs or characters may be added to the
+Fonts, only if the fonts are renamed to names not containing either the words "Bitstream" or the
+word "Vera".
+
+This License becomes null and void to the extent applicable to Fonts or Font Software that has been
+modified and is distributed under the "Bitstream Vera" names.
+
+The Font Software may be sold as part of a larger software package but no copy of one or more of the
+Font Software typefaces may be sold by itself.
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL BITSTREAM OR THE
+GNOME FOUNDATION BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL,
+SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS
+IN THE FONT SOFTWARE.
+
+Except as contained in this notice, the names of Gnome, the Gnome Foundation, and Bitstream Inc.,
+shall not be used in advertising or otherwise to promote the sale, use or other dealings in this
+Font Software without prior written authorization from the Gnome Foundation or Bitstream Inc.,
+respectively. For further information, contact: fonts at gnome dot org.
+
+
+egui icons (egui-icons.ttf), five signs of emoji-icon-font
+----------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2014 John Slegers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+Ubuntu Light (Ubuntu-Light.ttf)
+-------------------------------
+
+Copyright 2011 Canonical Ltd. Licensed under the Ubuntu Font Licence 1.0.
+
+-------------------------------
+UBUNTU FONT LICENCE Version 1.0
+-------------------------------
+
+PREAMBLE
+This licence allows the licensed fonts to be used, studied, modified and
+redistributed freely. The fonts, including any derivative works, can be
+bundled, embedded, and redistributed provided the terms of this licence
+are met. The fonts and derivatives, however, cannot be released under
+any other licence. The requirement for fonts to remain under this
+licence does not require any document created using the fonts or their
+derivatives to be published under this licence, as long as the primary
+purpose of the document is not to be a vehicle for the distribution of
+the fonts.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this licence and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Original Version" refers to the collection of Font Software components
+as received under this licence.
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to
+a new environment.
+
+"Copyright Holder(s)" refers to all individuals and companies who have a
+copyright ownership of the Font Software.
+
+"Substantially Changed" refers to Modified Versions which can be easily
+identified as dissimilar to the Font Software by users of the Font
+Software comparing the Original Version with the Modified Version.
+
+To "Propagate" a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy. Propagation includes copying,
+distribution (with or without modification and with or without charging
+a redistribution fee), making available to the public, and in some
+countries other activities as well.
+
+PERMISSION & CONDITIONS
+This licence does not grant any rights under trademark law and all such
+rights are reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of the Font Software, to propagate the Font Software, subject to
+the below conditions:
+
+1) Each copy of the Font Software must contain the above copyright
+notice and this licence. These can be included either as stand-alone
+text files, human-readable headers or in the appropriate machine-
+readable metadata fields within text or binary files as long as those
+fields can be easily viewed by the user.
+
+2) The font name complies with the following:
+(a) The Original Version must retain its name, unmodified.
+(b) Modified Versions which are Substantially Changed must be renamed to
+avoid use of the name of the Original Version or similar names entirely.
+(c) Modified Versions which are not Substantially Changed must be
+renamed to both (i) retain the name of the Original Version and (ii) add
+additional naming elements to distinguish the Modified Version from the
+Original Version. The name of such Modified Versions must be the name of
+the Original Version, with "derivative X" where X represents the name of
+the new work, appended to that name.
+
+3) The name(s) of the Copyright Holder(s) and any contributor to the
+Font Software shall not be used to promote, endorse or advertise any
+Modified Version, except (i) as required by this licence, (ii) to
+acknowledge the contribution(s) of the Copyright Holder(s) or (iii) with
+their explicit written permission.
+
+4) The Font Software, modified or unmodified, in part or in whole, must
+be distributed entirely under this licence, and must not be distributed
+under any other licence. The requirement for fonts to remain under this
+licence does not affect any document created using the Font Software,
+except any version of the Font Software extracted from a document
+created using the Font Software may only be distributed under this
+licence.
+
+TERMINATION
+This licence becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
+DEALINGS IN THE FONT SOFTWARE.

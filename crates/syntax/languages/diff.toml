@@ -1,0 +1,34 @@
+name = "Diff"
+aliases = ["patch", "udiff"]
+extensions = ["diff", "patch", "rej"]
+first_line = '^(?:diff --git |--- \S.*|Index: |From [0-9a-f]{40} )'
+
+#---
+symbols = { nesting = "indent" }
+
+[contexts.main]
+rules = [
+  { match = '^diff --git .* b/(.*)$|^diff .*', scope = "heading", symbol = { 1 = "other" } },
+  { match = '^Index: (.*)', scope = "heading", symbol = { 1 = "other" } },
+  { match = '^(?:---|\+\+\+)(?:\s.*)?$', scope = "heading" },
+  { match = '^(@@+ [^@]*@@+)(.*)$', captures = { 1 = "changed", 2 = "function" }, push = "hunk" },
+  { match = '^(?:\*{15}|\*\*\* .*|[0-9]+(?:,[0-9]+)?[acd][0-9]+(?:,[0-9]+)?)\s*$', scope = "changed" },
+  { match = '^(?:index|new file mode|deleted file mode|old mode|new mode|similarity index|dissimilarity index|rename from|rename to|copy from|copy to|Binary files|GIT binary patch)\b.*', scope = "comment" },
+  { include = "changes" },
+]
+
+# In a hunk, `--- x` is a removed line unless it looks like the head of the next file.
+[contexts.hunk]
+rules = [
+  { match = '^(?:---|\+\+\+) (?:"?[abciow]/|/dev/null|[^\t]+\t)', peek = true, pop = true },
+  { match = '^(?:diff |Index: |@@|\*{15})', peek = true, pop = true },
+  { include = "changes" },
+]
+
+[contexts.changes]
+rules = [
+  { match = '^\\ .*', scope = "comment" },
+  { match = '^[+>].*', scope = "inserted" },
+  { match = '^[-<].*', scope = "deleted" },
+  { match = '^!.*', scope = "changed" },
+]

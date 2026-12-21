@@ -1,0 +1,177 @@
+name = "LaTeX"
+aliases = ["tex", "bibtex"]
+extensions = ["tex", "sty", "cls", "latex", "ltx", "dtx", "ins", "tikz", "bib", "bbl"]
+line_comment = "%"
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true, increase = '\\begin\{(?:[^d]|d[^o])[^{}]*\}[^\\]*$', decrease = '^\s*\\end\{' }
+
+#---
+symbols = { nesting = "heading", max_depth = 7 }
+
+[contexts.main]
+rules = [
+  { match = '%', scope = "comment", push = "comment" },
+  { match = '\\[%$&#_{}\\ ,;:!>]', scope = "string-escape" },
+
+  { match = '\\part\*?', followed_by = '\s*[{\[]', scope = "keyword", push = "title-1" },
+  { match = '\\chapter\*?', followed_by = '\s*[{\[]', scope = "keyword", push = "title-2" },
+  { match = '\\section\*?', followed_by = '\s*[{\[]', scope = "keyword", push = "title-3" },
+  { match = '\\subsection\*?', followed_by = '\s*[{\[]', scope = "keyword", push = "title-4" },
+  { match = '\\subsubsection\*?', followed_by = '\s*[{\[]', scope = "keyword", push = "title-5" },
+  { match = '\\(?:sub)?paragraph\*?', followed_by = '\s*[{\[]', scope = "keyword", push = "title-6" },
+
+  { match = '(\\begin)(\{)(verbatim\*?|lstlisting|minted|Verbatim|comment)(\})', captures = { 1 = "keyword-control", 2 = "bracket", 3 = "type", 4 = "bracket" }, push = "verbatim", carry = '\end{$3}' },
+  { match = '(\\begin)(\{)((?:equation|align|alignat|gather|multline|eqnarray|math|displaymath|flalign)\*?)(\})', captures = { 1 = "keyword-control", 2 = "bracket", 3 = "type", 4 = "bracket" }, push = "math-environment", carry = '\end{$3}' },
+  { match = '(\\(?:begin|end))(\{)([^{}]*)(\})', captures = { 1 = "keyword-control", 2 = "bracket", 3 = "type", 4 = "bracket" } },
+
+  { match = '(\\(?:documentclass|usepackage|RequirePackage|LoadClass|input|include|includegraphics|bibliography|bibliographystyle|addbibresource|import|subfile))\b', scope = "keyword", push = "files" },
+  { match = '(\\(?:label|ref|eqref|pageref|autoref|cref|Cref|nameref|cite[a-z]*|parencite|textcite|footcite|nocite|bibitem|hyperref))\b\*?', scope = "function", push = "references" },
+  { match = '(\\(?:url|href))\b', scope = "function", push = "address" },
+  { match = '(\\(?:re)?newcommand\*?|\\providecommand\*?|\\DeclareMathOperator\*?|\\def|\\let)\s*(\{?)(\\[A-Za-z@]+)(\}?)', captures = { 1 = "storage", 2 = "bracket", 3 = "function-def", 4 = "bracket" } },
+  { match = '(\\(?:re)?newenvironment\*?|\\newtheorem\*?)\s*(\{)([^{}]*)(\})', captures = { 1 = "storage", 2 = "bracket", 3 = "type-def", 4 = "bracket" } },
+  { match = '(\\(?:textbf|bfseries))\s*(\{)', captures = { 1 = "function", 2 = "bracket" }, push = "bold" },
+  { match = '(\\(?:textit|emph|textsl))\s*(\{)', captures = { 1 = "function", 2 = "bracket" }, push = "italic" },
+  { match = '(\\(?:texttt))\s*(\{)', captures = { 1 = "function", 2 = "bracket" }, push = "code" },
+  { match = '(\\verb\*?)([^A-Za-z\s*])', captures = { 1 = "function", 2 = "punctuation" }, push = "verb", carry = "$2" },
+  { match = '\\item\b', scope = "list-marker" },
+
+  { match = '\$\$', scope = "punctuation", push = "display-math" },
+  { match = '\$', scope = "punctuation", push = "inline-math" },
+  { match = '\\\(', scope = "punctuation", push = "paren-math" },
+  { match = '\\\[', scope = "punctuation", push = "bracket-math" },
+  { include = "commands" },
+  { match = '@[A-Za-z]+', at_line_start = true, followed_by = '\s*[{(]', scope = "keyword" },
+  { match = '[A-Za-z][A-Za-z_-]*', at_line_start = true, followed_by = '\s*=\s*[{"0-9]', scope = "property" },
+  { chars = "{}[]", scope = "bracket" },
+  { chars = "&~^_", scope = "operator" },
+]
+
+[contexts.commands]
+rules = [{ match = '\\[A-Za-z@]+\*?', scope = "function" }, { match = '\\.', scope = "string-escape" }, { match = '#+[0-9]', scope = "variable-parameter" }]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+# The title of a section may hold groups in braces.
+[contexts.title-1]
+otherwise = "pop"
+rules = [{ include = "short-title" }, { match = '(\{)((?:[^{}]|\{[^{}]*\})*)', captures = { 1 = "bracket", 2 = "heading" }, symbol = { 2 = "heading-1" }, set = "title-end" }]
+
+[contexts.title-2]
+otherwise = "pop"
+rules = [{ include = "short-title" }, { match = '(\{)((?:[^{}]|\{[^{}]*\})*)', captures = { 1 = "bracket", 2 = "heading" }, symbol = { 2 = "heading-2" }, set = "title-end" }]
+
+[contexts.title-3]
+otherwise = "pop"
+rules = [{ include = "short-title" }, { match = '(\{)((?:[^{}]|\{[^{}]*\})*)', captures = { 1 = "bracket", 2 = "heading" }, symbol = { 2 = "heading-3" }, set = "title-end" }]
+
+[contexts.title-4]
+otherwise = "pop"
+rules = [{ include = "short-title" }, { match = '(\{)((?:[^{}]|\{[^{}]*\})*)', captures = { 1 = "bracket", 2 = "heading" }, symbol = { 2 = "heading-4" }, set = "title-end" }]
+
+[contexts.title-5]
+otherwise = "pop"
+rules = [{ include = "short-title" }, { match = '(\{)((?:[^{}]|\{[^{}]*\})*)', captures = { 1 = "bracket", 2 = "heading" }, symbol = { 2 = "heading-5" }, set = "title-end" }]
+
+[contexts.title-6]
+otherwise = "pop"
+rules = [{ include = "short-title" }, { match = '(\{)((?:[^{}]|\{[^{}]*\})*)', captures = { 1 = "bracket", 2 = "heading" }, symbol = { 2 = "heading-6" }, set = "title-end" }]
+
+[contexts.short-title]
+rules = [{ match = '(\[)([^\[\]]*)(\])', captures = { 1 = "bracket", 2 = "heading", 3 = "bracket" } }]
+
+[contexts.title-end]
+scope = "heading"
+rules = [{ match = '\}', scope = "bracket", pop = true }, { match = '\{', push = "title-group" }, { include = "commands" }]
+
+[contexts.title-group]
+scope = "heading"
+rules = [{ match = '\}', pop = true }, { match = '\{', push = "title-group" }]
+
+# The arguments of a command whose arguments are names: `[options]{name}`.
+[contexts.files]
+otherwise = "pop"
+rules = [
+  { match = '\[', scope = "bracket", push = "options" },
+  { match = '(\{)([^{}]*)(\})', captures = { 1 = "bracket", 2 = "string", 3 = "bracket" }, pop = true },
+]
+
+[contexts.references]
+otherwise = "pop"
+rules = [
+  { match = '\[', scope = "bracket", push = "options" },
+  { match = '(\{)([^{}]*)(\})', captures = { 1 = "bracket", 2 = "label", 3 = "bracket" }, pop = true },
+]
+
+[contexts.address]
+otherwise = "pop"
+rules = [{ match = '(\{)([^{}]*)(\})', captures = { 1 = "bracket", 2 = "link", 3 = "bracket" }, pop = true }]
+
+[contexts.options]
+rules = [
+  { match = '\]', scope = "bracket", pop = true },
+  { match = '%', scope = "comment", push = "comment" },
+  { include = "commands" },
+  { match = '\{', scope = "bracket", push = "options-group" },
+  { match = '-?[0-9]+(?:\.[0-9]+)?', scope = "number" },
+  { match = '[A-Za-z][A-Za-z ]*', followed_by = '\s*=', scope = "property" },
+  { chars = "=", scope = "operator" },
+  { chars = ",", scope = "punctuation" },
+]
+
+[contexts.options-group]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { match = '\{', scope = "bracket", push = "options-group" }, { include = "commands" }]
+
+[contexts.bold]
+scope = "bold"
+rules = [{ match = '\}', scope = "bracket", pop = true }, { match = '\{', push = "bold" }, { include = "commands" }]
+
+[contexts.italic]
+scope = "italic"
+rules = [{ match = '\}', scope = "bracket", pop = true }, { match = '\{', push = "italic" }, { include = "commands" }]
+
+[contexts.code]
+scope = "code"
+rules = [{ match = '\}', scope = "bracket", pop = true }, { match = '\{', push = "code" }, { include = "commands" }]
+
+[contexts.verb]
+scope = "code"
+eol = "close"
+rules = [{ closer = "here", scope = "punctuation", pop = true }]
+
+[contexts.verbatim]
+scope = "code"
+until = "closer"
+rules = [{ closer = "here", scope = "keyword-control", pop = true }]
+
+[contexts.math-environment]
+rules = [{ closer = "here", scope = "keyword-control", pop = true }, { include = "math" }]
+
+[contexts.display-math]
+rules = [{ match = '\$\$', scope = "punctuation", pop = true }, { include = "math" }]
+
+# A paragraph cannot end inside of `$...$`, so a blank line ends a forgotten one.
+[contexts.inline-math]
+rules = [{ match = '\$', scope = "punctuation", pop = true }, { match = '\\(?:begin|end|section|item|par)\b', peek = true, pop = true }, { include = "math" }]
+
+[contexts.paren-math]
+rules = [{ match = '\\\)', scope = "punctuation", pop = true }, { include = "math" }]
+
+[contexts.bracket-math]
+rules = [{ match = '\\\]', scope = "punctuation", pop = true }, { include = "math" }]
+
+[contexts.math]
+rules = [
+  { match = '%', scope = "comment", push = "comment" },
+  { match = '(\\(?:begin|end))(\{)([^{}]*)(\})', captures = { 1 = "keyword-control", 2 = "bracket", 3 = "type", 4 = "bracket" } },
+  { match = '(\\(?:text|mbox|textrm|intertext))(\{)([^{}$]*)(\})', captures = { 1 = "function", 2 = "bracket", 4 = "bracket" } },
+  { match = '(\\label)(\{)([^{}]*)(\})', captures = { 1 = "function", 2 = "bracket", 3 = "label", 4 = "bracket" } },
+  { match = '\\[A-Za-z@]+\*?', scope = "constant" },
+  { match = '\\.', scope = "string-escape" },
+  { match = '[0-9]+(?:\.[0-9]+)?', scope = "number" },
+  { match = '[A-Za-z]+', scope = "variable" },
+  { match = '#+[0-9]', scope = "variable-parameter" },
+  { chars = "{}[]()", scope = "bracket" },
+  { chars = "+-*/=<>^_&|!:~", scope = "operator" },
+]

@@ -1,0 +1,59 @@
+name = "Git Commit Message"
+aliases = ["gitcommit", "commit"]
+file_names = ["COMMIT_EDITMSG", "MERGE_MSG", "TAG_EDITMSG", "SQUASH_MSG", "NOTES_EDITMSG", "EDIT_DESCRIPTION"]
+line_comment = "#"
+brackets = ["()", "[]", "{}"]
+
+#---
+initial = ["main", "subject"]
+symbols = { nesting = "flat" }
+
+[vars]
+url = '(?:https?|ssh|git)://[^\s<>()\[\]"\x27]*[^\s<>()\[\]"\x27.,;:!?]'
+
+# Lines before the first line of text.
+[contexts.subject]
+rules = [
+  { include = "comments" },
+  { match = '^(?:fixup|squash|amend)!', scope = "keyword", set = "subject-text" },
+  { match = '^([a-z][a-z0-9-]*)(?:(\()([^()]*)(\)))?(!?)(:)', followed_by = '\s', captures = { 1 = "keyword", 2 = "punctuation", 3 = "namespace", 4 = "punctuation", 5 = "operator", 6 = "punctuation" }, set = "subject-text" },
+  { match = '\S', peek = true, set = "subject-text" },
+]
+
+[contexts.subject-text]
+scope = "heading"
+eol = "close"
+rules = [{ include = "references" }]
+
+[contexts.main]
+rules = [
+  { include = "comments" },
+  { match = '^((?:[A-Z][A-Za-z0-9]*)(?:-[A-Za-z0-9]+)+|Fixes|Closes|Refs|Link|Cc)(:)', followed_by = '\s', captures = { 1 = "property", 2 = "punctuation" } },
+  { match = '[-*+]', at_line_start = true, followed_by = '\s', scope = "list-marker" },
+  { include = "references" },
+]
+
+[contexts.references]
+rules = [
+  { match = '@{url}', scope = "link" },
+  { match = '(?:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#[0-9]+', scope = "constant" },
+  { match = '<[^<>\s@]+@[^<>\s@]+>', scope = "link" },
+  { match = '`[^`]+`', scope = "code" },
+  { match = '[0-9a-f]{7,40}\b', scope = "constant" },
+]
+
+[contexts.comments]
+rules = [
+  { match = '^# -+ >8 -+$', scope = "comment", push = ["diff:"] },
+  { match = '^#', scope = "comment", push = "comment" },
+]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+rules = [
+  { match = '((?:both )?modified|renamed|copied|typechange):', scope = "changed" },
+  { match = 'new file:', scope = "inserted" },
+  { match = '(?:both )?deleted:', scope = "deleted" },
+  { match = '(On branch )(\S+)', captures = { 1 = "comment", 2 = "constant" } },
+]

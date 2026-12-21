@@ -1,0 +1,35 @@
+{
+  "language": "c",
+  "snippets": [
+    {
+      "trigger": "main",
+      "label": "Main function",
+      "body": "#include <stdio.h>\n\nint main(int argc, char *argv[]) {\n\t${1}\n\treturn 0;\n}"
+    },
+    {
+      "trigger": "guard",
+      "label": "Header guard",
+      "body": "#ifndef ${1:${TM_FILENAME_BASE/([A-Za-z0-9]+)|./${1:/upcase}${1:?:_}/g}_H}\n#define $1\n\n${2:$TM_SELECTED_TEXT}\n\n#endif"
+    },
+    {
+      "trigger": "fori",
+      "label": "Loop with an index",
+      "body": "for (size_t ${1:i} = 0; $1 < ${2:count}; $1++) {\n\t${3:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "st",
+      "label": "Struct with a type name",
+      "body": "typedef struct ${1:name} {\n\t${2:int value};\n} ${1}_t;"
+    },
+    {
+      "trigger": "alloc",
+      "label": "Allocate and check",
+      "body": "${1:int} *${2:items} = malloc(${3:count} * sizeof *$2);\nif ($2 == NULL) {\n\t${4:return -1;}\n}"
+    },
+    {
+      "trigger": "pr",
+      "label": "Print a value",
+      "body": "printf(\"${1:value}: %${2|d,zu,s,f,p|}\\n\", $1);"
+    }
+  ]
+}

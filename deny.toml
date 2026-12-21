@@ -1,0 +1,57 @@
+# What the packages NoteBrace is built from may be licensed under, and where they may come from.
+# Checked with: cargo deny check advisories licenses sources
+# A new licence here needs its place in NOTICE or THIRD-PARTY.md too.
+
+[graph]
+targets = [
+  "aarch64-apple-darwin",
+  "x86_64-apple-darwin",
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-pc-windows-gnu",
+  "x86_64-pc-windows-msvc",
+]
+
+[advisories]
+ignore = [
+  # Nobody looks after chrono any more, but nothing is known to be wrong with it. Dates are written with it,
+  # here and in the libraries for the window.
+  "RUSTSEC-2026-0543",
+  # zip 8.6.0 comes only with ruff_db 0.0.9, under the layout of Python, and with none of its features. These
+  # are about unpacking archives onto the disk (extract, ZipStreamReader), AES and the old ways to compress.
+  # None of that is in NoteBrace: it never opens a ZIP archive, and the program has none of that code. The
+  # ruff that takes zip 9 (0.0.21) needs Rust 1.97; with it these go.
+  "RUSTSEC-2026-0367",
+  "RUSTSEC-2026-0368",
+  "RUSTSEC-2026-0369",
+  "RUSTSEC-2026-0429",
+  "RUSTSEC-2026-0545",
+  "RUSTSEC-2026-0546",
+  "RUSTSEC-2026-0547",
+  "RUSTSEC-2026-0548",
+]
+
+[licenses]
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  "CC0-1.0",
+  "ISC",
+  "OFL-1.1",
+  "Ubuntu-font-1.0",
+  "Unicode-3.0",
+  "Zlib",
+]
+# Used unchanged; NOTICE says where its source is.
+exceptions = [{ allow = ["MPL-2.0"], crate = "option-ext" }]
+
+[sources]
+unknown-git = "deny"
+allow-git = [
+  "https://github.com/storytold/craft-libs",
+  "https://github.com/storytold/egui.git",
+  "https://github.com/storytold/winit.git",
+]

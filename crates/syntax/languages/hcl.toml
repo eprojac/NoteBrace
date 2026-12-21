@@ -1,0 +1,103 @@
+name = "HCL"
+aliases = ["terraform", "tf", "opentofu"]
+extensions = ["tf", "tfvars", "hcl", "nomad", "tofu", "tfstack", "tftest"]
+file_names = [".terraform.lock.hcl", ".terraformrc", "terraform.rc"]
+line_comment = "#"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 2 }
+
+#---
+word_continue = "-"
+symbols = { nesting = "brackets", max_depth = 2 }
+
+[vars]
+name = '[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff-]*'
+label = '(?:"(?:[^"\\]|\\.)*"|@{name})'
+
+[lists]
+control = "for in if"
+constant = "true false null"
+root = "var local module data each count self path terraform"
+type = "string number bool list map set object tuple any"
+
+[contexts.main]
+rules = [
+  { include = "comments" },
+  { match = '@{name}((?:\s+@{label})*)', followed_by = '\s*\{', at_line_start = true, peek = true, symbol = "type", push = "block-head" },
+  { match = '@{name}', followed_by = '\s*=(?:[^=>]|$)', at_line_start = true, scope = "property" },
+  { include = "expression" },
+]
+
+[contexts.block-head]
+otherwise = "pop"
+rules = [
+  { match = '@{name}', at_line_start = true, scope = "keyword", set = "labels" },
+]
+
+[contexts.labels]
+rules = [
+  { match = '\{', peek = true, pop = true },
+  { match = '"(?:[^"\\]|\\.)*"', scope = "string" },
+  { match = '@{name}', scope = "type-def" },
+]
+
+[contexts.comments]
+rules = [{ match = '#|//', scope = "comment", push = "comment" }, { match = '/\*', scope = "comment", push = "block-comment" }]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '\*/', scope = "comment", pop = true }]
+
+[contexts.expression]
+rules = [
+  { match = '<<-?(@{name})', scope = "string", push_next_line = "heredoc", carry = "$1" },
+  { match = '"', scope = "string", push = "string" },
+  { match = '[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?', scope = "number" },
+  { words = "control", scope = "keyword-control" },
+  { words = "constant", scope = "constant" },
+  { words = "root", followed_by = '\s*[.\[]', not_after = ".", scope = "variable-language" },
+  { words = "type", not_after = ".", not_next = ["=", "."], scope = "type" },
+  { ident = "any", next = "(", scope = "function" },
+  { ident = "any", after = ".", scope = "property" },
+  { match = '@{name}', followed_by = '\s*[=:](?:[^=]|$)', scope = "property" },
+  { match = '\{', scope = "bracket", push = "braces" },
+  { chars = "}[]()", scope = "bracket" },
+  { match = '\.\.\.|=>', scope = "operator" },
+  { chars = "+-*/%&|!=<>?", scope = "operator" },
+  { chars = ",.:", scope = "punctuation" },
+]
+
+[contexts.braces]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "main" }]
+
+[contexts.template]
+rules = [
+  { match = '[$%]{2}\{', scope = "string-escape" },
+  { match = '\$\{~?', scope = "string-interpolation", push = "interpolation" },
+  { match = '%\{~?', scope = "string-interpolation", push = "directive" },
+]
+
+[contexts.interpolation]
+rules = [{ match = '~?\}', scope = "string-interpolation", pop = true }, { include = "comments" }, { include = "expression" }]
+
+[contexts.directive]
+rules = [
+  { match = '~?\}', scope = "string-interpolation", pop = true },
+  { match = '(?:if|else|endif|for|in|endfor)\b', scope = "keyword-control" },
+  { include = "expression" },
+]
+
+[contexts.string]
+scope = "string"
+eol = "close"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '\\(?:u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)', scope = "string-escape" }, { include = "template" }]
+
+[contexts.heredoc]
+scope = "string"
+rules = [{ closer = "indented-line", scope = "string", pop = true }, { include = "template" }]

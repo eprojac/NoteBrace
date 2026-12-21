@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Done</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 13px -apple-system, "Helvetica Neue", sans-serif; }
+code { font: 12px Menlo, monospace; }
+li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<ul>
+<li>Open <b>NoteBrace</b> with Spotlight or from the Applications folder. Installed only for you, that is the one in your home folder.</li>
+<li>The first time you open something in Documents, Desktop or Downloads, macOS asks whether NoteBrace may. Choose Allow to go on.</li>
+<li>Installed for all users, Terminal knows the command too, unless another <code>notebrace</code> was there before: <code>notebrace notes.txt</code> opens a file and <code>notebrace .</code> a folder.</li>
+<li>The colours follow the light or dark mode of your Mac. To pick others, choose Settings &gt; Colours in the menu.</li>
+</ul>
+<p>To remove NoteBrace, move the app to the Trash. If it was installed for all users, remove its command in Terminal too: <code>sudo rm /usr/local/bin/notebrace</code>. Leave that out if the command belongs to another program: <code>readlink /usr/local/bin/notebrace</code> shows a path inside NoteBrace.app when it is ours.</p>
+</body>
+</html>

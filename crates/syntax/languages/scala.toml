@@ -1,0 +1,175 @@
+name = "Scala"
+extensions = ["scala", "sc", "sbt"]
+interpreters = ["scala", "scala-cli"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true, increase = '(?:=|=>|\b(?:then|else|do|yield|match|try|finally))\s*$' }
+default_indent = { tabs = false, width = 2 }
+
+#---
+symbols = { nesting = "layout" }
+
+[vars]
+ident = '(?:[A-Za-z_$\x80-\xff][A-Za-z0-9_$\x80-\xff]*|`[^`]+`)'
+operator = '[-+*/%&|^!=<>?~#\\]'
+escape = '\\(?:u+[0-9A-Fa-f]{4}|.)'
+
+[lists]
+control = "if then else for while do match case return throw try catch finally yield end"
+import = "import package export"
+def = "def"
+class = "class trait object enum"
+type = "type"
+storage = "val var given"
+modifier = "private protected abstract final sealed implicit lazy override inline transparent open opaque infix using"
+clause = "extends with derives"
+operator = "new"
+language = "this super"
+constant = "true false null"
+common = "Int Long Short Byte Float Double Boolean Char String Any AnyRef Unit Nothing Null Option Some None List Map Set Seq Vector Array Either Left Right Try Future println print main"
+
+[contexts.main]
+rules = [
+  { include = "comments" },
+  { match = '`[^`]+`', scope = "text" },
+  { include = "strings" },
+  { match = '(?:0[xX][0-9A-Fa-f_]+|0[bB][01_]+|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?)[lLfFdD]?', scope = "number" },
+  { match = '@@{ident}(?:\.@{ident})*', scope = "attribute" },
+  { words = "import", followed_by = '\s+[A-Za-z_`]', scope = "keyword", push = "import-path" },
+  { match = 'extension\b', at_line_start = true, followed_by = '\s*[\[(]', scope = "storage" },
+  { words = "def", scope = "storage", push = "def-name" },
+  { words = "class", followed_by = '\s+@{ident}', not_after = ["case ", "."], scope = "storage", push = "class-name" },
+  { match = '(case)\s+(class|object)\b', scope = "storage", push = "class-name" },
+  { words = "type", followed_by = '\s+@{ident}', scope = "storage", push = "type-name" },
+  { words = "storage", scope = "storage", push = "value-name" },
+  { words = "clause", scope = "storage-modifier" },
+  { words = "control", scope = "keyword-control" },
+  { words = "modifier", scope = "storage-modifier" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "language", scope = "variable-language" },
+  { words = "constant", scope = "constant" },
+  { ident = "constant", scope = "constant" },
+  { ident = "type", scope = "type" },
+  { ident = "any", next = "(", scope = "function" },
+  { ident = "any", after = ".", scope = "property" },
+  { ident = "any", followed_by = '\s*=>', scope = "variable-parameter" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { chars = "}[]()", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>?~#@\\", scope = "operator" },
+  { chars = ".,;:", scope = "punctuation" },
+]
+
+[contexts.block]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "main" }]
+
+[contexts.comments]
+rules = [
+  { match = '//', scope = "comment", push = "line-comment" },
+  { match = '/\*\*', not_followed_by = '/', scope = "doc-comment", push = "block-doc" },
+  { match = '/\*', scope = "comment", push = "block-comment" },
+]
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '/\*', scope = "comment", push = "block-comment" }, { match = '\*/', scope = "comment", pop = true }]
+
+[contexts.block-doc]
+scope = "doc-comment"
+rules = [{ match = '/\*', scope = "doc-comment", push = "block-doc" }, { match = '\*/', scope = "doc-comment", pop = true }]
+
+[contexts.strings]
+rules = [
+  { match = 'raw"""|[a-z][A-Za-z0-9]*"""', scope = "string", push = "interpolated-lines" },
+  { match = 'raw"', scope = "string", push = "raw" },
+  { match = '[a-z][A-Za-z0-9]*"', scope = "string", push = "interpolated" },
+  { match = '"""', scope = "string", push = "lines" },
+  { match = '"', scope = "string", push = "string" },
+  { match = '\x27(@{escape})\x27', scope = "string", captures = { 1 = "string-escape" } },
+  { match = '\x27(?:[^\x27\\\x80-\xff]|[\x80-\xff]{2,16})\x27', scope = "string" },
+  { match = '\x27@{ident}', scope = "constant" },
+]
+
+[contexts.string]
+scope = "string"
+eol = "close"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '@{escape}', scope = "string-escape" }]
+
+[contexts.raw]
+scope = "string"
+eol = "close"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '\\"', scope = "string" }, { include = "interpolations" }]
+
+[contexts.lines]
+scope = "string"
+rules = [{ match = '"""+', scope = "string", pop = true }]
+
+[contexts.interpolated]
+scope = "string"
+eol = "close"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '@{escape}', scope = "string-escape" }, { include = "interpolations" }]
+
+[contexts.interpolated-lines]
+scope = "string"
+rules = [{ match = '"""+', scope = "string", pop = true }, { include = "interpolations" }]
+
+[contexts.interpolations]
+rules = [
+  { match = '\$\$', scope = "string-escape" },
+  { match = '\$\{', scope = "string-interpolation", push = "interpolation" },
+  { match = '\$[A-Za-z_][A-Za-z0-9_]*', scope = "string-interpolation" },
+]
+
+[contexts.interpolation]
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { include = "main" }]
+
+[contexts.import-path]
+eol = "pop"
+rules = [
+  { include = "comments" },
+  { match = '\{', scope = "bracket", push = "import-names" },
+  { ident = "type", scope = "type" },
+  { ident = "any", scope = "namespace" },
+  { match = ';', scope = "punctuation", pop = true },
+  { chars = ".,", scope = "punctuation" },
+  { chars = "*", scope = "operator" },
+]
+
+[contexts.import-names]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { ident = "type", scope = "type" }, { match = '=>', scope = "operator" }, { chars = ",", scope = "punctuation" }]
+
+[contexts.def-name]
+otherwise = "pop"
+rules = [{ match = '[A-Za-z0-9_$]*_@{operator}+|@{ident}|(?:@{operator}|:)+', scope = "function-def", symbol = "function", set = "def-head" }]
+
+[contexts.def-head]
+otherwise = "pop"
+rules = [{ match = '\[', scope = "bracket", push = "type-params" }, { match = '\(', scope = "bracket", push = "params" }]
+
+[contexts.type-params]
+rules = [{ match = '\]', scope = "bracket", pop = true }, { match = '\[', scope = "bracket", push = "type-params" }, { include = "main" }]
+
+[contexts.params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '\(', scope = "bracket", push = "params" },
+  { ident = "any", next = ":", scope = "variable-parameter" },
+  { include = "main" },
+]
+
+[contexts.class-name]
+otherwise = "pop"
+rules = [{ match = '@{ident}', scope = "type-def", symbol = "type", set = "def-head" }]
+
+[contexts.type-name]
+otherwise = "pop"
+rules = [{ match = '@{ident}', scope = "type-def", symbol = "type", pop = true }]
+
+# A value is a symbol when its name says it is a constant.
+[contexts.value-name]
+otherwise = "pop"
+rules = [{ ident = "constant", scope = "constant", symbol = "constant", pop = true }]

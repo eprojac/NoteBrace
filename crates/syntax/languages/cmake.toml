@@ -1,0 +1,117 @@
+name = "CMake"
+extensions = ["cmake"]
+file_names = ["CMakeLists.txt"]
+line_comment = "#"
+block_comment = ["#[[", "]]"]
+brackets = ["()", "{}"]
+indent = { brackets = true, increase = '^\s*(?i:if|elseif|else|foreach|while|function|macro|block)\s*\(.*\)\s*$', decrease = '^\s*(?i:elseif|else|endif|endforeach|endwhile|endfunction|endmacro|endblock)\b.*$' }
+default_indent = { tabs = false, width = 2 }
+
+#---
+ignore_case = true
+symbols = { nesting = "flat" }
+
+[lists]
+control = "if elseif else endif foreach endforeach while endwhile break continue return block endblock"
+define = "function macro"
+end = "endfunction endmacro"
+target = "add_executable add_library add_custom_target project"
+operator = "and or not command policy target test exists is_newer_than is_directory is_symlink is_absolute matches less greater equal less_equal greater_equal strless strgreater strequal version_less version_greater version_equal version_less_equal version_greater_equal in_list defined in lists items range"
+constant = "true false on off yes no ignore notfound"
+option = "public private interface required components optional_components config module quiet exact version languages static shared object alias imported global win32 macosx_bundle exclude_from_all append cache force internal string bool path filepath parent_scope env properties property sources depends commands working_directory comment verbatim destination targets files directory runtime library archive permissions status warning author_warning send_error fatal_error check_start check_pass check_fail name names paths hints doc default build_type configurations before after system output byproducts copyonly newline_style description homepage_url conditional result_variable output_variable error_variable output_strip_trailing_whitespace"
+
+[contexts.main]
+rules = [
+  { include = "comments" },
+  { words = "define", next = "(", scope = "storage", push = "define-open" },
+  { words = "end", next = "(", scope = "storage" },
+  { words = "target", next = "(", scope = "function", push = "target-open" },
+  { match = '(?:if|elseif|while|foreach|else|endif|endwhile|endforeach)\b', next = "(", scope = "keyword-control", push = "condition-open" },
+  { words = "control", scope = "keyword-control" },
+  { ident = "any", next = "(", scope = "function" },
+  { match = '\(', scope = "bracket", push = "arguments" },
+  { chars = ")", scope = "bracket" },
+]
+
+[contexts.condition-open]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "condition" }]
+
+[contexts.condition]
+rules = [{ match = '\)', scope = "bracket", pop = true }, { match = '\(', scope = "bracket", push = "condition" }, { words = "operator", scope = "keyword-operator" }, { include = "values" }]
+
+[contexts.define-open]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "define-name" }]
+
+[contexts.define-name]
+otherwise = "arguments"
+rules = [{ match = '[A-Za-z0-9_.+-]+', scope = "function-def", symbol = "function", set = "parameters" }]
+
+[contexts.parameters]
+rules = [{ match = '\)', scope = "bracket", pop = true }, { include = "comments" }, { ident = "any", scope = "variable-parameter" }]
+
+[contexts.target-open]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "target-name" }]
+
+[contexts.target-name]
+otherwise = "arguments"
+rules = [{ match = '[A-Za-z0-9_.+-]+', scope = "type-def", symbol = "other", set = "arguments" }]
+
+[contexts.arguments]
+rules = [{ match = '\)', scope = "bracket", pop = true }, { match = '\(', scope = "bracket", push = "arguments" }, { include = "values" }]
+
+[contexts.values]
+rules = [
+  { include = "comments" },
+  { match = '\[(=*)\[', scope = "string", push = "bracket-string", carry = ']$1]' },
+  { match = '"', scope = "string", push = "string" },
+  { include = "references" },
+  { match = '[0-9]+(?:\.[0-9]+)*', after = ["(", " ", "\t"], followed_by = '[\s)]|$', scope = "number" },
+  { words = "option", after = ["(", " ", "\t"], followed_by = '[\s)]|$', scope = "keyword" },
+  { words = "option", at_line_start = true, followed_by = '[\s)]|$', scope = "keyword" },
+  { words = "constant", followed_by = '[\s)]|$', scope = "constant" },
+  { match = '\\.', scope = "string-escape" },
+]
+
+[contexts.references]
+rules = [
+  { match = '\$(?:env|cache)?\{', scope = "string-interpolation", push = "reference" },
+  { match = '\$<', scope = "string-interpolation", push = "generator" },
+  { match = '@[A-Za-z_][A-Za-z0-9_]*@', scope = "variable" },
+]
+
+[contexts.reference]
+scope = "variable"
+eol = "close"
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { include = "references" }]
+
+[contexts.generator]
+eol = "close"
+rules = [
+  { match = '>', scope = "string-interpolation", pop = true },
+  { match = '"', peek = true, pop = true },
+  { include = "references" },
+  { ident = "any", after = "$<", scope = "function" },
+  { chars = ":,;", scope = "punctuation" },
+]
+
+[contexts.string]
+scope = "string"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '\\(?:.|$)', scope = "string-escape" }, { include = "references" }]
+
+[contexts.bracket-string]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }]
+
+[contexts.comments]
+rules = [{ match = '#\[(=*)\[', scope = "comment", push = "block-comment", carry = ']$1]' }, { match = '#', scope = "comment", push = "comment" }]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ closer = "here", scope = "comment", pop = true }]

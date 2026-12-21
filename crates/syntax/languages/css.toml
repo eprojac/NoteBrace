@@ -1,0 +1,164 @@
+name = "CSS"
+extensions = ["css", "pcss", "postcss", "wxss"]
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 2 }
+
+#---
+word_start = "-"
+word_continue = "-"
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '(?:--|-?(?:[A-Za-z_\x80-\xff]|\\.))(?:[A-Za-z0-9_\x80-\xff-]|\\.)*'
+# Text without a block in it, but a string may hold anything; `#{...}` is Sass.
+quoted = '(?:"(?:[^"\\]|\\.)*"|\x27(?:[^\x27\\]|\\.)*\x27)'
+first = '(?:[^\s{};#]|#(?:\{[^{}]*\})?)'
+plain = '(?:[^{};#"\x27]|@{quoted}|["\x27]|#(?:\{[^{}]*\})?)'
+# A name and a colon start a declaration and not a selector such as `a:hover {`.
+declares = '\s*:(?:\s@{plain}*(?:[;}]|$)|@{plain}*[;}]|(?:[^{};,#"\x27]|@{quoted}|["\x27]|#(?:\{[^{}]*\})?)*$)'
+number = '[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?(?:%|[A-Za-z]+)?'
+
+[lists]
+logic = "and not or only from to"
+
+[contexts.main]
+rules = [{ include = "comments" }, { include = "at-rules" }, { match = '\}', scope = "bracket" }, { include = "selectors" }]
+
+[contexts.block]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "declarations" }, { include = "selectors" }]
+
+# Also the content of a `style` attribute.
+[contexts.declarations]
+rules = [
+  { include = "comments" },
+  { include = "at-rules" },
+  { match = '--@{ident}', followed_by = '\s*:', scope = "variable", push = "property" },
+  { match = '[*_]?@{ident}', followed_by = '@{declares}', scope = "property", push = "property" },
+  { chars = ";", scope = "punctuation" },
+]
+
+[contexts.property]
+rules = [{ match = ':', scope = "punctuation", set = "value" }]
+
+[contexts.selectors]
+rules = [
+  { match = '(@{first}@{plain}*?),?\s*(?:\{|/[/*]|$)', peek = true, symbol = { 1 = "selector" }, push = "selector" },
+  { match = '[^\s{};]', peek = true, push = "selector" },
+  { match = '\{', scope = "bracket", push = "block" },
+]
+
+[contexts.selector]
+rules = [
+  { include = "comments" },
+  { match = '\{', scope = "bracket", set = "block" },
+  { match = ';', scope = "punctuation", pop = true },
+  { match = '\}', peek = true, pop = true },
+  { include = "selector-parts" },
+]
+
+[contexts.selector-parts]
+rules = [
+  { match = '\.@{ident}', scope = "tag-attribute" },
+  { match = '#@{ident}', scope = "constant" },
+  { match = '::?@{ident}', scope = "attribute" },
+  { match = '\[', scope = "bracket", push = "attribute-selector" },
+  { match = '(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:%|n)?', scope = "number" },
+  { match = '@{ident}', scope = "tag" },
+  { match = '"[^"]*"|\x27[^\x27]*\x27', scope = "string" },
+  { chars = "()", scope = "bracket" },
+  { chars = ">+~|*&-", scope = "operator" },
+  { chars = ",", scope = "punctuation" },
+]
+
+[contexts.attribute-selector]
+rules = [
+  { match = '\]', scope = "bracket", pop = true },
+  { match = '[{};]', peek = true, pop = true },
+  { include = "strings" },
+  { match = '@{ident}', scope = "tag-attribute" },
+  { chars = "~|^$*=", scope = "operator" },
+]
+
+[contexts.at-rules]
+rules = [
+  { match = '(@(?:-[a-z]+-)?keyframes)\s+(@{ident})', captures = { 1 = "keyword-control", 2 = "function-def" }, symbol = { 2 = "other" }, push = "keyframes" },
+  { match = '@(?:import|charset|namespace|use|forward)\b', scope = "keyword", push = "at-rule" },
+  { match = '@@{ident}', scope = "keyword-control", push = "at-rule" },
+]
+
+[contexts.keyframes]
+rules = [
+  { match = '\{', scope = "bracket", set = "frames" },
+  { match = '[;}]', peek = true, pop = true },
+  { include = "comments" },
+]
+
+[contexts.frames]
+rules = [
+  { match = '\}', scope = "bracket", pop = true },
+  { match = '\{', scope = "bracket", push = "block" },
+  { include = "comments" },
+  { words = "logic", scope = "keyword-operator" },
+  { match = '@{number}', scope = "number" },
+  { chars = ",", scope = "punctuation" },
+]
+
+[contexts.at-rule]
+rules = [
+  { match = '\{', scope = "bracket", set = "block" },
+  { match = ';', scope = "punctuation", pop = true },
+  { match = '\}', peek = true, pop = true },
+  { words = "logic", scope = "keyword-operator" },
+  { match = '@{ident}', followed_by = '\s*:', scope = "property" },
+  { include = "values" },
+  { chars = ":<>=", scope = "operator" },
+]
+
+[contexts.value]
+rules = [
+  { match = ';', scope = "punctuation", pop = true },
+  { match = '\}', peek = true, pop = true },
+  { include = "values" },
+]
+
+[contexts.values]
+rules = [
+  { include = "comments" },
+  { include = "strings" },
+  { match = '!\s*(?:important|default|global|optional)\b', scope = "keyword" },
+  { match = '#[0-9A-Fa-f]{3,8}\b', scope = "constant" },
+  { match = '(url)(\()(\s*[^"\x27()\s][^()]*)(\))', captures = { 1 = "function", 2 = "bracket", 3 = "string", 4 = "bracket" } },
+  { match = '[Uu]\+[0-9A-Fa-f?-]+', scope = "number" },
+  { match = '@{number}', scope = "number" },
+  { match = '--@{ident}', scope = "variable" },
+  { match = '@{ident}', followed_by = '\(', scope = "function" },
+  { match = '@{ident}', scope = "constant" },
+  { chars = "()[]{", scope = "bracket" },
+  { chars = "+-*/=<>%|&", scope = "operator" },
+  { chars = ",:.", scope = "punctuation" },
+]
+
+[contexts.strings]
+rules = [{ match = '"', scope = "string", push = "double" }, { match = '\x27', scope = "string", push = "single" }]
+
+[contexts.double]
+scope = "string"
+eol = "close-unless-escaped"
+rules = [{ match = '"', scope = "string", pop = true }, { include = "string-parts" }]
+
+[contexts.single]
+scope = "string"
+eol = "close-unless-escaped"
+rules = [{ match = '\x27', scope = "string", pop = true }, { include = "string-parts" }]
+
+[contexts.string-parts]
+rules = [{ match = '\\(?:[0-9A-Fa-f]{1,6}\s?|.|$)', scope = "string-escape" }]
+
+[contexts.comments]
+rules = [{ match = '/\*', scope = "comment", push = "comment" }]
+
+[contexts.comment]
+scope = "comment"
+rules = [{ match = '\*/', scope = "comment", pop = true }]

@@ -1,0 +1,370 @@
+// NoteBrace's default settings.
+//
+// This file shows what every setting is when you do not change it. The settings window changes them
+// with the mouse. To do it in a file, copy a line into your own settings (Settings > Settings as
+// Text) and edit it there. A project or a language can have its own values too; the most specific
+// one counts.
+{
+  // ---------------------------------------------------------------- Look
+
+  // Name of the colour scheme, or "auto" to follow the light or dark mode of your system. On a Linux
+  // desktop that does not tell its mode, "auto" is the light one. A window has one scheme: the
+  // settings of a single language cannot change it.
+  "theme": "auto",
+
+  // With "auto": the scheme for dark mode.
+  "theme_dark": "Clay Dark",
+
+  // With "auto": the scheme for light mode.
+  "theme_light": "Clay Light",
+
+  // Font of the text. Leave it empty for the font that comes with the editor.
+  "text_font": "",
+
+  // Size of the text, from 4 to 144.
+  "text_size": 13.0,
+
+  // Extra space above and below each line.
+  "space_above_lines": 1.0,
+  "space_below_lines": 1.0,
+
+  // Draw pairs such as -> or != as one sign, if the font has signs for them.
+  "ligatures": false,
+
+  // Size of menus, tabs, side bar and all the rest. 1.0 is normal, 1.25 is a quarter larger.
+  "interface_scale": 1.0,
+
+  // How the caret behaves: "fade" comes and goes softly, "blink" switches on and off, "pulse"
+  // fades out and comes back at once, "steady" stays on.
+  "caret_motion": "fade",
+
+  // Draw a thicker caret.
+  "caret_thick": false,
+
+  // Draw a caret as wide as a letter.
+  "caret_block": false,
+
+  // Tint the line the caret is on.
+  "tint_caret_line": true,
+
+  // Show the number of the caret's line in a stronger colour.
+  "strong_caret_number": true,
+
+  // Show line numbers.
+  "line_numbers": true,
+
+  // Number the lines by their distance from the caret.
+  "count_from_caret": false,
+
+  // Show the strip to the left of the text: line numbers, change marks, bookmarks, fold arrows.
+  "show_gutter": true,
+
+  // Empty space at the left and right edge of the text.
+  "text_margin": 6.0,
+
+  // Show arrows in the gutter for folding blocks.
+  "fold_arrows": true,
+
+  // Show those arrows only while the pointer is over the gutter.
+  "fold_arrows_on_hover": true,
+
+  // Columns to mark with a thin vertical line, for example [80, 120].
+  "column_guides": [],
+
+  // Draw spaces and tabs as small marks: "never", "selected" (in selected text) or "always".
+  "visible_blanks": "selected",
+
+  // Thin lines that show how deep the text is indented: "every" draws one for each level, "current"
+  // makes the one around the caret stronger. Use [] for none.
+  "indent_lines": ["every", "current"],
+
+  // Put an outline around the part of the minimap you are looking at.
+  "minimap_outline": false,
+
+  // Show a small picture of the whole file on the right.
+  "minimap": true,
+
+  // Width of the minimap.
+  "minimap_width": 100,
+
+  // Let the last line scroll all the way to the top.
+  "scroll_beyond_end": true,
+
+  // How far the wheel scrolls. 2.0 is twice as far, 0.5 half as far.
+  "wheel_speed": 1.0,
+
+  // Leave out the middle of very long words and numbers, such as 0x60806040...0033. Click the dots, or
+  // put the caret there, to see all of it. The text itself is not changed, and copying takes all.
+  "shorten_long_values": true,
+
+  // Shorten words that have at least this many characters.
+  "shorten_from": 127,
+
+  // Show passwords, keys and tokens as stars, for when others see your screen: every value in .env files,
+  // and in settings, scripts, programs and notes what is called a secret or looks like one. What the
+  // project's .env files call a secret is hidden in output, results and lists too. It cannot find every
+  // secret: look before you share. In large files a value may show that goes on for more than 16 KB.
+  "hide_secrets": false,
+
+  // Mark the partner of the bracket next to the caret.
+  "mark_brackets": true,
+
+  // Mark the partner of the HTML or XML tag around the caret.
+  "mark_tags": true,
+
+  // Mark other places that hold the same text as your selection.
+  "mark_same_text": true,
+
+  // Move and fade things smoothly. Turn it off for instant changes.
+  "smooth_motion": true,
+
+  // Dim the panes you are not typing in.
+  "dim_other_groups": true,
+
+  // ---------------------------------------------------------------- Text
+
+  // How many columns a tab takes up. Languages that are usually indented one way, such as Rust and
+  // Python with four spaces or Go with tabs, are indented that way; Settings > Settings for This
+  // Language changes it for one of them.
+  "indent_width": 4,
+
+  // Insert spaces when you press Tab. The same goes for this.
+  "indent_with_spaces": false,
+
+  // When a file opens, find out from its text whether it uses tabs or spaces, and how many.
+  "indent_from_file": true,
+
+  // Start a new line as deep as the line above it.
+  "indent_new_lines": true,
+
+  // Go one level deeper after an opening bracket, and back again at the closing one.
+  "indent_after_brackets": true,
+
+  // Take automatic indentation away again if nothing was typed on the line.
+  "clear_unused_indent": true,
+
+  // Wrap long lines: true, false, or "auto" to wrap only in prose such as Markdown.
+  "wrap_lines": true,
+
+  // Column to wrap at. 0 means the edge of the window.
+  "wrap_column": 0,
+
+  // Start the wrapped part of a line as deep as the line itself.
+  "wrap_keeps_indent": true,
+
+  // Characters that end a word when you move or select word by word.
+  "word_breaks": "()[]{}<>\"'`.,:;!?/\\|&@#$%^~*+-=",
+
+  // Insert the closing bracket or quote together with the opening one.
+  "close_brackets": true,
+
+  // Finish a closing tag in HTML and XML as soon as you type </
+  "close_tags": true,
+
+  // Let the mouse drag selected text to another place.
+  "drag_selection": true,
+
+  // With nothing selected, copy and cut the whole line.
+  "copy_whole_line": true,
+
+  // Shift+Tab takes one level of indentation away.
+  "shift_tab_outdents": true,
+
+  // Opening the find panel looks for the text you have selected.
+  "find_starts_with_selection": true,
+
+  // With several lines selected, the find panel searches only in them.
+  "find_inside_selected_lines": false,
+
+  // Underline words that are not in the dictionary.
+  "check_spelling": false,
+
+  // JSON, or what JavaScript and Python print that looks like it, can come on one line. When such
+  // text is opened or pasted: "offer" asks whether to lay it out, "always" does it at once, "never"
+  // leaves it alone. The file changes only when you save.
+  "beautify_data": "offer",
+
+  // Language of the spell checker.
+  "spelling_language": "en_US",
+
+  // Words the spell checker should pass over.
+  "spelling_passes": [],
+
+  // Words you added to the dictionary.
+  "spelling_additions": [],
+
+  // ---------------------------------------------------------------- Suggestions
+
+  // Offer ways to finish a word while you type.
+  "suggestions": true,
+
+  // Wait this many milliseconds before the list opens.
+  "suggestion_delay": 60,
+
+  // Tab takes the marked entry of the list.
+  "tab_takes_suggestion": true,
+
+  // Enter takes the marked entry of the list.
+  "enter_takes_suggestion": true,
+
+  // In files with more bytes than this, the list opens only when you ask for it.
+  "suggestion_file_limit": 5000000,
+
+  // While you type on: "best_first" sorts the list again at every letter, "settled" only when
+  // the marked entry stops fitting well, "fixed" never.
+  "suggestion_order": "settled",
+
+  // Tab turns a snippet's trigger word into the snippet.
+  "tab_expands_snippets": true,
+
+  // ---------------------------------------------------------------- Files
+
+  // Encoding of new files.
+  "new_file_encoding": "UTF-8",
+
+  // Encoding to try for a file that is not valid UTF-8, also in Find in Files.
+  "older_file_encoding": "Western (Windows 1252)",
+
+  // The language of files whose names end in this, such as {"tpl": "html", "inc": "php"}. It counts
+  // before what the editor knows itself. When you choose another language for a file (View > Language),
+  // the list of languages gets an entry that writes it here.
+  "language_by_ending": {},
+
+  // Line ending of new files: "system", "unix" (LF) or "windows" (CRLF).
+  "new_file_line_ending": "system",
+
+  // Remove spaces and tabs at the end of lines when saving: "never" keeps them, "except_caret"
+  // removes them except where a caret is, "always" removes all of them.
+  "trim_lines_on_save": "never",
+
+  // When saving, add a line ending at the end of a file that has none.
+  "end_with_newline_on_save": false,
+
+  // Save a file as soon as you leave its tab or the window.
+  "save_when_leaving": false,
+
+  // Keep unsaved text when you quit, without asking, and bring it back at the next start. Only changed
+  // files above 64 MB are not kept: NoteBrace asks what to do with them.
+  "keep_unsaved_text": true,
+
+  // Open the files of last time again.
+  "reopen_last_files": true,
+
+  // Load a file again when another program changed it, unless you have unsaved changes in it.
+  "follow_changes_on_disk": true,
+
+  // Files with more bytes than this open as plain text, without costly extras.
+  "large_file_limit": 33554432,
+
+  // Endings of your own on the page "File Types" of the settings window, where NoteBrace becomes the
+  // app that opens them. Written here alone, they change nothing.
+  "own_file_types": [],
+
+  // Files to leave out of the side bar, the list of files and Find in Files.
+  "hidden_files": [
+    ".DS_Store", "Thumbs.db", "desktop.ini", "*.o", "*.obj", "*.a", "*.lib", "*.so",
+    "*.dylib", "*.dll", "*.exe", "*.pdb", "*.class", "*.pyc", "*.swp"
+  ],
+
+  // Folders to leave out of the side bar, the list of files and Find in Files.
+  "hidden_folders": [
+    "node_modules", "target", "dist", "build/cache", ".venv", "__pycache__", ".git", ".hg", ".svn"
+  ],
+
+  // Files to show in the side bar but leave out of the list of files and Find in Files.
+  "unsearched_files": [
+    "*.pdf", "*.zip", "*.gz", "*.7z", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp", "*.ico",
+    "*.woff", "*.woff2", "*.ttf", "*.otf", "*.mp3", "*.mp4", "*.mov", "*.psd", "*.db"
+  ],
+
+  // Read the project's files in the background, so that symbols can be found in all of them.
+  "index_project": true,
+
+  // Also leave out what the project's .gitignore files name.
+  "use_gitignore": false,
+
+  // ---------------------------------------------------------------- Window
+
+  // Show the side bar with the open files and the project's folders.
+  "side_bar": true,
+
+  // Width of the side bar. Dragging its edge changes this.
+  "side_bar_width": 232,
+
+  // Show the row of tabs.
+  "tab_bar": true,
+
+  // Show a close button on each tab.
+  "tab_close_buttons": true,
+
+  // Show the bar at the bottom of the window.
+  "status_bar": true,
+
+  // Show the menu bar in the window. On a Mac the menus are at the top of the screen.
+  "menu_bar": true,
+
+  // A single click on a file in the side bar shows it without keeping it open.
+  "click_previews_file": true,
+
+  // Colour the names of tabs that have unsaved changes.
+  "tint_unsaved_tabs": false,
+
+  // Width of a tab while there is room for all of them.
+  "tab_width": 180,
+
+  // Colour changed, new and conflicting files of a git repository in the side bar.
+  "git_colors": true,
+
+  // Mark added, changed and deleted lines in the gutter.
+  "change_marks": true,
+
+  // What the status bar shows.
+  "status_position": true,
+  "status_encoding": false,
+  "status_line_ending": false,
+  "status_indent": true,
+  "status_language": true,
+
+  // Show the messages of a build at the lines they are about.
+  "errors_beside_lines": true,
+
+  // List the places where a name is defined when the pointer rests on it.
+  "hover_shows_definitions": true,
+
+  // When to start a language server, which finds definitions and implementations: "when_asked" (the
+  // first time you ask for one), "with_project" (with the first file of its language) or "off". A
+  // language server may run code of the project it reads. So a project's own settings cannot start one.
+  "language_servers": "when_asked",
+
+  // Your own commands for language servers, such as {"python": "pylsp --verbose"}. The program is
+  // looked for in your PATH, or give its full path, which may start with ~/ for your home folder. It
+  // replaces the usual server of the language, also while its program is not there. A command in a
+  // project's settings does not count.
+  "language_server_commands": {},
+
+  // Close the window together with its last tab.
+  "last_tab_closes_window": false,
+
+  // Open the output panel when a build starts.
+  "build_opens_panel": true,
+
+  // Save before a build: "none", "file" (only the one in front) or "all".
+  "build_saves_first": "file",
+
+  // Which keys do what: "notebrace" (the editor's own), "vscode", "sublime" or "vim", with modes and
+  // commands. The key bindings in your own file win over those of the scheme. A project cannot choose
+  // it.
+  "key_scheme": "notebrace",
+
+  // With the scheme "vim": keys with Ctrl do what they do in Vim, so that Ctrl+V selects a block and
+  // Ctrl+D scrolls down. Without it, Ctrl+C, Ctrl+V and the others are those of the editor.
+  "vim_ctrl_keys": true,
+
+  // With the scheme "vim": text that is yanked, deleted and put goes through the clipboard of the
+  // system. Without it, the registers are kept apart, and "+ names the clipboard.
+  "vim_clipboard": false,
+
+  // With the scheme "vim": letters that leave insert mode when they are typed quickly one after the
+  // other, such as "jk". Empty for none; Esc always does it.
+  "vim_leave_insert": ""
+}

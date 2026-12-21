@@ -1,0 +1,105 @@
+name = "Makefile"
+aliases = ["make", "mk", "bsdmake"]
+extensions = ["mk", "mak", "make"]
+file_names = ["Makefile", "makefile", "GNUmakefile", "BSDmakefile", "Makefile.*", "Kbuild"]
+interpreters = ["make"]
+line_comment = "#"
+brackets = ["{}", "[]", "()"]
+indent = { increase = '^[^\s#][^=]*:(?:[^=].*)?$' }
+default_indent = { tabs = true, width = 4 }
+
+#---
+word_continue = "-"
+symbols = { nesting = "flat" }
+
+[vars]
+name = '[A-Za-z0-9_.%/@{}\x80-\xff-]+'
+
+[lists]
+control = "ifeq ifneq ifdef ifndef else endif"
+keyword = "include sinclude undefine vpath unexport private"
+export = "export override"
+define = "define"
+functions = "subst patsubst strip findstring filter filter-out sort word wordlist words firstword lastword dir notdir suffix basename addsuffix addprefix join wildcard realpath abspath if or and foreach file call value eval origin flavor error warning info shell let intcmp"
+
+[contexts.main]
+rules = [
+  { match = '^\t', push = ["recipe", "make-shell:", "recipe-start"] },
+  { match = '#', scope = "comment", push = "comment" },
+  { match = '-include\b', at_line_start = true, scope = "keyword" },
+  { words = "define", at_line_start = true, scope = "keyword", push = "define-name" },
+  { match = 'else\s+if(?:n?eq|n?def)\b', at_line_start = true, scope = "keyword-control" },
+  { words = "control", at_line_start = true, scope = "keyword-control" },
+  { words = "keyword", at_line_start = true, scope = "keyword" },
+  { words = "export", at_line_start = true, scope = "storage-modifier" },
+  { match = '([^\s:#=?+!$][^\s:#=?+!]*)\s*([:?+!]?=|:::?=)\s*', captures = { 1 = "variable", 2 = "operator" }, push = "value" },
+  { match = '(\.[A-Z_]+)\s*(:)', at_line_start = true, captures = { 1 = "keyword", 2 = "operator" }, push = "prerequisites" },
+  { match = '((?:[^\s:#=$]|\$\([^()]*\)|\$\{[^{}]*\}|\$[@<^*])(?:[^:#=$]|\$\([^()]*\)|\$\{[^{}]*\}|\$[@<^*%])*?)\s*(?:&)?::?(?:[^=:]|$)', at_line_start = true, peek = true, symbol = { 1 = "function" }, push = "targets" },
+  { include = "expansions" },
+]
+
+[contexts.targets]
+scope = "function-def"
+rules = [{ match = '&?::?', scope = "operator", set = "prerequisites" }, { include = "expansions" }]
+
+[contexts.prerequisites]
+eol = "pop-unless-escaped"
+rules = [
+  { match = ';', scope = "punctuation", push = ["recipe", "make-shell:"] },
+  { match = '#', scope = "comment", push = "comment" },
+  { match = '(\S+)\s*([:?+!]?=)\s*', captures = { 1 = "variable", 2 = "operator" }, push = "value" },
+  { match = '\\$', scope = "punctuation" },
+  { match = '\|', scope = "operator" },
+  { include = "expansions" },
+]
+
+[contexts.comment]
+scope = "comment"
+eol = "close-unless-escaped"
+
+[contexts.value]
+scope = "string"
+eol = "pop-unless-escaped"
+rules = [{ match = '\\$', scope = "punctuation" }, { match = '#', scope = "comment", push = "comment" }, { include = "expansions" }]
+
+[contexts.define-name]
+rules = [{ match = '(\S+)\s*([:?+]?=)?\s*$', captures = { 1 = "macro", 2 = "operator" }, symbol = { 1 = "macro" }, set = "definition" }]
+
+[contexts.definition]
+scope = "string"
+rules = [{ match = 'endef\b', at_line_start = true, scope = "keyword", pop = true }, { include = "expansions" }]
+
+[contexts.expansions]
+rules = [
+  { match = '\$\$', scope = "string-escape" },
+  { match = '\$[@<^+?*%|](?:[DF]\b)?|\$[({][@<^+?*%][DF]?[)}]', scope = "variable-language" },
+  { match = '\$\(', scope = "string-interpolation", push = "call" },
+  { match = '\$\{', scope = "string-interpolation", push = "call-brace" },
+  { match = '\$[A-Za-z]', scope = "variable" },
+]
+
+[contexts.call]
+rules = [{ match = '\)', scope = "string-interpolation", pop = true }, { match = '\(', push = "parens" }, { include = "call-parts" }]
+
+[contexts.call-brace]
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { include = "call-parts" }]
+
+[contexts.parens]
+rules = [{ match = '\)', pop = true }, { match = '\(', push = "parens" }, { include = "call-parts" }]
+
+[contexts.call-parts]
+rules = [
+  { words = "functions", after = ["(", "{"], followed_by = '\s', scope = "function" },
+  { match = '[^\s$(){}:,=\\]+', after = ["$(", "${"], followed_by = '[)}:]', scope = "variable" },
+  { include = "expansions" },
+  { chars = ",:", scope = "punctuation" },
+  { chars = "=", scope = "operator" },
+]
+
+# A recipe is a shell script that ends at its line, unless the line ends in a backslash.
+[contexts.recipe]
+eol = "close-unless-escaped"
+
+[contexts.recipe-start]
+otherwise = "pop"
+rules = [{ match = '[@+-]+', scope = "operator", pop = true }]

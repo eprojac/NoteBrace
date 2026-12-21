@@ -1,0 +1,40 @@
+{
+  "language": "java",
+  "snippets": [
+    {
+      "trigger": "cls",
+      "label": "Class",
+      "body": "public class ${1:${TM_FILENAME_BASE:Name}} {\n\t${2}\n}"
+    },
+    {
+      "trigger": "main",
+      "label": "Main method",
+      "body": "public static void main(String[] args) {\n\t${1}\n}"
+    },
+    {
+      "trigger": "rec",
+      "label": "Record",
+      "body": "public record ${1:Name}(${2:String title}) {}"
+    },
+    {
+      "trigger": "fore",
+      "label": "Loop over a collection",
+      "body": "for (${1:String} ${2:item} : ${3:items}) {\n\t${4:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "try",
+      "label": "Use something that must be closed",
+      "body": "try (${1:var reader = Files.newBufferedReader(path)}) {\n\t${2:$TM_SELECTED_TEXT}\n} catch (${3:IOException} error) {\n\t${4:throw new UncheckedIOException(error);}\n}"
+    },
+    {
+      "trigger": "pr",
+      "label": "Print a value",
+      "body": "System.out.println(\"${1:value}: \" + $1);"
+    },
+    {
+      "trigger": "test",
+      "label": "Test method",
+      "body": "@Test\nvoid ${1:doesSomething}() {\n\tassertEquals(${2:expected}, ${3:actual});\n}"
+    }
+  ]
+}

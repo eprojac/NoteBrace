@@ -1,0 +1,35 @@
+{
+  "language": "markdown",
+  "snippets": [
+    {
+      "trigger": "link",
+      "label": "Link",
+      "body": "[${1:${TM_SELECTED_TEXT:text}}](${2:address})"
+    },
+    {
+      "trigger": "img",
+      "label": "Picture",
+      "body": "![${1:description}](${2:address})"
+    },
+    {
+      "trigger": "code",
+      "label": "Block of code",
+      "body": "```${1:text}\n${2:$TM_SELECTED_TEXT}\n```"
+    },
+    {
+      "trigger": "table",
+      "label": "Table",
+      "body": "| ${1:Name} | ${2:Value} |\n|---|---|\n| ${3} | ${4} |"
+    },
+    {
+      "trigger": "task",
+      "label": "Task list",
+      "body": "- [ ] ${1:first}\n- [ ] ${2:second}"
+    },
+    {
+      "trigger": "more",
+      "label": "Part that can be folded",
+      "body": "<details>\n<summary>${1:More}</summary>\n\n${2:$TM_SELECTED_TEXT}\n\n</details>"
+    }
+  ]
+}

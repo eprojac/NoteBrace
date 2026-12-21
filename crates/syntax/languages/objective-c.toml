@@ -1,0 +1,83 @@
+name = "Objective-C"
+aliases = ["objc", "obj-c", "objectivec"]
+extensions = ["m", "mm"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+
+#---
+extends = ["c"]
+
+[lists]
+"+constant" = "YES NO nil Nil"
+"+builtin" = "id instancetype SEL IMP BOOL Class NSInteger NSUInteger CGFloat"
+"+modifier" = "__weak __strong __block __unsafe_unretained __autoreleasing __bridge __kindof _Nonnull _Nullable nonnull nullable IBOutlet IBAction"
+"+control" = "in"
+language = "self super _cmd"
+property = "nonatomic atomic strong weak copy assign retain readonly readwrite getter setter class nullable nonnull unsafe_unretained direct null_resettable null_unspecified"
+"+common" = "NSString NSArray NSDictionary NSNumber NSObject NSError NSLog NSData NSDate NSURL"
+
+[contexts.main]
+before = [
+  { match = '[-+]\s*\([^()]*(?:\([^()]*\)[^()]*)*\)\s*(@{ident})', at_line_start = true, peek = true, symbol = { 1 = "method" }, push = "method" },
+  { match = '[-+]', at_line_start = true, followed_by = '\s*\(', peek = true, push = "method" },
+]
+
+[contexts.base]
+before = [
+  { match = '@"', scope = "string", push = "string" },
+  { match = '@(?:interface|implementation|protocol)\b', followed_by = '\s+@{ident}\s*[^;,\s]|\s+@{ident}\s*$', scope = "storage", push = "class-name" },
+  { match = '@class\b|@protocol\b', scope = "storage" },
+  { match = '@property\b', scope = "storage", push = "property-head" },
+  { match = '@(?:end|synthesize|dynamic|import|public|private|protected|package|optional|required|compatibility_alias)\b', scope = "keyword" },
+  { match = '@(?:try|catch|finally|throw|autoreleasepool|synchronized|available)\b', scope = "keyword-control" },
+  { match = '@(?:selector|encode|defs)\b', scope = "keyword-operator" },
+  { match = '@', followed_by = '[\[{(0-9]|YES|NO', scope = "operator" },
+]
+
+[contexts.words]
+before = [{ words = "language", scope = "variable-language" }]
+
+[contexts.names]
+before = [{ ident = "any", after = [" ", "]"], followed_by = ':(?:[^:]|$)', not_after = ["? ", "case "], scope = "function" }]
+
+[contexts.class-name]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "type-def", symbol = "type", set = "class-head" }]
+
+[contexts.class-head]
+eol = "pop"
+rules = [
+  { include = "comments" },
+  { match = '\{', scope = "bracket", set = "struct-body" },
+  { ident = "any", scope = "type" },
+  { chars = "()", scope = "bracket" },
+  { chars = "<>*", scope = "operator" },
+  { chars = ":,", scope = "punctuation" },
+]
+
+[contexts.property-head]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "property-attributes" }]
+
+[contexts.property-attributes]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { words = "property", scope = "storage-modifier" },
+  { ident = "any", scope = "function" },
+  { chars = ",:", scope = "punctuation" },
+  { chars = "=", scope = "operator" },
+]
+
+[contexts.method]
+rules = [
+  { match = '[{;]', peek = true, pop = true },
+  { include = "comments" },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { ident = "any", next = ":", scope = "function-def" },
+  { ident = "any", after = [":", ")", ": ", ") "], next = ["$", "{", ";"], not_after = ["::"], scope = "function-def" },
+  { ident = "any", scope = "variable-parameter" },
+  { chars = "-+", scope = "operator" },
+  { chars = ":,.", scope = "punctuation" },
+]

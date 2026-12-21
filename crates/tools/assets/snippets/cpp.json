@@ -1,0 +1,40 @@
+{
+  "language": "cpp",
+  "snippets": [
+    {
+      "trigger": "main",
+      "label": "Main function",
+      "body": "#include <iostream>\n\nint main() {\n\t${1}\n}"
+    },
+    {
+      "trigger": "cls",
+      "label": "Class",
+      "body": "class ${1:Name} {\npublic:\n\texplicit $1(${2:int value});\n\nprivate:\n\t${3:int value_;}\n};"
+    },
+    {
+      "trigger": "for",
+      "label": "Loop over a container",
+      "body": "for (${1|const auto&,auto&,auto|} ${2:item} : ${3:items}) {\n\t${4:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "ns",
+      "label": "Namespace",
+      "body": "namespace ${1:name} {\n\n${2:$TM_SELECTED_TEXT}\n\n}  // namespace $1"
+    },
+    {
+      "trigger": "tpl",
+      "label": "Function template",
+      "body": "template <typename ${1:T}>\n${2:T} ${3:name}(const $1& ${4:value}) {\n\t${5}\n}"
+    },
+    {
+      "trigger": "lam",
+      "label": "Lambda",
+      "body": "auto ${1:name} = [${2:&}](${3}) {\n\t${4}\n};"
+    },
+    {
+      "trigger": "uptr",
+      "label": "Owning pointer",
+      "body": "auto ${1:item} = std::make_unique<${2:Type}>(${3});"
+    }
+  ]
+}

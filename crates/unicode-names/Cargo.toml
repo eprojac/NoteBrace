@@ -1,0 +1,12 @@
+[package]
+name = "unicode_names2"
+# Cargo takes it in place of the package of this name because the version fits.
+version = "1.3.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Stands in for the table of all Unicode names, which laying out Python does not need"
+
+[lints]
+workspace = true

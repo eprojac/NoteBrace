@@ -1,0 +1,30 @@
+{
+  "language": "lua",
+  "snippets": [
+    {
+      "trigger": "fn",
+      "label": "Local function",
+      "body": "local function ${1:name}(${2})\n\t${3:$TM_SELECTED_TEXT}\nend"
+    },
+    {
+      "trigger": "fori",
+      "label": "Loop with an index",
+      "body": "for ${1:i} = 1, ${2:#items} do\n\t${3:$TM_SELECTED_TEXT}\nend"
+    },
+    {
+      "trigger": "forp",
+      "label": "Loop over a table",
+      "body": "for ${1:key}, ${2:value} in ${3|pairs,ipairs|}(${4:items}) do\n\t${5:$TM_SELECTED_TEXT}\nend"
+    },
+    {
+      "trigger": "mod",
+      "label": "Module",
+      "body": "local ${1:M} = {}\n\n${2}\n\nreturn $1"
+    },
+    {
+      "trigger": "cls",
+      "label": "Class with a constructor",
+      "body": "local ${1:Name} = {}\n$1.__index = $1\n\nfunction $1.new(${2})\n\treturn setmetatable({}, $1)\nend"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[package]
+name = "notebrace-bytes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Files as bytes: reading them piece by piece, finding bytes and text in them, what they mean"
+
+[lints]
+workspace = true
+
+[dependencies]
+regex.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,40 @@
+[package]
+name = "notebrace-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "../../packaging/windows/build.rs"
+description = "The editing session and its commands: every action is a command"
+
+[lints]
+workspace = true
+
+[dependencies]
+notebrace-text.workspace = true
+notebrace-syntax.workspace = true
+notebrace-search.workspace = true
+notebrace-tools.workspace = true
+notebrace-files.workspace = true
+notebrace-bytes.workspace = true
+notebrace-config.workspace = true
+notebrace-kinds.workspace = true
+notebrace-vim.workspace = true
+notebrace-servers.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+log.workspace = true
+chrono.workspace = true
+regex.workspace = true
+unicode-segmentation.workspace = true
+craft-proof.workspace = true
+
+# The manifest that the test programs need on Windows.
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+

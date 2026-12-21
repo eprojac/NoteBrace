@@ -1,0 +1,77 @@
+name = "SCSS"
+aliases = ["sass"]
+extensions = ["scss"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 2 }
+
+#---
+extends = ["css"]
+
+[vars]
+call = '[A-Za-z_-][A-Za-z0-9_.-]*'
+
+[lists]
+"+logic" = "if else in through as with show hide"
+constant = "true false null"
+
+[contexts.comments]
+before = [{ match = '//', scope = "comment", push = "line-comment" }]
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+
+[contexts.main]
+before = [{ include = "variables" }]
+
+[contexts.variables]
+rules = [{ match = '\$@{ident}', followed_by = '\s*:', scope = "variable", push = "property" }]
+
+[contexts.declarations]
+before = [
+  { include = "variables" },
+  { match = '#\{', followed_by = '[^{}]*\}[A-Za-z0-9_-]*\s*:\s', scope = "string-interpolation", push = ["property", "interpolation"] },
+  { match = '@{ident}', followed_by = '(?:#\{[^{}]*\}[A-Za-z0-9_-]*)+\s*:\s', scope = "property", push = "property" },
+  { match = '(@{ident})(:)\s*(\{)', captures = { 1 = "property", 2 = "punctuation", 3 = "bracket" }, push = "block" },
+]
+
+[contexts.property]
+before = [{ match = '#\{', scope = "string-interpolation", push = "interpolation" }, { match = '@{ident}', scope = "property" }]
+
+[contexts.at-rules]
+before = [
+  { match = '(@(?:mixin|function))\s+(@{call})', captures = { 1 = "keyword", 2 = "function-def" }, symbol = { 2 = "function" }, push = "at-rule" },
+  { match = '(@include)\s+(@{call})', captures = { 1 = "keyword", 2 = "function" }, push = "at-rule" },
+  { match = '@extend\b', scope = "keyword", push = "selector" },
+  { match = '@(?:return|content|debug|warn|error)\b', scope = "keyword", push = "at-rule" },
+]
+
+[contexts.selector-parts]
+before = [
+  { match = '#\{', scope = "string-interpolation", push = "interpolation" },
+  { match = '&(?:[A-Za-z0-9_-]+)?', scope = "variable-language" },
+  { match = '%@{ident}', scope = "tag-attribute" },
+  { match = '[.#]', followed_by = '#\{', scope = "tag-attribute" },
+  { match = '!optional\b', scope = "keyword" },
+]
+
+[contexts.string-parts]
+before = [{ match = '#\{', scope = "string-interpolation", push = "interpolation" }]
+
+[contexts.values]
+before = [
+  { match = '#\{', scope = "string-interpolation", push = "interpolation" },
+  { match = '\$@{ident}', scope = "variable" },
+  { match = '&', scope = "variable-language" },
+  { match = '[!=]=', scope = "operator" },
+  { words = "constant", scope = "constant" },
+  { match = '(?:and|or|not)\b', scope = "keyword-operator" },
+  { match = '(@{ident})(\.)', followed_by = '[$A-Za-z]', captures = { 1 = "namespace", 2 = "punctuation" } },
+  { match = '@{ident}', followed_by = '\s*:\s', scope = "property" },
+]
+
+[contexts.interpolation]
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { include = "values" }]

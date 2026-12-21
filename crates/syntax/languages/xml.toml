@@ -1,0 +1,87 @@
+name = "XML"
+aliases = ["svg"]
+extensions = ["xml", "svg", "xsd", "xsl", "xslt", "plist", "rss", "atom", "xaml", "csproj", "vbproj", "fsproj", "vcxproj", "filters", "props", "targets", "resx", "nuspec", "kml", "gpx", "dae", "storyboard", "xib", "wsdl", "rng", "iml", "xul", "jnlp", "opml", "tmx", "xliff", "xlf", "wxs", "urdf", "sdf", "launch", "qrc", "ui"]
+first_line = '^\s*<\?xml\b'
+block_comment = ["<!--", "-->"]
+brackets = ["<>", "[]", "()"]
+indent = { increase = '<[A-Za-z_][^<>/]*>\s*$|<[A-Za-z_][^<>]*[^<>/]>\s*$', decrease = '^\s*</[A-Za-z_][^<>]*>\s*$' }
+
+#---
+symbols = { nesting = "flat" }
+
+[vars]
+name = '[A-Za-z_\x80-\xff][A-Za-z0-9._\x80-\xff-]*'
+
+[contexts.main]
+rules = [
+  { match = '<!--', scope = "comment", push = "comment" },
+  { match = '<!\[CDATA\[', scope = "punctuation", push = "cdata" },
+  { match = '(<\?)(@{name})', captures = { 1 = "punctuation", 2 = "keyword" }, push = "instruction" },
+  { match = '<!(?:DOCTYPE|doctype)\b', scope = "keyword", push = "doctype" },
+  { match = '(</?)(@{name})(:)(@{name})', captures = { 1 = "punctuation", 2 = "namespace", 3 = "punctuation", 4 = "tag" }, push = "tag" },
+  { match = '(</?)(@{name})', captures = { 1 = "punctuation", 2 = "tag" }, push = "tag" },
+  { include = "entities" },
+  { match = '[<&]', scope = "invalid" },
+]
+
+[contexts.entities]
+rules = [{ match = '[&%](?:@{name}|#[0-9]+|#x[0-9A-Fa-f]+);', scope = "constant" }]
+
+[contexts.comment]
+scope = "comment"
+rules = [{ match = '-->', scope = "comment", pop = true }]
+
+[contexts.cdata]
+scope = "string"
+rules = [{ match = '\]\]>', scope = "punctuation", pop = true }]
+
+[contexts.instruction]
+rules = [{ match = '\?>', scope = "punctuation", pop = true }, { include = "attributes" }]
+
+[contexts.tag]
+rules = [{ match = '/?>', scope = "punctuation", pop = true }, { match = '<', peek = true, pop = true }, { include = "attributes" }]
+
+[contexts.attributes]
+rules = [
+  { match = '(id|xml:id)\s*(=)\s*("([^"]*)")', after = [" ", "\t"], captures = { 1 = "tag-attribute", 2 = "operator", 3 = "string" }, symbol = { 4 = "tag" } },
+  { match = '(@{name})(:)(@{name})', captures = { 1 = "namespace", 2 = "punctuation", 3 = "tag-attribute" } },
+  { match = '@{name}', scope = "tag-attribute" },
+  { match = '=', scope = "operator" },
+  { match = '"', scope = "string", push = "double" },
+  { match = '\x27', scope = "string", push = "single" },
+]
+
+[contexts.double]
+scope = "string"
+rules = [{ match = '"', scope = "string", pop = true }, { include = "entities" }]
+
+[contexts.single]
+scope = "string"
+rules = [{ match = '\x27', scope = "string", pop = true }, { include = "entities" }]
+
+[contexts.doctype]
+rules = [
+  { match = '>', scope = "keyword", pop = true },
+  { match = '\[', scope = "bracket", push = "subset" },
+  { match = '"[^"]*"|\x27[^\x27]*\x27', scope = "string" },
+  { match = '(?:SYSTEM|PUBLIC)\b', scope = "keyword" },
+  { match = '@{name}', scope = "type" },
+]
+
+[contexts.subset]
+rules = [
+  { match = '\]', scope = "bracket", pop = true },
+  { match = '<!--', scope = "comment", push = "comment" },
+  { match = '<!(?:ENTITY|ELEMENT|ATTLIST|NOTATION)\b', scope = "keyword", push = "declaration" },
+  { include = "entities" },
+]
+
+[contexts.declaration]
+rules = [
+  { match = '>', scope = "keyword", pop = true },
+  { match = '"[^"]*"|\x27[^\x27]*\x27', scope = "string" },
+  { match = '#?(?:SYSTEM|PUBLIC|CDATA|PCDATA|REQUIRED|IMPLIED|FIXED|EMPTY|ANY|IDREFS?|ID|NMTOKENS?|NDATA)\b', scope = "keyword" },
+  { match = '@{name}', scope = "type" },
+  { chars = "()", scope = "bracket" },
+  { chars = "|,?*+%", scope = "operator" },
+]

@@ -1,0 +1,48 @@
+@use "sass:math" as m;
+$map: (a: 1px, b: 2px);
+%place {
+    color: red;
+}
+@mixin foo($a: 1, $b...) {
+    width: calc(100% - #{$a});
+    &:hover {
+        color: RED;
+    }
+    &-suffix {
+        margin: -$a auto;
+    }
+    & + & {
+        x: y;
+    }
+}
+.a {
+    @include foo($a: 2px) {
+        content: "a";
+    }
+    @extend %place;
+    font: {
+        family: Foo;
+        size: 12px;
+    }
+    // line comment
+    .b & {
+        width: m.div(10px, 2);
+        height: $a + $b;
+        margin: $a -$b;
+    }
+    @if $a == 1 {
+        a: b;
+    } @else if not $b {
+        c: d;
+    } @else {
+        e: f;
+    }
+    @each $k, $v in $map {
+        .#{$k}-x {
+            width: $v;
+        }
+    }
+}
+@function f($x) {
+    @return $x * 2;
+}

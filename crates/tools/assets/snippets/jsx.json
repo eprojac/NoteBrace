@@ -1,0 +1,33 @@
+{
+  "languages": [
+    "jsx",
+    "tsx"
+  ],
+  "snippets": [
+    {
+      "trigger": "comp",
+      "label": "Function component",
+      "body": "export function ${1:${TM_FILENAME_BASE:Component}}({ ${2:children} }) {\n\treturn (\n\t\t<${3:div}>\n\t\t\t${4:{children\\}}\n\t\t</$3>\n\t);\n}"
+    },
+    {
+      "trigger": "state",
+      "label": "State value and its setter",
+      "body": "const [${1:value}, set${1/(.*)/${1:/pascalcase}/}] = useState(${2:null});"
+    },
+    {
+      "trigger": "effect",
+      "label": "Effect with clean-up",
+      "body": "useEffect(() => {\n\t${1}\n\treturn () => {\n\t\t${2}\n\t};\n}, [${3}]);"
+    },
+    {
+      "trigger": "list",
+      "label": "Elements from a list",
+      "body": "{${1:items}.map((${2:item}) => (\n\t<${3:li} key={$2.${4:id}}>{$2.${5:name}}</$3>\n))}"
+    },
+    {
+      "trigger": "when",
+      "label": "Show something only when a condition holds",
+      "body": "{${1:condition} && (\n\t${2:$TM_SELECTED_TEXT}\n)}"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+name = "JSX"
+aliases = ["react", "javascriptreact"]
+extensions = ["jsx"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+
+#---
+extends = ["javascript", "jsx-parts"]

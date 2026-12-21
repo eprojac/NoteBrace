@@ -1,0 +1,137 @@
+# The usual language servers, for the languages in crates/syntax/languages.
+#
+# languages   key of the language = the name the protocol has for it
+# commands    the program and its arguments; the first one that is installed is used
+# root_files  files that stand at the top of a project in this language, `*.x` for any with that ending
+# side_work   words, in small letters, in the names of work a server reports that is not about reading
+#             the project: nobody has to wait for it
+# watches     it looks for changed files by itself as long as nobody offers to tell it about them; the
+#             others have to be told
+
+[[server]]
+languages = { rust = "rust" }
+commands = [["rust-analyzer"]]
+root_files = ["Cargo.toml", "rust-project.json"]
+side_work = ["flycheck", "cargo check", "cargo clippy"]
+watches = true
+
+[[server]]
+languages = { c = "c", cpp = "cpp", objective-c = "objective-c" }
+commands = [["clangd"], ["ccls"]]
+root_files = ["compile_commands.json", "compile_flags.txt", ".clangd", "CMakeLists.txt", "meson.build"]
+
+[[server]]
+languages = { go = "go" }
+commands = [["gopls"]]
+root_files = ["go.work", "go.mod"]
+
+[[server]]
+languages = { python = "python" }
+commands = [["basedpyright-langserver", "--stdio"], ["pyright-langserver", "--stdio"], ["pylsp"], ["jedi-language-server"]]
+root_files = ["pyproject.toml", "pyrightconfig.json", "setup.py", "setup.cfg", "requirements.txt", "Pipfile"]
+
+[[server]]
+languages = { typescript = "typescript", tsx = "typescriptreact", javascript = "javascript", jsx = "javascriptreact" }
+commands = [["typescript-language-server", "--stdio"], ["vtsls", "--stdio"]]
+root_files = ["tsconfig.json", "jsconfig.json", "package.json"]
+watches = true
+
+[[server]]
+languages = { swift = "swift" }
+commands = [["sourcekit-lsp"]]
+root_files = ["Package.swift", "buildServer.json", "compile_commands.json"]
+
+[[server]]
+languages = { zig = "zig" }
+commands = [["zls"]]
+root_files = ["build.zig", "zls.json"]
+
+[[server]]
+languages = { lua = "lua" }
+commands = [["lua-language-server"]]
+root_files = [".luarc.json", ".luarc.jsonc", ".luacheckrc"]
+
+[[server]]
+languages = { java = "java" }
+commands = [["jdtls"]]
+root_files = ["settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts", "pom.xml", ".project"]
+
+[[server]]
+languages = { kotlin = "kotlin" }
+commands = [["kotlin-language-server"], ["kotlin-lsp", "--stdio"]]
+root_files = ["settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts", "pom.xml"]
+
+[[server]]
+languages = { scala = "scala" }
+commands = [["metals"]]
+root_files = ["build.sbt", "build.sc", "pom.xml", "build.gradle"]
+
+[[server]]
+languages = { ruby = "ruby" }
+commands = [["ruby-lsp"], ["solargraph", "stdio"]]
+root_files = ["Gemfile", "Rakefile", "*.gemspec"]
+
+[[server]]
+languages = { php = "php" }
+commands = [["intelephense", "--stdio"], ["phpactor", "language-server"]]
+root_files = ["composer.json"]
+
+[[server]]
+languages = { csharp = "csharp" }
+commands = [["csharp-ls"], ["omnisharp", "-lsp"], ["OmniSharp", "-lsp"]]
+root_files = ["*.sln", "*.slnx", "global.json", "*.csproj"]
+
+[[server]]
+languages = { shell = "shellscript" }
+commands = [["bash-language-server", "start"]]
+root_files = [".git"]
+
+[[server]]
+languages = { hcl = "terraform" }
+commands = [["terraform-ls", "serve"]]
+root_files = [".terraform.lock.hcl", ".terraform"]
+
+[[server]]
+languages = { dart = "dart" }
+commands = [["dart", "language-server"]]
+root_files = ["pubspec.yaml"]
+
+[[server]]
+languages = { elixir = "elixir" }
+commands = [["elixir-ls"]]
+root_files = ["mix.exs"]
+
+[[server]]
+languages = { erlang = "erlang" }
+commands = [["elp", "server"], ["erlang_ls"]]
+root_files = ["rebar.config", "erlang.mk"]
+
+[[server]]
+languages = { haskell = "haskell" }
+commands = [["haskell-language-server-wrapper", "--lsp"]]
+root_files = ["hie.yaml", "stack.yaml", "cabal.project", "package.yaml", "*.cabal"]
+
+[[server]]
+languages = { perl = "perl" }
+commands = [["perlnavigator", "--stdio"]]
+root_files = ["cpanfile", "Makefile.PL", "dist.ini"]
+
+[[server]]
+languages = { svelte = "svelte" }
+commands = [["svelteserver", "--stdio"]]
+root_files = ["svelte.config.js", "package.json"]
+
+[[server]]
+languages = { latex = "latex" }
+commands = [["texlab"]]
+root_files = [".latexmkrc", "latexmkrc", ".git"]
+
+[[server]]
+languages = { markdown = "markdown" }
+commands = [["marksman", "server"]]
+root_files = [".marksman.toml", ".git"]
+
+[[server]]
+languages = { protobuf = "proto" }
+commands = [["protols"]]
+root_files = ["protols.toml", "buf.yaml"]

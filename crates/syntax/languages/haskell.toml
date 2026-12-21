@@ -1,0 +1,111 @@
+name = "Haskell"
+extensions = ["hs", "lhs", "hsc", "hs-boot"]
+interpreters = ["runhaskell", "runghc", "stack"]
+line_comment = "--"
+block_comment = ["{-", "-}"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true, increase = '(?:\b(?:where|do|of|let|then|else)|=|->)\s*$' }
+default_indent = { tabs = false, width = 2 }
+
+#---
+word_continue = "'"
+symbols = { nesting = "indent" }
+
+[vars]
+name = '[a-z_][A-Za-z0-9_\x27]*'
+path = '(?:[A-Z][A-Za-z0-9_\x27]*\.)+'
+symbol = '[-!#$%&*+./<=>?@\\^|~:]'
+
+[lists]
+control = "if then else case of do mdo let in where"
+keyword = "import qualified as hiding deriving via stock anyclass forall infix infixl infixr foreign default pattern family role"
+data = "data newtype class type"
+instance = "instance"
+import = "import"
+module = "module"
+common = "Int Integer Float Double Bool Char String Maybe Just Nothing Either Left Right IO Show Eq Ord Monad Functor print putStrLn show map filter foldr foldl head tail length null concat main pure"
+
+[contexts.main]
+rules = [
+  { match = '\{-#', scope = "attribute", push = "pragma" },
+  { match = '\{-\s*[|^]', scope = "doc-comment", push = "block-doc" },
+  { match = '\{-', scope = "comment", push = "block-comment" },
+  { match = '--+\s*[|^]', not_after = [":", "|", "<", ">", "="], scope = "doc-comment", push = "doc" },
+  { match = '--+', not_followed_by = '[!#$%&*+./<=>?@\\^|~:]', scope = "comment", push = "comment" },
+  { match = '^#(?:if|ifdef|ifndef|else|elif|endif|define|include|undef)\b.*', scope = "keyword-control" },
+  { match = '"', scope = "string", push = "string" },
+  { match = '\x27(?:\\(?:[0-9]+|x[0-9A-Fa-f]+|o[0-7]+|[A-Z]+|\^.|.)|[^\x27\\\x80-\xff]|[\x80-\xff]{2,8})\x27', scope = "string" },
+  { match = '0[xX][0-9A-Fa-f_]+|0[oO][0-7_]+|0[bB][01_]+|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?', scope = "number" },
+  { words = "module", at_line_start = true, scope = "keyword", push = "module-name" },
+  { words = "import", at_line_start = true, scope = "keyword", push = "import-name" },
+  { match = '(as)\s+([A-Z][A-Za-z0-9_.\x27]*)', captures = { 1 = "keyword", 2 = "namespace" } },
+  { words = "data", scope = "storage", push = "type-head" },
+  { match = 'instance\s+(?:[^=]*=>\s*)?(.+?)\s*(?:\bwhere\b.*|--.*)?$', at_line_start = true, peek = true, symbol = { 1 = "type" } },
+  { words = "instance", scope = "storage" },
+  { words = "control", scope = "keyword-control" },
+  { words = "keyword", scope = "keyword" },
+  { match = '(?:@{name}|\(@{symbol}+\))(?:\s*,\s*@{name})*', at_line_start = true, followed_by = '\s*::', scope = "function-def", symbol = "function" },
+  { match = '^@{name}', followed_by = '\s|$', not_followed_by = '\s+(?:[-#$%&*+./<>?^:]|[=|!~@]{2}|`|\x27\x27)', scope = "function-def", symbol = "declaration" },
+  { match = '(@{path})(@{name})', captures = { 1 = "namespace", 2 = "function" } },
+  { match = '(@{path})([A-Z][A-Za-z0-9_\x27]*)', captures = { 1 = "namespace", 2 = "type" } },
+  { ident = "capital", scope = "type" },
+  { match = '`[A-Za-z_][A-Za-z0-9_.\x27]*`', scope = "operator" },
+  { chars = "{}[]()", scope = "bracket" },
+  { chars = "-!#$%&*+./<=>?@\\^|~:", scope = "operator" },
+  { chars = ",;", scope = "punctuation" },
+]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.doc]
+scope = "doc-comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '\{-', scope = "comment", push = "block-comment" }, { match = '-\}', scope = "comment", pop = true }]
+
+[contexts.block-doc]
+scope = "doc-comment"
+rules = [{ match = '\{-', scope = "doc-comment", push = "block-doc" }, { match = '-\}', scope = "doc-comment", pop = true }]
+
+[contexts.pragma]
+scope = "attribute"
+rules = [{ match = '#-\}', scope = "attribute", pop = true }]
+
+[contexts.string]
+scope = "string"
+eol = "close-unless-escaped"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '\\(?:[0-9]+|x[0-9A-Fa-f]+|o[0-7]+|[A-Z]{2,3}|\^.|.|$)', scope = "string-escape" }]
+
+[contexts.module-name]
+otherwise = "pop"
+rules = [{ match = '(?:@{path})?[A-Z][A-Za-z0-9_\x27]*', scope = "namespace", symbol = "module", pop = true }]
+
+[contexts.import-name]
+otherwise = "pop"
+rules = [
+  { words = "keyword", scope = "keyword" },
+  { match = '"[^"]*"', scope = "string" },
+  { match = '(?:@{path})?[A-Z][A-Za-z0-9_\x27]*', scope = "namespace", pop = true },
+]
+
+# `data T a`, `class (Eq a) => C a`, `type family F a`: the name is the first one after any `=>`.
+[contexts.type-head]
+otherwise = "pop"
+rules = [
+  { words = "keyword", scope = "keyword" },
+  { words = "data", scope = "storage" },
+  { match = '[^=]*=>', peek = true, set = "type-context" },
+  { ident = "capital", scope = "type-def", symbol = "type", pop = true },
+]
+
+[contexts.type-context]
+eol = "pop"
+rules = [{ match = '=>', scope = "operator", set = "type-name" }, { include = "main" }]
+
+[contexts.type-name]
+otherwise = "pop"
+rules = [{ ident = "capital", scope = "type-def", symbol = "type", pop = true }]

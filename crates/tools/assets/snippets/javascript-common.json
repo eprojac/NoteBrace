@@ -1,0 +1,55 @@
+{
+  "languages": [
+    "javascript",
+    "jsx",
+    "typescript",
+    "tsx"
+  ],
+  "snippets": [
+    {
+      "trigger": "forof",
+      "label": "Loop over a list",
+      "body": "for (const ${1:item} of ${2:items}) {\n\t${3:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "fori",
+      "label": "Loop with an index",
+      "body": "for (let ${1:i} = 0; $1 < ${2:items}.length; $1++) {\n\t${3:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "ife",
+      "label": "If and else",
+      "body": "if (${1:condition}) {\n\t${2:$TM_SELECTED_TEXT}\n} else {\n\t${3}\n}"
+    },
+    {
+      "trigger": "try",
+      "label": "Try and catch",
+      "body": "try {\n\t${1:$TM_SELECTED_TEXT}\n} catch (${2:error}) {\n\t${3:console.error($2);}\n}"
+    },
+    {
+      "trigger": "sw",
+      "label": "Switch over a value",
+      "body": "switch (${1:value}) {\n\tcase ${2:one}:\n\t\t${3}\n\t\tbreak;\n\tdefault:\n\t\t${4}\n}"
+    },
+    {
+      "trigger": "imp",
+      "label": "Import names from a module",
+      "body": "import { ${2:thing} } from '${1:module}';"
+    },
+    {
+      "trigger": "log",
+      "label": "Print a value with its name",
+      "body": "console.log('${1:value}', $1);"
+    },
+    {
+      "trigger": "test",
+      "label": "Test case",
+      "body": "test('${1:does something}', () => {\n\texpect(${2:actual}).toBe(${3:expected});\n});"
+    },
+    {
+      "trigger": "desc",
+      "label": "Group of tests",
+      "body": "describe('${1:unit}', () => {\n\t${2:$TM_SELECTED_TEXT}\n});"
+    }
+  ]
+}

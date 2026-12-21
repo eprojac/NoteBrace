@@ -1,0 +1,211 @@
+name = "Markdown"
+aliases = ["md", "gfm", "commonmark"]
+extensions = ["md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "mdx", "rmd", "qmd", "livemd"]
+block_comment = ["<!--", "-->"]
+brackets = ["()", "[]", "{}"]
+fold_headings = true
+
+#---
+# `start` looks for front matter on the first line and then steps aside.
+initial = ["main", "start"]
+word_break = "_"
+# "A value came before" means "in a paragraph" here.
+keep_value = true
+embedded = ["main"]
+symbols = { nesting = "heading", max_depth = 6 }
+
+[vars]
+marker = '(?:[-*+]|[0-9]{1,9}[.)])(?:\s+|$)'
+# Text inside of an emphasis. The closing mark has to stand on the same line.
+label = '(?:[^\[\]\\]|\\.|\[(?:[^\[\]\\]|\\.)*\])*'
+title = '(?:\s+(?:"[^"]*"|\x27[^\x27]*\x27|\([^()]*\)))?'
+url = '(?:<[^<>]*>|(?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))*)'
+
+[contexts.start]
+eol = "pop"
+otherwise = "pop"
+rules = [{ match = '^---\s*$', scope = "punctuation", push = ["front-matter", "yaml:"] }, { match = '^\+\+\+\s*$', scope = "punctuation", push = ["front-matter-toml", "toml:"] }]
+
+[contexts.front-matter]
+until = '^(?:---|\.\.\.)\s*$'
+rules = [{ match = '^(?:---|\.\.\.)', scope = "punctuation", pop = true }]
+
+[contexts.front-matter-toml]
+until = '^\+\+\+\s*$'
+rules = [{ match = '^\+\+\+', scope = "punctuation", pop = true }]
+
+[contexts.main]
+rules = [
+  { match = '(?:    |\t)\s*\S.*', at_line_start = true, after_value = false, scope = "code" },
+  { include = "blocks" },
+]
+
+# What is indented under a list item. Code needs a deeper indentation here, and is not looked for in
+# lists within lists, where the same depth is ordinary text.
+[contexts.list]
+dedent = true
+rules = [
+  { match = '@{marker}', at_line_start = true, scope = "list-marker", push = ["inner-list", "item"], carry = "indent" },
+  { match = '(?:        |\t\t|    \t)\s*\S.*', at_line_start = true, after_value = false, scope = "code" },
+  { include = "blocks" },
+]
+
+[contexts.inner-list]
+dedent = true
+rules = [{ include = "blocks" }]
+
+[contexts.blocks]
+rules = [
+  { match = '(`{3,}|~{3,})\s*\{?\.?([A-Za-z0-9_+#-][A-Za-z0-9_+#.-]*)[^`]*$', at_line_start = true, scope = "code", push = ["fence", "$2"], carry = "$1" },
+  { match = '(`{3,}|~{3,})[^`]*$', at_line_start = true, scope = "code", push = "fence", carry = "$1" },
+  { match = '#{1,6}(?:\s+|$)', at_line_start = true, scope = "heading", push = "heading" },
+  { match = '=+\s*$', at_line_start = true, after_value = true, scope = "heading", symbol = "underline-1", value = false },
+  { match = '-+\s*$', at_line_start = true, after_value = true, scope = "heading", symbol = "underline-2", value = false },
+  { match = '(?:\*\s*){3,}$|(?:-\s*){3,}$|(?:_\s*){3,}$', at_line_start = true, scope = "punctuation", value = false },
+  { match = '>', at_line_start = true, scope = "quote", push = "quote" },
+  { match = '\|?(?:\s*:?-+:?\s*\|)+\s*(?::?-+:?\s*)?$', at_line_start = true, scope = "punctuation" },
+  { match = '@{marker}', at_line_start = true, scope = "list-marker", push = ["list", "item"], carry = "indent" },
+  { match = '(\[)(\^[^\[\]\s]+)(\]:)', at_line_start = true, captures = { 1 = "punctuation", 2 = "label", 3 = "punctuation" } },
+  { match = '(\[)(@{label})(\]:)\s*(@{url})', at_line_start = true, captures = { 1 = "punctuation", 2 = "label", 3 = "punctuation", 4 = "link" }, push = "definition" },
+  { include = "inline" },
+]
+
+[contexts.definition]
+eol = "pop"
+rules = [{ match = '"[^"]*"|\x27[^\x27]*\x27|\([^()]*\)', scope = "string" }, { include = "inline" }]
+
+# Right after a list marker: another marker, a check box, a heading or a fence may follow.
+[contexts.item]
+eol = "pop"
+otherwise = "pop"
+rules = [
+  { match = '\[[ xX]\](?:\s+|$)', scope = "list-marker", pop = true },
+  { match = '(?:[-*+]|[0-9]{1,9}[.)])(?:\s+|$)', scope = "list-marker" },
+  { match = '(`{3,}|~{3,})\s*\{?\.?([A-Za-z0-9_+#-][A-Za-z0-9_+#.-]*)[^`]*$', scope = "code", set = ["fence", "$2"], carry = "$1" },
+  { match = '(`{3,}|~{3,})[^`]*$', scope = "code", set = "fence", carry = "$1" },
+  { match = '>', scope = "quote", set = "quote" },
+]
+
+[contexts.heading]
+scope = "heading"
+eol = "close"
+rules = [
+  { match = '(\S.*?)(?:\s+#+)?\s*$', peek = true, symbol = { 1 = "heading" }, set = "heading-text" },
+]
+
+[contexts.heading-text]
+scope = "heading"
+eol = "close"
+rules = [{ include = "code-spans" }, { include = "links" }, { include = "escapes" }]
+
+[contexts.quote]
+scope = "quote"
+eol = "close"
+rules = [
+  { match = '>', scope = "quote" },
+  { match = '(`{3,}|~{3,})\s*\{?\.?([A-Za-z0-9_+#-][A-Za-z0-9_+#.-]*)[^`]*$', after = [">", "> "], scope = "code", set = ["quoted", "quoted-lines", "$2"] },
+  { match = '(?:`{3,}|~{3,})[^`]*$', after = [">", "> "], scope = "code", set = ["quoted", "quoted-lines"] },
+  { include = "inline" },
+]
+
+# A fence in a quote: it ends with its closing line, or where the quote does.
+[contexts.quoted]
+until = '^\s*(?:[^>\s]|$|>[>\s]*(?:`{3,}|~{3,})\s*$)'
+otherwise = "pop"
+rules = [{ match = '(\s*>[>\s]*)(?:`{3,}|~{3,})\s*$', captures = { 1 = "quote" }, scope = "code", pop = true }]
+
+# The mark in front of every line interrupts the code.
+[contexts.quoted-lines]
+scope = "code"
+until = '^\s*>'
+interrupt = "quote-mark"
+
+[contexts.quote-mark]
+otherwise = "pop"
+rules = [{ match = '\s*>+', scope = "quote", pop = true }]
+
+[contexts.fence]
+scope = "code"
+until = "closer"
+rules = [{ closer = "fence", scope = "code", pop = true }]
+
+[contexts.inline]
+rules = [
+  { include = "escapes" },
+  { include = "code-spans" },
+  { include = "links" },
+  { match = '<!--', scope = "comment", push = "comment" },
+  { match = '\*\*\*', followed_by = '[^\s*].*\*\*\*', scope = "bold", push = "strong-emphasis" },
+  { match = '\*\*', followed_by = '[^\s*](?:.*[^\s])?\*\*', scope = "bold", push = "strong" },
+  { match = '\b__', followed_by = '[^\s_](?:.*[^\s])?__(?:[^A-Za-z0-9]|$)', scope = "bold", push = "strong-low" },
+  { match = '\*', followed_by = '[^\s*](?:[^*]*[^\s*])?\*(?:[^*]|$)|[^\s*][^*]*\*\*.*\*\*[^*]*\*', scope = "italic", push = "emphasis" },
+  { match = '\b_', followed_by = '(?:[^\s_]|[A-Za-z0-9]_[A-Za-z0-9])(?:[^_]|[A-Za-z0-9]_[A-Za-z0-9])*_(?:[^A-Za-z0-9_]|$)', scope = "italic", push = "emphasis-low" },
+  { match = '~~', followed_by = '[^\s~].*~~', scope = "strike", push = "strike" },
+  { match = '(</?)([A-Za-z][A-Za-z0-9-]*)', followed_by = '(?:\s[^<>]*|/)?>|\s*$|\s+[A-Za-z-]+\s*=', captures = { 1 = "punctuation", 2 = "tag" }, push = "html:tag" },
+  { match = '&(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#x[0-9A-Fa-f]+);', scope = "constant" },
+  { chars = "|", scope = "punctuation" },
+]
+
+[contexts.escapes]
+rules = [{ match = '\\[!-/:-@\[-`{-~]', scope = "string-escape" }]
+
+[contexts.code-spans]
+rules = [
+  { match = '```(?:[^`]|`{1,2}[^`])*```', scope = "code" },
+  { match = '``(?:[^`]|`[^`])*``', scope = "code" },
+  { match = '`[^`]+`', scope = "code" },
+  { match = '`+' },
+]
+
+[contexts.links]
+rules = [
+  { match = '(!?\[)(@{label})(\]\()\s*(@{url})(@{title})\s*(\))', captures = { 1 = "punctuation", 2 = "string", 3 = "punctuation", 4 = "link", 5 = "string", 6 = "punctuation" } },
+  { match = '(!?\[)(@{label})(\]\[)([^\[\]]*)(\])', captures = { 1 = "punctuation", 2 = "string", 3 = "punctuation", 4 = "label", 5 = "punctuation" } },
+  { match = '(\[)(\^[^\[\]\s]+)(\])', captures = { 1 = "punctuation", 2 = "label", 3 = "punctuation" } },
+  { match = '(<)((?:https?|ftp|file|mailto):[^\s<>]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]+)(>)', captures = { 1 = "punctuation", 2 = "link", 3 = "punctuation" } },
+  { match = '(?:https?|ftp)://(?:[^\s<>()\[\]*`"\x27]|\([^\s<>()]*\))*[^\s<>()\[\]*`"\x27.,;:!?]|www\.[A-Za-z0-9][^\s<>()*`"]*[A-Za-z0-9/]', scope = "link" },
+]
+
+[contexts.comment]
+scope = "comment"
+rules = [{ match = '--!?>', scope = "comment", pop = true }]
+
+[contexts.strong]
+scope = "bold"
+eol = "close"
+rules = [{ match = '\*\*', scope = "bold", pop = true }, { include = "within" }]
+
+[contexts.strong-low]
+scope = "bold"
+eol = "close"
+rules = [{ match = '__', scope = "bold", pop = true }, { include = "within" }]
+
+[contexts.strong-emphasis]
+scope = "bold"
+eol = "close"
+rules = [{ match = '\*\*\*', scope = "bold", pop = true }, { include = "within" }]
+
+[contexts.emphasis]
+scope = "italic"
+eol = "close"
+rules = [{ match = '\*\*', followed_by = '.*\*\*', scope = "bold", push = "strong" }, { match = '\*', scope = "italic", pop = true }, { include = "within" }]
+
+[contexts.emphasis-low]
+scope = "italic"
+eol = "close"
+rules = [{ match = '__', followed_by = '.*__', scope = "bold", push = "strong-low" }, { match = '_', not_followed_by = '[A-Za-z0-9]', scope = "italic", pop = true }, { include = "within" }]
+
+[contexts.strike]
+scope = "strike"
+eol = "close"
+rules = [{ match = '~~', scope = "strike", pop = true }, { include = "within" }]
+
+[contexts.within]
+rules = [
+  { include = "escapes" },
+  { include = "code-spans" },
+  { include = "links" },
+  { match = '\*\*', followed_by = '[^\s*].*\*\*', scope = "bold", push = "strong" },
+  { match = '\*', followed_by = '[^\s*][^*]*\*', scope = "italic", push = "emphasis" },
+  { match = '\b_', followed_by = '[^\s_][^_]*_(?:[^A-Za-z0-9_]|$)', scope = "italic", push = "emphasis-low" },
+]

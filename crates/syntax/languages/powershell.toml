@@ -1,0 +1,151 @@
+name = "PowerShell"
+aliases = ["posh", "pwsh"]
+extensions = ["ps1", "psm1", "psd1"]
+interpreters = ["pwsh", "powershell"]
+line_comment = "#"
+block_comment = ["<#", "#>"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 4 }
+
+#---
+ignore_case = true
+word_continue = "-"
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*'
+
+[lists]
+control = "if elseif else switch while for foreach do until break continue return exit throw try catch finally trap in"
+keyword = "begin process end param dynamicparam using data inlinescript parallel sequence workflow"
+function = "function filter configuration"
+class = "class enum"
+modifier = "static hidden"
+
+[contexts.main]
+rules = [
+  { match = '<#', scope = "comment", push = "block-comment" },
+  { match = '#requires\b', at_line_start = true, scope = "keyword", push = "comment" },
+  { match = '#', scope = "comment", push = "comment" },
+  { include = "strings" },
+  { include = "variables" },
+  { match = '\[[A-Za-z_][A-Za-z0-9_.]*\s*\(', scope = "attribute", push = "attribute" },
+  { match = '\[[A-Za-z_][A-Za-z0-9_.]*(?:\[[A-Za-z0-9_.,\[\] ]*\])?\]', scope = "type" },
+  { match = '(?:0x[0-9A-F]+|[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)(?:[kmgtp]b|[ldun])?', scope = "number" },
+  { match = '-(?:[ci]?(?:eq|ne|gt|ge|lt|le|like|notlike|match|notmatch|contains|notcontains|in|notin|replace|split)|is|isnot|as|and|or|xor|not|band|bor|bxor|bnot|shl|shr|join|f)\b', scope = "keyword-operator" },
+  { match = '-[A-Za-z_][A-Za-z0-9_-]*:?', after = [" ", "\t"], scope = "variable-parameter" },
+  { words = "function", scope = "storage", push = "function-name" },
+  { words = "class", scope = "storage", push = "class-name" },
+  { words = "control", scope = "keyword-control" },
+  { match = 'default', followed_by = '\s*\{', scope = "keyword-control" },
+  { words = "keyword", followed_by = '\s*[({]|\s+[A-Za-z]|\s*$', scope = "keyword" },
+  { words = "modifier", scope = "storage-modifier" },
+  { ident = "any", after = [".", "::"], next = "(", scope = "function" },
+  { ident = "any", after = [".", "::"], scope = "property" },
+  { match = '[A-Za-z]+-[A-Za-z][A-Za-z0-9]*', scope = "function" },
+  { ident = "any", next = "(", scope = "function" },
+  { ident = "any", next = "=", scope = "property" },
+  { match = '[$@]\(', scope = "bracket", push = "group" },
+  { match = '\(', scope = "bracket", push = "group" },
+  { match = '@', followed_by = '\{', scope = "operator" },
+  { match = '`$', scope = "punctuation" },
+  { match = '`.', scope = "string-escape" },
+  { chars = "{}[])", scope = "bracket" },
+  { chars = "+-*/%=!|&<>?", scope = "operator" },
+  { chars = ".,;:", scope = "punctuation" },
+]
+
+[contexts.group]
+rules = [{ match = '\)', scope = "bracket", pop = true }, { include = "main" }]
+
+[contexts.variables]
+rules = [
+  { match = '\$(?:true|false|null)\b', scope = "constant" },
+  { match = '\$(?:this|_|PSItem|args|input|matches|PSScriptRoot|PSCmdlet|error|host|home|pid|profile)\b|\$[$?^]', scope = "variable-language" },
+  { match = '[$@](?:(?:global|script|local|private|using|env|function|variable):)?@{ident}|\$\{[^}]*\}', scope = "variable" },
+]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '#>', scope = "comment", pop = true }]
+
+[contexts.strings]
+rules = [
+  { match = '@"\s*$', scope = "string", push = "here-string" },
+  { match = '@\x27\s*$', scope = "string", push = "here-string-raw" },
+  { match = '"', scope = "string", push = "double" },
+  { match = '\x27', scope = "string", push = "single" },
+]
+
+[contexts.interpolations]
+rules = [
+  { match = '`(?:u\{[0-9A-F]+\}|.|$)', scope = "string-escape" },
+  { match = '\$\(', scope = "string-interpolation", push = "interpolation" },
+  { match = '\$(?:(?:global|script|local|private|using|env):)?@{ident}|\$\{[^}]*\}|\$[$?^]', scope = "string-interpolation" },
+]
+
+[contexts.interpolation]
+rules = [{ match = '\)', scope = "string-interpolation", pop = true }, { include = "main" }]
+
+[contexts.double]
+scope = "string"
+rules = [{ match = '""', scope = "string-escape" }, { match = '"', scope = "string", pop = true }, { include = "interpolations" }]
+
+[contexts.single]
+scope = "string"
+rules = [{ match = '\x27\x27', scope = "string-escape" }, { match = '\x27', scope = "string", pop = true }]
+
+[contexts.here-string]
+scope = "string"
+rules = [{ match = '^"@', scope = "string", pop = true }, { include = "interpolations" }]
+
+[contexts.here-string-raw]
+scope = "string"
+rules = [{ match = '^\x27@', scope = "string", pop = true }]
+
+[contexts.attribute]
+scope = "attribute"
+rules = [
+  { match = '\)\s*\]', scope = "attribute", pop = true },
+  { include = "strings" },
+  { include = "variables" },
+  { match = '\(', scope = "attribute", push = "attribute-group" },
+]
+
+[contexts.attribute-group]
+scope = "attribute"
+rules = [{ match = '\)', scope = "attribute", pop = true }, { match = '\(', scope = "attribute", push = "attribute-group" }, { include = "strings" }]
+
+[contexts.function-name]
+otherwise = "pop"
+rules = [{ match = '(?:(?:global|script|local|private):)?[A-Za-z0-9_\x80-\xff-]+', scope = "function-def", symbol = "function", set = "function-head" }]
+
+[contexts.function-head]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "group" }]
+
+[contexts.class-name]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "type-def", symbol = "type", set = "class-head" }]
+
+[contexts.class-head]
+rules = [
+  { match = '\{', scope = "bracket", set = "class-body" },
+  { ident = "any", scope = "type" },
+  { chars = ":,", scope = "punctuation" },
+  { match = '[;}#]', peek = true, pop = true },
+]
+
+[contexts.class-body]
+rules = [
+  { match = '@{ident}', followed_by = '\s*\([^()]*\)\s*(?::[^{]*)?(?:\{|$)', scope = "function-def", symbol = "function" },
+  { include = "block" },
+]
+
+[contexts.block]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { match = '\{', scope = "bracket", push = "block" }, { include = "main" }]

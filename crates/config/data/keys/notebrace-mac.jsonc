@@ -1,0 +1,161 @@
+[
+  // Keys that the system or several editors have in common, and for the rest mostly a letter that says what it does.
+  // Nothing here takes two steps, so Command+K is one key like the others.
+
+  // Files
+  {"keys": "super+shift+s", "run": "file.saveAs"},
+
+  // Editing
+  {"keys": "super+z", "run": "edit.undo"},
+  {"keys": "super+shift+z", "run": "edit.redo"},
+  {"keys": "super+shift+v", "run": "edit.pasteAndIndent"},
+  {"keys": "alt+backspace", "run": "edit.delete", "with": {"by": "words", "forward": false}},
+  {"keys": "alt+delete", "run": "edit.delete", "with": {"by": "words", "forward": true}},
+  {"keys": "super+backspace", "run": "edit.delete", "with": {"by": "line", "forward": false}},
+  {"keys": "super+delete", "run": "edit.delete", "with": {"by": "line", "forward": true}},
+
+  // Selecting
+  {"keys": "super+l", "run": "select.line"},
+  {"keys": "super+d", "run": "select.addNext"},
+  // K is for skip.
+  {"keys": "super+k", "run": "select.skipNext"},
+  {"keys": "super+shift+l", "run": "select.allMatches"},
+  // S is for split, E for expand.
+  {"keys": "super+alt+s", "run": "select.splitIntoLines"},
+  {"keys": "super+alt+up", "run": "select.addLine", "with": {"forward": false}},
+  {"keys": "super+alt+down", "run": "select.addLine", "with": {"forward": true}},
+  {"keys": "super+shift+e", "run": "select.expand"},
+  {"keys": "super+u", "run": "select.earlier"},
+
+  // Lines
+  {"keys": "super+]", "run": "lines.indent"},
+  {"keys": "super+[", "run": "lines.unindent"},
+  {"keys": "alt+up", "run": "lines.moveUp"},
+  {"keys": "alt+down", "run": "lines.moveDown"},
+  {"keys": "super+shift+d", "run": "lines.duplicate"},
+  {"keys": "super+shift+k", "run": "lines.delete"},
+  {"keys": "super+shift+j", "run": "lines.join"},
+  {"keys": "super+enter", "run": "lines.insertAfter"},
+  {"keys": "super+shift+enter", "run": "lines.insertBefore"},
+  {"keys": "super+/", "run": "lines.comment"},
+  {"keys": "super+alt+/", "run": "lines.blockComment"},
+
+  // Changing text. J is for JSON; with Shift the letters get large, as when typing.
+  {"keys": "super+alt+j", "run": "text.beautify"},
+  {"keys": "super+alt+shift+u", "run": "text.upper"},
+  {"keys": "super+alt+u", "run": "text.lower"},
+
+  // Finding
+  {"keys": "super+f", "run": "find.show", "with": {"panel": "find"}},
+  {"keys": "super+alt+f", "run": "find.show", "with": {"panel": "replace"}},
+  {"keys": "super+g", "run": "find.next"},
+  {"keys": "super+shift+g", "run": "find.previous"},
+  {"keys": "super+e", "run": "find.useSelection"},
+
+  // Going places
+  {"keys": "super+shift+o", "run": "go.symbol"},
+  {"keys": "super+t", "run": "go.symbolInProject"},
+  {"keys": "ctrl+g", "run": "go.line"},
+  {"keys": "ctrl+m", "run": "caret.moveTo", "with": {"to": "bracket"}},
+  {"keys": "f12", "run": "go.definition"},
+  {"keys": "super+f12", "run": "go.implementation"},
+  {"keys": "shift+f12", "run": "go.uses"},
+  {"keys": "ctrl+-", "run": "go.back"},
+  {"keys": "ctrl+shift+-", "run": "go.forward"},
+  {"keys": "f4", "run": "go.nextFound"},
+  {"keys": "shift+f4", "run": "go.previousFound"},
+  {"keys": "f7", "run": "go.nextChange"},
+  {"keys": "shift+f7", "run": "go.previousChange"},
+  // M is for mark.
+  {"keys": "super+shift+m", "run": "bookmark.toggle"},
+  {"keys": "f2", "run": "bookmark.next"},
+  {"keys": "shift+f2", "run": "bookmark.previous"},
+
+  // Tabs and parts of the window
+  {"keys": "ctrl+tab", "run": "tab.recent", "with": {"forward": true}},
+  {"keys": "ctrl+shift+tab", "run": "tab.recent", "with": {"forward": false}},
+  {"keys": "super+1", "run": "tab.select", "with": {"index": 0}},
+  {"keys": "super+2", "run": "tab.select", "with": {"index": 1}},
+  {"keys": "super+3", "run": "tab.select", "with": {"index": 2}},
+  {"keys": "super+4", "run": "tab.select", "with": {"index": 3}},
+  {"keys": "super+5", "run": "tab.select", "with": {"index": 4}},
+  {"keys": "super+6", "run": "tab.select", "with": {"index": 5}},
+  {"keys": "super+7", "run": "tab.select", "with": {"index": 6}},
+  {"keys": "super+8", "run": "tab.select", "with": {"index": 7}},
+  {"keys": "super+9", "run": "tab.select", "with": {"index": 8}},
+  {"keys": "super+\\", "run": "tab.secondView"},
+  {"keys": "f6", "run": "pane.focusNext", "with": {"forward": true}},
+  {"keys": "shift+f6", "run": "pane.focusNext", "with": {"forward": false}},
+
+  // What is shown
+  {"keys": "super+b", "run": "view.sideBar"},
+  {"keys": "super+0", "run": "view.focusSideBar"},
+  {"keys": "ctrl+`", "run": "view.panel"},
+  {"keys": "super+alt+z", "run": "view.wrap"},
+  {"keys": "super+shift+h", "run": "view.hideSecrets"},
+  {"keys": "super+alt+[", "run": "fold.fold"},
+  {"keys": "super+alt+]", "run": "fold.unfold"},
+  {"keys": "super+alt+shift+[", "run": "fold.all"},
+  {"keys": "super+alt+shift+]", "run": "fold.unfoldAll"},
+
+  // macOS keeps Control+Space for itself when there are several keyboard layouts. Option+Escape is its own
+  // key for suggestions.
+  {"keys": "ctrl+space", "run": "tools.suggest"},
+  {"keys": "alt+escape", "run": "tools.suggest"},
+
+  // Tools and settings
+  {"keys": "super+shift+b", "run": "tools.build"},
+  {"keys": "ctrl+c", "run": "tools.stopBuild"},
+  {"keys": "f8", "run": "tools.recordMacro"},
+  {"keys": "shift+f8", "run": "tools.playMacro"},
+  {"keys": "super+shift+,", "run": "app.keyList"},
+
+  // What every text field of a Mac understands
+  {"keys": "ctrl+a", "run": "caret.moveTo", "with": {"to": "hardLineStart"}},
+  {"keys": "ctrl+e", "run": "caret.moveTo", "with": {"to": "hardLineEnd"}},
+  {"keys": "ctrl+f", "run": "caret.move", "with": {"by": "characters", "forward": true}},
+  {"keys": "ctrl+b", "run": "caret.move", "with": {"by": "characters", "forward": false}},
+  {"keys": "ctrl+n", "run": "caret.move", "with": {"by": "lines", "forward": true}},
+  {"keys": "ctrl+p", "run": "caret.move", "with": {"by": "lines", "forward": false}},
+  {"keys": "ctrl+d", "run": "edit.delete", "with": {"by": "characters", "forward": true}},
+  {"keys": "ctrl+h", "run": "edit.delete", "with": {"by": "characters", "forward": false}},
+  {"keys": "ctrl+k", "run": "edit.delete", "with": {"by": "line", "forward": true}},
+  {"keys": "ctrl+t", "run": "edit.swapNeighbours"},
+  {"keys": "ctrl+y", "run": "edit.putBack"},
+  {"keys": "ctrl+n", "run": "suggestion.next", "when": [
+    {"ask": "suggestions_open", "is": true}
+  ]},
+  {"keys": "ctrl+p", "run": "suggestion.previous", "when": [
+    {"ask": "suggestions_open", "is": true}
+  ]},
+
+  // The switches of the find panel
+  {"keys": "super+alt+r", "run": "find.toggle", "with": {"option": "regex"}, "when": [
+    {"ask": "panel", "matches": "find|replace|files|live"}
+  ]},
+  {"keys": "super+alt+c", "run": "find.toggle", "with": {"option": "case"}, "when": [
+    {"ask": "panel", "matches": "find|replace|files|live"}
+  ]},
+  {"keys": "super+alt+w", "run": "find.toggle", "with": {"option": "word"}, "when": [
+    {"ask": "panel", "matches": "find|replace|files|live"}
+  ]},
+
+  // Selecting every match, from the panel
+  {"keys": "alt+enter", "run": "find.selectAll", "when": [
+    {"ask": "panel", "matches": "find|replace|live"},
+    {"ask": "panel_focused", "is": true}
+  ]},
+
+  // Replacing everything needs the panel that shows what will be replaced. In files it asks first.
+  {"keys": "super+alt+enter", "run": "find.replaceAll", "when": [
+    {"ask": "panel", "is": "replace"}
+  ]},
+  {"keys": "super+alt+enter", "run": "find.replaceInFiles", "when": [
+    {"ask": "panel", "is": "files"}
+  ]},
+
+  // In text with tags, growing the selection goes by elements.
+  {"keys": "super+shift+e", "run": "select.tag", "when": [
+    {"ask": "language", "matches": "html|xml|vue|svelte", "every_caret": true}
+  ]}
+]

@@ -1,0 +1,181 @@
+name = "Rust"
+extensions = ["rs"]
+interpreters = ["rust-script"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 4 }
+
+#---
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*'
+escape = '\\(?:x[0-9A-Fa-f]{2}|u\{[0-9A-Fa-f_]*\}|.)'
+suffix = '(?:[iu](?:8|16|32|64|128|size)|f(?:16|32|64|128))'
+
+[lists]
+control = "if else match for while loop return break continue await yield try"
+keyword = "use where impl extern async unsafe"
+modifier = "pub mut ref move dyn box static const default"
+storage = "let"
+operator = "as in"
+typedef = "struct enum trait type"
+fn = "fn"
+mod = "mod"
+constdef = "const static"
+word = "fn unsafe extern async move"
+language = "self Self super crate"
+constant = "true false"
+builtin = "bool char str u8 u16 u32 u64 u128 usize i8 i16 i32 i64 i128 isize f16 f32 f64 f128"
+common = "String Vec Option Some None Result Ok Err Box Rc Arc Cell RefCell HashMap HashSet BTreeMap BTreeSet Cow Default Clone Copy Debug Display Iterator From Into Drop Send Sync Fn FnMut FnOnce Path PathBuf println print eprintln eprint format vec panic assert main new"
+
+[contexts.main]
+rules = [
+  { include = "comments" },
+  { include = "strings" },
+  { match = '(?:0x[0-9A-Fa-f_]+|0o[0-7_]+|0b[01_]+)@{suffix}?|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?@{suffix}?', scope = "number" },
+  { match = '''#!?\[''', scope = "attribute", push = "attribute" },
+
+  { match = '(?:unsafe\s+)?impl\b\s*(?:<[^{]*?>\s+)?([^{]+?)\s*(?:\bwhere\b.*)?(?:\{.*)?$', at_line_start = true, peek = true, symbol = { 1 = "type" } },
+  { match = '(macro_rules!)\s*(@{ident})', captures = { 1 = "macro", 2 = "function-def" }, symbol = { 2 = "macro" } },
+  { match = 'union', followed_by = '\s+@{ident}\s*[<{]', scope = "storage", push = "type-name" },
+  { match = 'r#@{ident}' },
+  { words = "fn", scope = "storage", push = "fn-name" },
+  { words = "typedef", scope = "storage", push = "type-name" },
+  { words = "mod", scope = "storage", push = "mod-name" },
+  { words = "constdef", after = ["*", "<", ", "], scope = "storage-modifier" },
+  { words = "constdef", scope = "storage", push = "const-name" },
+  { words = "control", scope = "keyword-control" },
+  { words = "keyword", scope = "keyword" },
+  { words = "modifier", scope = "storage-modifier" },
+  { words = "storage", scope = "storage" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "language", scope = "variable-language" },
+  { words = "constant", scope = "constant" },
+  { words = "builtin", scope = "type" },
+
+  { ident = "any", followed_by = '!(?:[^=]|$)', scope = "macro" },
+  { ident = "type", scope = "type" },
+  { ident = "constant", scope = "constant" },
+  { ident = "any", followed_by = '\s*(?:\(|::<)', scope = "function" },
+  { ident = "any", next = "::", scope = "namespace" },
+  { ident = "any", after = ".", not_after = "..", scope = "property" },
+
+  { chars = "{}[]()", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>?@$~#", scope = "operator" },
+  { chars = ".,;:", scope = "punctuation" },
+]
+
+[contexts.comments]
+rules = [
+  { match = '//[/!]', not_followed_by = '/', scope = "doc-comment", push = "line-doc" },
+  { match = '//', scope = "comment", push = "line-comment" },
+  { match = '/\*[*!]', not_followed_by = '[*/]', scope = "doc-comment", push = "block-doc" },
+  { match = '/\*', scope = "comment", push = "block-comment" },
+]
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+
+[contexts.line-doc]
+scope = "doc-comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [
+  { match = '/\*', scope = "comment", push = "block-comment" },
+  { match = '\*/', scope = "comment", pop = true },
+]
+
+[contexts.block-doc]
+scope = "doc-comment"
+rules = [
+  { match = '/\*', scope = "doc-comment", push = "block-doc" },
+  { match = '\*/', scope = "doc-comment", pop = true },
+]
+
+[contexts.strings]
+rules = [
+  { match = '[bc]?"', scope = "string", push = "string" },
+  { match = '[bc]?r(#*)"', scope = "string", push = "raw-string", carry = '"$1' },
+  { match = '''b?'(@{escape})'''', scope = "string", captures = { 1 = "string-escape" } },
+  { match = '''b?'(?:[^'\\\x80-\xff]|[\x80-\xff]{2,32})'''', scope = "string" },
+  { match = ''''@{ident}''', scope = "label" },
+]
+
+[contexts.string]
+scope = "string"
+rules = [
+  { match = '"', scope = "string", pop = true },
+  { match = '@{escape}|\\$|\{\{|\}\}', scope = "string-escape" },
+  { match = '\{(?:@{ident}|[0-9]+)?(?::[^{}"\\]*)?\}', scope = "string-interpolation" },
+]
+
+[contexts.raw-string]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }]
+
+[contexts.attribute]
+scope = "attribute"
+rules = [
+  { include = "comments" },
+  { include = "strings" },
+  { match = '\[', scope = "attribute", push = "attribute" },
+  { match = '\]', scope = "attribute", pop = true },
+]
+
+[contexts.fn-name]
+otherwise = "pop"
+rules = [
+  { include = "comments" },
+  { match = 'r#@{ident}', scope = "function-def", symbol = "function", set = "fn-head" },
+  { ident = "any", scope = "function-def", symbol = "function", set = "fn-head" },
+]
+
+[contexts.fn-head]
+rules = [
+  { match = '\(', scope = "bracket", set = "params" },
+  { match = '[{;]', peek = true, pop = true },
+  { include = "main" },
+]
+
+[contexts.params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '\(', scope = "bracket", push = "group" },
+  { words = "language", scope = "variable-language" },
+  { ident = "any", next = ":", not_next = "::", scope = "variable-parameter" },
+  { include = "main" },
+]
+
+[contexts.group]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '\(', scope = "bracket", push = "group" },
+  { include = "main" },
+]
+
+[contexts.type-name]
+otherwise = "pop"
+rules = [
+  { include = "comments" },
+  { match = 'r#@{ident}', scope = "type-def", symbol = "type", pop = true },
+  { ident = "any", scope = "type-def", symbol = "type", pop = true },
+]
+
+[contexts.mod-name]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "namespace", symbol = "module", pop = true }]
+
+[contexts.const-name]
+otherwise = "pop"
+rules = [
+  { words = "modifier", scope = "storage-modifier" },
+  { words = "word", peek = true, pop = true },
+  { match = '_', scope = "constant", pop = true },
+  { ident = "any", scope = "constant", symbol = "constant", pop = true },
+]

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE a [<!ENTITY e "x>y">
+ <!ELEMENT a ANY>]>
+<a xmlns:x="urn:x"   b = 'c "d"'><x:b/><c  /><d></d>
+<!-- a
+     comment --><e>text <f>mixed</f> text</e>
+<g xml:space="preserve"> <h/> </g><i><![CDATA[ <raw> & ]]></i>
+<?run  this ?>
+<j>  alone  </j><k>
+two
+lines</k>
+
+
+<l one="1111111111111111111111" two="2222222222222222222222222" three="33333333333333333333333" four="4"/>
+</a>

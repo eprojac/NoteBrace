@@ -1,0 +1,332 @@
+// This file shows the keys as they are when you do not change them. To change one, or to give one to a
+// command that has none, write a binding into your own key file (Settings > Keys); it wins over the ones
+// here. docs/commands.md of NoteBrace names every command.
+//
+//   keys      the steps, in the order you press them. "ctrl+k ctrl+b" is Ctrl+K, then Ctrl+B.
+//   run       what to do. An empty text, "", only takes the keys away.
+//   with      what the command needs to know, if anything.
+//   when      when the binding counts. Everything in it has to hold.
+//   platform  "macOS", "Windows" or "Linux", when the binding is for one of them only.
+//
+// super is the Windows key. "primary" stands for Ctrl here and for Command on a Mac, which helps when
+// you share a key file.
+//
+// When several bindings fit, the last one in the file counts. That is why plain bindings come first
+// and the ones that depend on where the caret is follow at the end.
+[
+  // Typing
+  {"keys": "enter", "run": "edit.newline"},
+  {"keys": "shift+enter", "run": "edit.newline"},
+  {"keys": "tab", "run": "edit.tab"},
+  {"keys": "shift+tab", "run": "edit.untab"},
+  {"keys": "backspace", "run": "edit.delete", "with": {"by": "characters", "forward": false}},
+  {"keys": "shift+backspace", "run": "edit.delete", "with": {"by": "characters", "forward": false}},
+  {"keys": "delete", "run": "edit.delete", "with": {"by": "characters", "forward": true}},
+  {"keys": "escape", "run": "select.single"},
+
+  // Moving the caret
+  {"keys": "left", "run": "caret.move", "with": {"by": "characters", "forward": false}},
+  {"keys": "right", "run": "caret.move", "with": {"by": "characters", "forward": true}},
+  {"keys": "up", "run": "caret.move", "with": {"by": "lines", "forward": false}},
+  {"keys": "down", "run": "caret.move", "with": {"by": "lines", "forward": true}},
+  {"keys": "ctrl+left", "run": "caret.move", "with": {"by": "words", "forward": false}},
+  {"keys": "ctrl+right", "run": "caret.move", "with": {"by": "words", "forward": true}},
+  {"keys": "pageup", "run": "caret.move", "with": {"by": "pages", "forward": false}},
+  {"keys": "pagedown", "run": "caret.move", "with": {"by": "pages", "forward": true}},
+  {"keys": "home", "run": "caret.moveTo", "with": {"to": "lineStart"}},
+  {"keys": "end", "run": "caret.moveTo", "with": {"to": "lineEnd"}},
+  {"keys": "ctrl+home", "run": "caret.moveTo", "with": {"to": "fileStart"}},
+  {"keys": "ctrl+end", "run": "caret.moveTo", "with": {"to": "fileEnd"}},
+
+  // The same with Shift: selects from where the caret was
+  {"keys": "shift+left", "run": "caret.move", "with": {"by": "characters", "forward": false, "extend": true}},
+  {"keys": "shift+right", "run": "caret.move", "with": {"by": "characters", "forward": true, "extend": true}},
+  {"keys": "shift+up", "run": "caret.move", "with": {"by": "lines", "forward": false, "extend": true}},
+  {"keys": "shift+down", "run": "caret.move", "with": {"by": "lines", "forward": true, "extend": true}},
+  {"keys": "ctrl+shift+left", "run": "caret.move", "with": {"by": "words", "forward": false, "extend": true}},
+  {"keys": "ctrl+shift+right", "run": "caret.move", "with": {"by": "words", "forward": true, "extend": true}},
+  {"keys": "shift+pageup", "run": "caret.move", "with": {"by": "pages", "forward": false, "extend": true}},
+  {"keys": "shift+pagedown", "run": "caret.move", "with": {"by": "pages", "forward": true, "extend": true}},
+  {"keys": "shift+home", "run": "caret.moveTo", "with": {"to": "lineStart", "extend": true}},
+  {"keys": "shift+end", "run": "caret.moveTo", "with": {"to": "lineEnd", "extend": true}},
+  {"keys": "ctrl+shift+home", "run": "caret.moveTo", "with": {"to": "fileStart", "extend": true}},
+  {"keys": "ctrl+shift+end", "run": "caret.moveTo", "with": {"to": "fileEnd", "extend": true}},
+
+  // Files
+  {"keys": "ctrl+s", "run": "file.save"},
+  {"keys": "ctrl+shift+t", "run": "file.reopenClosed"},
+
+  // Finding
+  {"keys": "ctrl+shift+f", "run": "find.show", "with": {"panel": "files"}},
+
+  // Tabs
+  {"keys": "ctrl+pagedown", "run": "tab.next"},
+  {"keys": "ctrl+pageup", "run": "tab.previous"},
+
+  // What is shown. The plus has a key of its own on many keyboards.
+  {"keys": "f11", "run": "view.fullScreen"},
+  {"keys": "ctrl+=", "run": "view.fontLarger"},
+  {"keys": "ctrl++", "run": "view.fontLarger"},
+  {"keys": "ctrl+-", "run": "view.fontSmaller"},
+
+  // Tools
+  {"keys": "ctrl+shift+p", "run": "tools.commands"},
+
+  // With nothing selected, an opening bracket brings its partner along when a space, a closing
+  // bracket or the end of the line comes next.
+  {"keys": "(", "run": "text.insertPair", "with": {"open": "(", "close": ")"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^(\\s|[)\\]}]|$)", "every_caret": true}
+  ]},
+  {"keys": "[", "run": "text.insertPair", "with": {"open": "[", "close": "]"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^(\\s|[)\\]}]|$)", "every_caret": true}
+  ]},
+  {"keys": "{", "run": "text.insertPair", "with": {"open": "{", "close": "}"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^(\\s|[)\\]}]|$)", "every_caret": true}
+  ]},
+
+  // Quotes do so too, but not inside a string, after a letter or digit (it's), or after the same
+  // quote, so that three quotes in a row can be typed.
+  {"keys": "\"", "run": "text.insertPair", "with": {"open": "\"", "close": "\""}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^(\\s|[)\\]}]|$)", "every_caret": true},
+    {"ask": "scope", "is_not": "string", "every_caret": true},
+    {"ask": "before_caret", "lacks": "[\"\\w]$", "every_caret": true}
+  ]},
+  {"keys": "'", "run": "text.insertPair", "with": {"open": "'", "close": "'"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^(\\s|[)\\]}]|$)", "every_caret": true},
+    {"ask": "scope", "is_not": "string", "every_caret": true},
+    {"ask": "before_caret", "lacks": "['\\w]$", "every_caret": true},
+    {"ask": "language", "is_not": "rust"}
+  ]},
+  // In Rust a quote after &, < or + starts the name of a lifetime.
+  {"keys": "'", "run": "text.insertPair", "with": {"open": "'", "close": "'"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^(\\s|[)\\]}]|$)", "every_caret": true},
+    {"ask": "scope", "is_not": "string", "every_caret": true},
+    {"ask": "before_caret", "lacks": "(['\\w]|[&<+]\\s*)$", "every_caret": true},
+    {"ask": "language", "is": "rust"}
+  ]},
+  {"keys": "`", "run": "text.insertPair", "with": {"open": "`", "close": "`"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^(\\s|[)\\]}]|$)", "every_caret": true},
+    {"ask": "scope", "is_not": "string", "every_caret": true},
+    {"ask": "before_caret", "lacks": "[`\\w]$", "every_caret": true}
+  ]},
+
+  // Around a selection, both are put in.
+  {"keys": "(", "run": "text.insertPair", "with": {"open": "(", "close": ")"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": false, "every_caret": true}
+  ]},
+  {"keys": "[", "run": "text.insertPair", "with": {"open": "[", "close": "]"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": false, "every_caret": true}
+  ]},
+  {"keys": "{", "run": "text.insertPair", "with": {"open": "{", "close": "}"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": false, "every_caret": true}
+  ]},
+  {"keys": "\"", "run": "text.insertPair", "with": {"open": "\"", "close": "\""}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": false, "every_caret": true}
+  ]},
+  {"keys": "'", "run": "text.insertPair", "with": {"open": "'", "close": "'"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": false, "every_caret": true}
+  ]},
+  {"keys": "`", "run": "text.insertPair", "with": {"open": "`", "close": "`"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": false, "every_caret": true}
+  ]},
+
+  // Typing a closing bracket that is already there moves past it.
+  {"keys": ")", "run": "text.stepOver", "with": {"character": ")"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^\\)", "every_caret": true}
+  ]},
+  {"keys": "]", "run": "text.stepOver", "with": {"character": "]"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^\\]", "every_caret": true}
+  ]},
+  {"keys": "}", "run": "text.stepOver", "with": {"character": "}"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^\\}", "every_caret": true}
+  ]},
+
+  // The same for quotes, except after a backslash, where the quote belongs to the string.
+  {"keys": "\"", "run": "text.stepOver", "with": {"character": "\""}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^\"", "every_caret": true},
+    {"ask": "before_caret", "lacks": "(^|[^\\\\])(\\\\\\\\)*\\\\$", "every_caret": true}
+  ]},
+  {"keys": "'", "run": "text.stepOver", "with": {"character": "'"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^'", "every_caret": true},
+    {"ask": "before_caret", "lacks": "(^|[^\\\\])(\\\\\\\\)*\\\\$", "every_caret": true}
+  ]},
+  {"keys": "`", "run": "text.stepOver", "with": {"character": "`"}, "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "after_caret", "contains": "^`", "every_caret": true},
+    {"ask": "before_caret", "lacks": "(^|[^\\\\])(\\\\\\\\)*\\\\$", "every_caret": true}
+  ]},
+
+  // Backspace between the two halves of an empty pair removes both.
+  {"keys": "backspace", "run": "text.deletePair", "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "before_caret", "contains": "\\($", "every_caret": true},
+    {"ask": "after_caret", "contains": "^\\)", "every_caret": true}
+  ]},
+  {"keys": "backspace", "run": "text.deletePair", "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "before_caret", "contains": "\\[$", "every_caret": true},
+    {"ask": "after_caret", "contains": "^\\]", "every_caret": true}
+  ]},
+  {"keys": "backspace", "run": "text.deletePair", "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "before_caret", "contains": "\\{$", "every_caret": true},
+    {"ask": "after_caret", "contains": "^\\}", "every_caret": true}
+  ]},
+  {"keys": "backspace", "run": "text.deletePair", "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "before_caret", "contains": "\"$", "every_caret": true},
+    {"ask": "after_caret", "contains": "^\"", "every_caret": true}
+  ]},
+  {"keys": "backspace", "run": "text.deletePair", "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "before_caret", "contains": "'$", "every_caret": true},
+    {"ask": "after_caret", "contains": "^'", "every_caret": true}
+  ]},
+  {"keys": "backspace", "run": "text.deletePair", "when": [
+    {"ask": "setting.close_brackets", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "before_caret", "contains": "`$", "every_caret": true},
+    {"ask": "after_caret", "contains": "^`", "every_caret": true}
+  ]},
+
+  // Tab takes a completion if the list is open, else goes to the next field of a snippet, else turns
+  // a trigger word into its snippet, else indents.
+  {"keys": "tab", "run": "snippet.expand", "when": [
+    {"ask": "snippet_before_caret", "is": true, "every_caret": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "setting.tab_expands_snippets", "is": true}
+  ]},
+  {"keys": "tab", "run": "suggestion.accept", "when": [
+    {"ask": "suggestions_open", "is": true},
+    {"ask": "setting.tab_takes_suggestion", "is": true}
+  ]},
+  {"keys": "tab", "run": "snippet.nextField", "when": [
+    {"ask": "snippet_has_next", "is": true}
+  ]},
+  // In a field of a snippet, only a suggestion that was picked or goes on from the letters typed.
+  {"keys": "tab", "run": "suggestion.accept", "when": [
+    {"ask": "snippet_has_next", "is": true},
+    {"ask": "suggestion_is_meant", "is": true},
+    {"ask": "setting.tab_takes_suggestion", "is": true}
+  ]},
+
+  // Shift+Tab goes back to the field before, else takes indentation away.
+  {"keys": "shift+tab", "run": "snippet.previousField", "when": [
+    {"ask": "snippet_has_previous", "is": true}
+  ]},
+
+  // Enter takes a completion if one is meant, else opens the result at the caret in the results of Find
+  // in Files, else puts the caret between two brackets on an indented line of its own, else starts a new
+  // line.
+  {"keys": "enter", "run": "text.openBraces", "when": [
+    {"ask": "setting.indent_new_lines", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "before_caret", "contains": "\\($", "every_caret": true},
+    {"ask": "after_caret", "contains": "^\\)", "every_caret": true}
+  ]},
+  {"keys": "enter", "run": "text.openBraces", "when": [
+    {"ask": "setting.indent_new_lines", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "before_caret", "contains": "\\[$", "every_caret": true},
+    {"ask": "after_caret", "contains": "^\\]", "every_caret": true}
+  ]},
+  {"keys": "enter", "run": "text.openBraces", "when": [
+    {"ask": "setting.indent_new_lines", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "before_caret", "contains": "\\{$", "every_caret": true},
+    {"ask": "after_caret", "contains": "^\\}", "every_caret": true}
+  ]},
+  // Between an opening and a closing tag too, but not after a tag that has no closing one.
+  {"keys": "enter", "run": "text.openBraces", "when": [
+    {"ask": "setting.indent_new_lines", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "before_caret", "contains": "<[A-Za-z]([^<>]*[^<>/])?>$", "every_caret": true},
+    {"ask": "after_caret", "contains": "^</", "every_caret": true},
+    {"ask": "language", "matches": "html|vue|svelte|jsx|tsx|markdown", "every_caret": true},
+    {"ask": "before_caret", "lacks": "<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)(\\s[^<>]*)?>$", "every_caret": true}
+  ]},
+  {"keys": "enter", "run": "text.openBraces", "when": [
+    {"ask": "setting.indent_new_lines", "is": true},
+    {"ask": "nothing_selected", "is": true, "every_caret": true},
+    {"ask": "before_caret", "contains": "<[A-Za-z]([^<>]*[^<>/])?>$", "every_caret": true},
+    {"ask": "after_caret", "contains": "^</", "every_caret": true},
+    {"ask": "language", "matches": "xml", "every_caret": true}
+  ]},
+  {"keys": "enter", "run": "find.openResult", "when": [
+    {"ask": "language", "is": "found-in-files"}
+  ]},
+  {"keys": "enter", "run": "suggestion.accept", "when": [
+    {"ask": "suggestions_open", "is": true},
+    {"ask": "suggestion_is_meant", "is": true},
+    {"ask": "setting.enter_takes_suggestion", "is": true}
+  ]},
+
+  // Moving through the completion list
+  {"keys": "down", "run": "suggestion.next", "when": [
+    {"ask": "suggestions_open", "is": true}
+  ]},
+  {"keys": "up", "run": "suggestion.previous", "when": [
+    {"ask": "suggestions_open", "is": true}
+  ]},
+  {"keys": "pagedown", "run": "suggestion.next", "with": {"page": true}, "when": [
+    {"ask": "suggestions_open", "is": true}
+  ]},
+  {"keys": "pageup", "run": "suggestion.previous", "with": {"page": true}, "when": [
+    {"ask": "suggestions_open", "is": true}
+  ]},
+
+  // Escape closes the panel when the keyboard is in it. From the text it closes the completion list,
+  // else leaves the snippet, else goes back from several carets to one, else closes the panel, else
+  // drops the selection.
+  {"keys": "escape", "run": "view.closePanel", "when": [
+    {"ask": "panel_open", "is": true}
+  ]},
+  {"keys": "escape", "run": "select.single", "when": [
+    {"ask": "carets", "is_not": 1}
+  ]},
+  {"keys": "escape", "run": "snippet.leave", "when": [
+    {"ask": "snippet_has_next", "is": true}
+  ]},
+  {"keys": "escape", "run": "suggestion.cancel", "when": [
+    {"ask": "suggestions_open", "is": true}
+  ]},
+  {"keys": "escape", "run": "view.closePanel", "when": [
+    {"ask": "panel_focused", "is": true}
+  ]}
+]

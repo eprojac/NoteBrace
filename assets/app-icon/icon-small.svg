@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">NoteBrace — Blue, for 16 pixels</title>
+  <desc id="desc">The aqua N alone, larger and bolder, on a larger midnight-blue disk and a plain blue tile: the logo as it can be read at 16 pixels.</desc>
+  <defs>
+    <linearGradient id="azure" x1=".1" y1="0" x2=".8" y2=".93">
+      <stop stop-color="#19BCFB"/>
+      <stop offset=".31" stop-color="#1596FB"/>
+      <stop offset=".53" stop-color="#0E7CFC"/>
+      <stop offset=".79" stop-color="#205CFB"/>
+      <stop offset="1" stop-color="#385CFC"/>
+    </linearGradient>
+    <radialGradient id="daylight" cx=".016" cy=".016" r=".61">
+      <stop stop-color="#9DF9FF"/>
+      <stop offset=".26" stop-color="#54E5FE" stop-opacity=".82"/>
+      <stop offset=".65" stop-color="#21CFFF" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#17BDFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet" cx="1.04" cy=".98" r=".5" gradientTransform="translate(0 -1.1) scale(1 2.1)">
+      <stop stop-color="#926EFF"/>
+      <stop offset=".45" stop-color="#796AFB" stop-opacity=".78"/>
+      <stop offset=".8" stop-color="#7D76FF" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#978DFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sideLight" cx="1.08" cy=".05" r=".58">
+      <stop stop-color="#94A3FF" stop-opacity=".54"/>
+      <stop offset=".58" stop-color="#647BFF" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#365DFB" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="refraction" cx=".06" cy="1.14" r=".56">
+      <stop stop-color="#66CAFF" stop-opacity=".69"/>
+      <stop offset=".61" stop-color="#459DFF" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#469BFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glaze" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#F5FCFF" stop-opacity=".85"/>
+      <stop offset=".008" stop-color="#E5FDFF" stop-opacity=".38"/>
+      <stop offset=".024" stop-color="#DEF9FF" stop-opacity=".06"/>
+      <stop offset=".063" stop-color="#FFF" stop-opacity="0"/>
+      <stop offset=".936" stop-color="#FFF" stop-opacity="0"/>
+      <stop offset=".985" stop-color="#E8ECFF" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#FBFAFF" stop-opacity=".68"/>
+    </linearGradient>
+    <linearGradient id="edge" x1=".32" y1="0" x2=".62" y2="1">
+      <stop stop-color="#FBFFFF" stop-opacity=".92"/>
+      <stop offset=".25" stop-color="#C0F2FF" stop-opacity=".21"/>
+      <stop offset=".68" stop-color="#ADAFFF" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#E4F2FF" stop-opacity=".69"/>
+    </linearGradient>
+    <linearGradient id="midnight" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#002060"/>
+      <stop offset=".15" stop-color="#011253"/>
+      <stop offset=".26" stop-color="#000F4E"/>
+      <stop offset=".48" stop-color="#001159"/>
+      <stop offset=".62" stop-color="#00196C"/>
+      <stop offset=".76" stop-color="#012686"/>
+      <stop offset=".91" stop-color="#0034A5"/>
+      <stop offset="1" stop-color="#0142B8"/>
+    </linearGradient>
+    <radialGradient id="cobalt" cx=".5" cy="1.05" r=".41" gradientTransform="translate(0 .34) scale(1 .68)">
+      <stop stop-color="#0092FF"/>
+      <stop offset=".35" stop-color="#0052F1" stop-opacity=".51"/>
+      <stop offset="1" stop-color="#0038D7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lens" cx=".5" cy=".5" r=".5">
+      <stop offset=".64" stop-color="#0064FF" stop-opacity="0"/>
+      <stop offset=".963" stop-color="#007CFF" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#16B3FF" stop-opacity=".22"/>
+    </radialGradient>
+    <linearGradient id="ice" x1=".1" y1="0" x2=".88" y2=".96">
+      <stop stop-color="#F3F8FF"/>
+      <stop offset=".6" stop-color="#DDEFFB"/>
+      <stop offset="1" stop-color="#EDF6FF"/>
+    </linearGradient>
+    <linearGradient id="mint" x1=".04" y1=".16" x2="1" y2=".73">
+      <stop stop-color="#80F9E6"/>
+      <stop offset=".32" stop-color="#72F7F4"/>
+      <stop offset=".62" stop-color="#6EE0FC"/>
+      <stop offset="1" stop-color="#59C4FB"/>
+    </linearGradient>
+    <path id="outline" d="M307 2H717C817 2 866 9 916 40C944 57 967 80 984 108C1015 158 1022 207 1022 307V717C1022 817 1015 866 984 916C967 944 944 967 916 984C866 1015 817 1022 717 1022H307C207 1022 158 1015 108 984C80 967 57 944 40 916C9 866 2 817 2 717V307C2 207 9 158 40 108C57 80 80 57 108 40C158 9 207 2 307 2Z"/>
+    <path id="brace" d="M327 260H314C256 260 226 300 226 354V417C226 459 207 479 174 482C164 483 158 489 158 500V524C158 535 164 541 174 542C207 545 226 565 226 607V670C226 724 256 764 314 764H327C341 764 349 756 349 742V729C349 716 342 708 329 707C301 705 292 685 292 654V605C292 558 276 527 235 512C276 497 292 466 292 419V370C292 339 301 319 329 317C342 316 349 308 349 295V282C349 268 341 260 327 260Z"/>
+  </defs>
+
+  <g id="tile">
+    <use xlink:href="#outline" fill="url(#azure)"/>
+    <use xlink:href="#outline" fill="url(#daylight)"/>
+  </g>
+  <g id="medallion">
+    <circle cx="512" cy="512" r="440" fill="url(#midnight)"/>
+    <circle cx="512" cy="512" r="440" fill="url(#cobalt)"/>
+  </g>
+  <g id="monogram" transform="translate(512 512) scale(1.32) translate(-512 -512)">
+    <path id="N" fill="url(#mint)" stroke="url(#mint)" stroke-width="40" stroke-linejoin="round" d="M352 362Q352 340 374 340H420C432 340 440 345 448 355L586 539V362Q586 340 608 340H650Q672 340 672 362V662Q672 684 650 684H604C592 684 584 679 576 669L438 485V662Q438 684 416 684H374Q352 684 352 662Z"/>
+  </g>
+</svg>

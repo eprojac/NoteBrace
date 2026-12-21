@@ -1,0 +1,40 @@
+[package]
+name = "notebrace-kinds"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "../../packaging/windows/build.rs"
+description = "The kinds of files NoteBrace opens, and which app a double click opens them with"
+
+[lints]
+workspace = true
+
+# Prints the parts of the packages that come from the list of kinds. It is not shipped.
+[[bin]]
+name = "kinds"
+path = "src/bin/kinds.rs"
+
+[dependencies]
+craft-atomic.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "block2", "NSWorkspace", "objc2-uniform-type-identifiers"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSBundle", "NSEnumerator", "NSError", "NSString", "NSURL"] }
+objc2-uniform-type-identifiers = { version = "0.3", default-features = false, features = ["std", "UTType"] }
+
+[target.'cfg(windows)'.dependencies]
+craft-platform.workspace = true
+windows-registry = "0.6"
+
+# The manifest that the test programs need on Windows.
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,4 @@
+name = "Plain Text"
+aliases = ["plaintext", "plain text", "text", "none"]
+extensions = ["txt", "text", "log"]
+brackets = ["()", "[]", "{}"]

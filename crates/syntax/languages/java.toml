@@ -1,0 +1,249 @@
+name = "Java"
+extensions = ["java", "jav"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 4 }
+
+#---
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '[A-Za-z_$\x80-\xff][A-Za-z0-9_$\x80-\xff]*'
+escape = '\\(?:u+[0-9A-Fa-f]{4}|[0-7]{1,3}|.)'
+number = '(?:0[xX][0-9A-Fa-f_]+(?:\.[0-9A-Fa-f_]*)?(?:[pP][+-]?[0-9]+)?|0[bB][01_]+|[0-9][0-9_]*(?:\.[0-9][0-9_]*|\.)?(?:[eE][+-]?[0-9_]+)?|\.[0-9][0-9_]*(?:[eE][+-]?[0-9_]+)?)[lLfFdD]?'
+# What may follow the name of a type in its definition.
+type_args = '<[^<>(){};]*(?:<[^<>(){};]*(?:<[^<>(){};]*>[^<>(){};]*)*>[^<>(){};]*)*>'
+
+parens = '\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)'
+
+[lists]
+control = "if else for while do switch case default break continue return throw try catch finally yield assert"
+import = "import package"
+operator = "new instanceof"
+modifier = "public private protected static final abstract native synchronized transient volatile strictfp sealed"
+clause = "extends implements throws permits"
+class = "class interface"
+enum = "enum"
+language = "this super"
+constant = "true false null"
+builtin = "void boolean byte char short int long float double var"
+common = "String Integer Long Double Float Boolean Character Byte Short Object Class Math System List Map Set ArrayList HashMap HashSet Optional Stream Exception RuntimeException println print main"
+
+[contexts.main]
+rules = [
+  { include = "base" },
+  { words = "import", scope = "keyword", push = "import-path" },
+  { include = "types" },
+  { include = "words" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { include = "names" },
+]
+
+[contexts.base]
+rules = [
+  { include = "comments" },
+  { include = "strings" },
+  { match = '@{number}', scope = "number" },
+  { match = '@interface\b', scope = "storage", push = "class-name" },
+  { match = '@@{ident}(?:\.@{ident})*', scope = "attribute", push = "annotation" },
+]
+
+# Definitions of types, anywhere.
+[contexts.types]
+rules = [
+  { words = "class", not_after = ".", scope = "storage", push = "class-name" },
+  { words = "enum", not_after = ".", followed_by = '\s+@{ident}', scope = "storage", push = "enum-name" },
+  { match = 'record', followed_by = '\s+@{ident}\s*(?:@{type_args})?\s*\(', scope = "storage", push = "class-name" },
+  { match = 'non-sealed\b', scope = "storage-modifier" },
+]
+
+[contexts.words]
+rules = [
+  { words = "control", scope = "keyword-control" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "modifier", scope = "storage-modifier" },
+  { words = "clause", scope = "storage-modifier" },
+  { words = "language", scope = "variable-language" },
+  { words = "constant", scope = "constant" },
+  { words = "builtin", scope = "type" },
+]
+
+[contexts.names]
+rules = [
+  { ident = "any", not_after = ["new ", "."], followed_by = '\s*@{parens}\s*(?:throws\b[^;{}]*)?\{', scope = "function-def", symbol = "function", push = "method-head" },
+  { ident = "any", next = "(", scope = "function" },
+  { ident = "constant", scope = "constant" },
+  { ident = "type", scope = "type" },
+  { ident = "any", followed_by = '\s*->', scope = "variable-parameter" },
+  { ident = "any", after = ["."], scope = "property" },
+  { chars = "{}[]()", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>?~", scope = "operator" },
+  { chars = ".,;:@", scope = "punctuation" },
+]
+
+[contexts.method-head]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "params" }]
+
+[contexts.block]
+rules = [
+  { match = '\}', scope = "bracket", pop = true },
+  { include = "base" },
+  { ident = "any", followed_by = '\s*:\s*(?:for|while|do)\b', scope = "label" },
+  { ident = "any", at_line_start = true, followed_by = '\s*:\s*(?:for|while|do|switch|\{|$)', scope = "label" },
+  { include = "types" },
+  { include = "words" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { include = "names" },
+]
+
+[contexts.parens]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { include = "base" },
+  { include = "words" },
+  { include = "names" },
+]
+
+[contexts.params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { include = "base" },
+  { include = "words" },
+  { ident = "any", after = [" ", "\t"], next = [",", ")", "=", "$", "["], scope = "variable-parameter" },
+  { include = "names" },
+]
+
+[contexts.annotation]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "parens" }]
+
+[contexts.import-path]
+eol = "pop"
+rules = [
+  { match = ';', scope = "punctuation", pop = true },
+  { include = "comments" },
+  { words = "modifier", scope = "storage-modifier" },
+  { ident = "type", scope = "type" },
+  { ident = "any", scope = "namespace" },
+  { chars = ".", scope = "punctuation" },
+  { chars = "*", scope = "operator" },
+]
+
+[contexts.class-name]
+otherwise = "pop"
+rules = [{ include = "comments" }, { ident = "any", scope = "type-def", symbol = "type", set = "class-head" }]
+
+[contexts.class-head]
+rules = [
+  { match = '\{', scope = "bracket", set = "class-body" },
+  { match = ';', peek = true, pop = true },
+  { match = '\(', scope = "bracket", push = "params" },
+  { include = "base" },
+  { words = "clause", scope = "storage-modifier" },
+  { words = "builtin", scope = "type" },
+  { include = "names" },
+]
+
+[contexts.enum-name]
+otherwise = "pop"
+rules = [{ include = "comments" }, { ident = "any", scope = "type-def", symbol = "type", set = "enum-head" }]
+
+[contexts.enum-head]
+rules = [
+  { match = '\{', scope = "bracket", set = "enum-body" },
+  { match = '[;}]', peek = true, pop = true },
+  { include = "class-head" },
+]
+
+# The constants, and after a semicolon the members of a class.
+[contexts.enum-body]
+rules = [
+  { match = '\}', scope = "bracket", pop = true },
+  { match = ';', scope = "punctuation", set = "class-body" },
+  { match = '=', scope = "operator", push = "enum-value" },
+  { include = "base" },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { match = '\{', scope = "bracket", push = "class-body" },
+  { ident = "any", scope = "constant" },
+  { chars = ",", scope = "punctuation" },
+]
+
+[contexts.enum-value]
+rules = [{ match = '[,}]', peek = true, pop = true }, { match = '\(', scope = "bracket", push = "parens" }, { include = "base" }, { include = "words" }, { include = "names" }]
+
+[contexts.class-body]
+rules = [
+  { match = '\}', scope = "bracket", pop = true },
+  { include = "base" },
+  { include = "types" },
+  { include = "words" },
+  { include = "members" },
+  { match = '\(', scope = "bracket", push = "params" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { match = '=', scope = "operator", push = "initializer" },
+  { include = "names" },
+]
+
+[contexts.members]
+rules = [
+  { ident = "constant", next = ["(", ",", ";", "{", "}", "$"], scope = "constant" },
+  { ident = "constant", next = "=", scope = "constant", symbol = "constant" },
+  { ident = "any", next = "(", scope = "function-def", symbol = "function" },
+  { ident = "any", after = [" ", "\t"], next = ["=", ";", ","], scope = "property" },
+]
+
+[contexts.initializer]
+rules = [
+  { match = '[;}]', peek = true, pop = true },
+  { match = '\{', scope = "bracket", push = "block" },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { include = "base" },
+  { include = "words" },
+  { include = "names" },
+]
+
+[contexts.comments]
+rules = [
+  { match = '//', scope = "comment", push = "line-comment" },
+  { match = '/\*\*', not_followed_by = '/', scope = "doc-comment", push = "block-doc" },
+  { match = '/\*', scope = "comment", push = "block-comment" },
+]
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '\*/', scope = "comment", pop = true }]
+
+[contexts.block-doc]
+scope = "doc-comment"
+rules = [{ match = '\*/', scope = "doc-comment", pop = true }]
+
+[contexts.strings]
+rules = [
+  { match = '"""', scope = "string", push = "text-block" },
+  { match = '"', scope = "string", push = "string" },
+  { match = '\x27', scope = "string", push = "char" },
+]
+
+[contexts.string]
+scope = "string"
+eol = "close"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '@{escape}', scope = "string-escape" }]
+
+[contexts.char]
+scope = "string"
+eol = "close"
+rules = [{ match = '\x27', scope = "string", pop = true }, { match = '@{escape}', scope = "string-escape" }]
+
+[contexts.text-block]
+scope = "string"
+rules = [{ match = '"""', scope = "string", pop = true }, { match = '@{escape}|\\$', scope = "string-escape" }]

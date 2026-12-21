@@ -1,0 +1,112 @@
+name = "YAML"
+aliases = ["yml"]
+extensions = ["yaml", "yml", "cff", "syntax"]
+file_names = [".clang-format", ".clang-tidy", ".clangd", "CITATION.cff", "pubspec.lock", "Podfile.lock", "glide.lock"]
+first_line = '^%YAML\b'
+line_comment = "#"
+brackets = ["{}", "[]"]
+indent = { brackets = true, increase = ':\s*(?:[|>][-+0-9]*)?\s*$' }
+default_indent = { tabs = false, width = 2 }
+
+#---
+word_continue = "-"
+symbols = { nesting = "indent", max_depth = 2 }
+
+[vars]
+quoted = '(?:"(?:[^"\\]|\\.)*"|\x27(?:[^\x27]|\x27\x27)*\x27)'
+start = '[^\s\x27"\[\]{}>|*&!%#`@,?:-]|[?:-][^\s]'
+inside = '(?:[^\s:]|:[^\s])'
+key = '(?:@{start})@{inside}*(?:[ \t]+(?:[^\s:#]|:[^\s])@{inside}*)*'
+
+[lists]
+constant = "true false null True False Null TRUE FALSE NULL yes no on off Yes No On Off YES NO ON OFF"
+
+[contexts.main]
+rules = [
+  { match = '^---(?:\s|$)|^\.\.\.\s*$', scope = "punctuation" },
+  { match = '^%[A-Z].*', scope = "attribute" },
+  { include = "comments" },
+  { match = '-', followed_by = '\s|$', scope = "list-marker" },
+  { match = '\?', followed_by = '\s|$', scope = "punctuation" },
+  { match = '<<', followed_by = '\s*:', scope = "keyword" },
+  { include = "nodes" },
+  { match = '@{quoted}|@{key}', followed_by = '\s*:(?:\s|$)', peek = true, push = "key" },
+  { match = '@{quoted}|@{key}', after = "? ", followed_by = '\s*$', peek = true, push = "key" },
+  { match = ':', followed_by = '\s|$', scope = "punctuation" },
+  { include = "block-scalars" },
+  { include = "flow" },
+  { include = "strings" },
+  { include = "scalars" },
+  { match = '@{key}', scope = "string" },
+]
+
+[contexts.key]
+rules = [
+  { match = '"((?:[^"\\]|\\.)*)"', scope = "property", symbol = { 1 = "key" }, pop = true },
+  { match = '\x27((?:[^\x27]|\x27\x27)*)\x27', scope = "property", symbol = { 1 = "key" }, pop = true },
+  { match = '@{key}', scope = "property", symbol = "key", pop = true },
+]
+
+[contexts.comments]
+rules = [{ match = '#', at_line_start = true, scope = "comment", push = "comment" }, { match = '#', after = [" ", "\t"], scope = "comment", push = "comment" }]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+# Anchors, aliases and tags.
+[contexts.nodes]
+rules = [
+  { match = '&[^\s,\[\]{}]+', scope = "label" },
+  { match = '\*[^\s,\[\]{}]+', scope = "variable" },
+  { match = '!(?:<[^>]*>|[^\s,\[\]{}]*)', scope = "type" },
+]
+
+# `key: |`: the lines indented deeper than this one are its text.
+[contexts.block-scalars]
+rules = [{ match = '[|>](?:[-+]?[1-9]?|[1-9]?[-+]?)', followed_by = '\s*(?:\s#.*)?$', scope = "operator", push_next_line = "block-text", carry = "indent" }]
+
+[contexts.block-text]
+scope = "string"
+dedent = true
+
+[contexts.strings]
+rules = [{ match = '"', scope = "string", push = "double" }, { match = '\x27', scope = "string", push = "single" }]
+
+[contexts.double]
+scope = "string"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '\\(?:x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.|$)', scope = "string-escape" }]
+
+[contexts.single]
+scope = "string"
+rules = [{ match = '\x27\x27', scope = "string-escape" }, { match = '\x27', scope = "string", pop = true }]
+
+[contexts.scalars]
+rules = [
+  { words = "constant", followed_by = '\s*(?:[,\]}]|\s#|$)', scope = "constant" },
+  { match = '~', followed_by = '\s*(?:[,\]}]|\s#|$)', scope = "constant" },
+  { match = '[0-9]{4}-[0-9]{2}-[0-9]{2}(?:[Tt ][0-9:.]+ *(?:Z|[+-][0-9:]+)?)?', followed_by = '\s*(?:[,\]}]|\s#|$)', scope = "constant" },
+  { match = '[-+]?(?:0x[0-9A-Fa-f]+|0o[0-7]+|(?:[0-9][0-9_]*(?:\.[0-9_]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?|\.inf|\.Inf)|\.nan|\.NaN', followed_by = '\s*(?:[,\]}]|\s#|$)', scope = "number" },
+]
+
+[contexts.flow]
+rules = [{ match = '\{', scope = "bracket", push = "flow-map" }, { match = '\[', scope = "bracket", push = "flow-list" }]
+
+[contexts.flow-map]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "flow-parts" }]
+
+[contexts.flow-list]
+rules = [{ match = '\]', scope = "bracket", pop = true }, { include = "flow-parts" }]
+
+[contexts.flow-parts]
+rules = [
+  { include = "comments" },
+  { include = "nodes" },
+  { include = "flow" },
+  { match = '@{quoted}', followed_by = '\s*:', scope = "property" },
+  { match = '[^\s,\[\]{}:"\x27][^,\[\]{}:]*', followed_by = ':(?:\s|$)', scope = "property" },
+  { chars = ",:", scope = "punctuation" },
+  { include = "strings" },
+  { include = "scalars" },
+  { match = '[^\s,\[\]{}:"\x27#](?:[^,\[\]{}:\s]|:[^\s,\[\]{}]|[ \t]+[^\s,\[\]{}:#])*', scope = "string" },
+]

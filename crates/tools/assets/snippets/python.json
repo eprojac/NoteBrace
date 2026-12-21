@@ -1,0 +1,55 @@
+{
+  "language": "python",
+  "snippets": [
+    {
+      "trigger": "def",
+      "label": "Function",
+      "body": "def ${1:name}(${2:args}):\n\t\"\"\"${3:What it does.}\"\"\"\n\t${4:pass}"
+    },
+    {
+      "trigger": "cls",
+      "label": "Class",
+      "body": "class ${1:Name}:\n\tdef __init__(self, ${2:args}):\n\t\t${3:pass}"
+    },
+    {
+      "trigger": "main",
+      "label": "Run as a script",
+      "body": "if __name__ == \"__main__\":\n\t${1:main()}"
+    },
+    {
+      "trigger": "with",
+      "label": "Open a file",
+      "body": "with open(${1:path}, encoding=\"utf-8\") as ${2:file}:\n\t${3:pass}"
+    },
+    {
+      "trigger": "try",
+      "label": "Try and except",
+      "body": "try:\n\t${1:${TM_SELECTED_TEXT:pass}}\nexcept ${2:Exception} as error:\n\t${3:raise}"
+    },
+    {
+      "trigger": "dc",
+      "label": "Data class",
+      "body": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass ${1:Name}:\n\t${2:field}: ${3:str}"
+    },
+    {
+      "trigger": "for",
+      "label": "Loop with a counter",
+      "body": "for ${1:index}, ${2:item} in enumerate(${3:items}):\n\t${4:${TM_SELECTED_TEXT:pass}}"
+    },
+    {
+      "trigger": "lc",
+      "label": "List built from another one",
+      "body": "[${1:item} for $1 in ${2:items} if ${3:$1}]"
+    },
+    {
+      "trigger": "arg",
+      "label": "Command line arguments",
+      "body": "import argparse\n\nparser = argparse.ArgumentParser(description=\"${1:What the program does}\")\nparser.add_argument(\"${2:path}\", help=\"${3:what it is for}\")\nargs = parser.parse_args()"
+    },
+    {
+      "trigger": "test",
+      "label": "Test function",
+      "body": "def test_${1:does_something}():\n\tassert ${2:actual} == ${3:expected}"
+    }
+  ]
+}

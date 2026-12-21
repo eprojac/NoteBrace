@@ -1,0 +1,19 @@
+[
+  // The keys of the app beside those of Vim, which crates/vim has. Vim uses most letters with Ctrl, so Shift is held
+  // as well. E is for the command that opens a file by its name, `:e`.
+
+  // Files and the clipboard
+  {"keys": "ctrl+shift+n", "run": "file.new"},
+  {"keys": "ctrl+shift+o", "run": "file.open"},
+  {"keys": "ctrl+shift+w", "run": "file.close"},
+  {"keys": "ctrl+shift+x", "run": "edit.cut"},
+  {"keys": "ctrl+shift+c", "run": "edit.copy"},
+  {"keys": "ctrl+shift+v", "run": "edit.paste"},
+  {"keys": "ctrl+shift+a", "run": "select.all"},
+  {"keys": "ctrl+shift+e", "run": "go.byName"},
+
+  // What is shown, and settings
+  {"keys": "ctrl+shift+b", "run": "view.sideBar"},
+  {"keys": "ctrl+`", "run": "view.panel"},
+  {"keys": "ctrl+,", "run": "settings.open"}
+]

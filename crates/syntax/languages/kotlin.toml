@@ -1,0 +1,180 @@
+name = "Kotlin"
+extensions = ["kt", "kts"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 4 }
+
+#---
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '(?:[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*|`[^`]+`)'
+escape = '\\(?:u[0-9A-Fa-f]{4}|.)'
+type_args = '<[^<>(){};]*(?:<[^<>(){};]*(?:<[^<>(){};]*>[^<>(){};]*)*>[^<>(){};]*)*>'
+
+[lists]
+control = "if else for while do when break continue return throw try catch finally"
+import = "import package"
+operator = "is as in"
+modifier = "public private protected internal abstract final open override lateinit tailrec suspend inline noinline crossinline reified external infix operator vararg expect actual companion inner data sealed annotation const"
+clause = "where by get set init constructor"
+fun = "fun"
+class = "class interface object enum"
+alias = "typealias"
+storage = "val var"
+language = "this super it field"
+constant = "true false null"
+variance = "in out"
+common = "Int Long Short Byte Float Double Boolean Char String Any Unit Nothing Array List Map Set Pair MutableList MutableMap MutableSet println print listOf mapOf setOf arrayOf main"
+
+[contexts.main]
+rules = [
+  { include = "comments" },
+  { match = '`[^`]+`', scope = "text" },
+  { include = "strings" },
+  { match = '(?:0[xX][0-9A-Fa-f_]+|0[bB][01_]+|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?)[uULfF]*', scope = "number" },
+  { match = '@(?:[a-z]+:)?@{ident}(?:\.@{ident})*', not_after = ["return", "break", "continue", "this", "super"], scope = "attribute", push = "annotation" },
+  { match = '@@{ident}', scope = "label" },
+  { match = '@{ident}@', followed_by = '\s*(?:for\b|while\b|do\b|\{|$)', scope = "label" },
+  { words = "import", at_line_start = true, scope = "keyword", push = "import-path" },
+  { words = "fun", followed_by = '\s+interface\b', scope = "storage" },
+  { words = "fun", scope = "storage", push = "fun-name" },
+  { words = "variance", after = ["<", ", "], followed_by = '\s+[A-Z][A-Za-z0-9_]*[^.(]', scope = "storage-modifier" },
+  { words = "class", followed_by = '\s+(?:class\b|@{ident})|\s*(?::|\{)', not_after = ["::", "."], scope = "storage", push = "class-name" },
+  { words = "alias", scope = "storage", push = "type-name" },
+  { words = "storage", after = "const ", scope = "storage", push = "const-name" },
+  { words = "storage", scope = "storage" },
+  { words = "control", scope = "keyword-control" },
+  { match = '!(?:in|is)\b', scope = "keyword-operator" },
+  { match = 'as\?', scope = "keyword-operator" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "modifier", followed_by = '\s+[A-Za-z@]', scope = "storage-modifier" },
+  { words = "clause", followed_by = '\s*[({]|\s+[A-Za-z]', scope = "keyword" },
+  { words = "language", scope = "variable-language" },
+  { words = "constant", scope = "constant" },
+  { ident = "constant", scope = "constant" },
+  { ident = "type", scope = "type" },
+  { ident = "any", followed_by = '\s*\(|@{type_args}\s*[({]|\s*\{', scope = "function" },
+  { ident = "any", after = ".", not_after = "..", scope = "property" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { chars = "}[]()", scope = "bracket" },
+  { chars = "+-*/%&|!=<>?", scope = "operator" },
+  { chars = ".,;:", scope = "punctuation" },
+]
+
+[contexts.block]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "main" }]
+
+[contexts.group]
+rules = [{ match = '\)', scope = "bracket", pop = true }, { match = '\(', scope = "bracket", push = "group" }, { include = "main" }]
+
+[contexts.comments]
+rules = [
+  { match = '//', scope = "comment", push = "line-comment" },
+  { match = '^#!.*', scope = "comment" },
+  { match = '/\*\*', not_followed_by = '/', scope = "doc-comment", push = "block-doc" },
+  { match = '/\*', scope = "comment", push = "block-comment" },
+]
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '/\*', scope = "comment", push = "block-comment" }, { match = '\*/', scope = "comment", pop = true }]
+
+[contexts.block-doc]
+scope = "doc-comment"
+rules = [{ match = '/\*', scope = "doc-comment", push = "block-doc" }, { match = '\*/', scope = "doc-comment", pop = true }]
+
+[contexts.strings]
+rules = [
+  { match = '"""', scope = "string", push = "raw-string" },
+  { match = '"', scope = "string", push = "string" },
+  { match = '\x27(@{escape})\x27', scope = "string", captures = { 1 = "string-escape" } },
+  { match = '\x27(?:[^\x27\\\x80-\xff]|[\x80-\xff]{2,16})\x27', scope = "string" },
+]
+
+[contexts.interpolations]
+rules = [
+  { match = '\$\{', scope = "string-interpolation", push = "interpolation" },
+  { match = '\$@{ident}', scope = "string-interpolation" },
+]
+
+[contexts.interpolation]
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { include = "main" }]
+
+[contexts.string]
+scope = "string"
+eol = "close"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '@{escape}', scope = "string-escape" }, { include = "interpolations" }]
+
+[contexts.raw-string]
+scope = "string"
+rules = [{ match = '"""+', scope = "string", pop = true }, { include = "interpolations" }]
+
+[contexts.annotation]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "group" }]
+
+[contexts.import-path]
+eol = "pop"
+rules = [
+  { words = "operator", scope = "keyword" },
+  { include = "comments" },
+  { ident = "type", scope = "type" },
+  { ident = "any", scope = "namespace" },
+  { match = ';', scope = "punctuation", pop = true },
+  { chars = ".", scope = "punctuation" },
+  { chars = "*", scope = "operator" },
+]
+
+[contexts.fun-name]
+otherwise = "pop"
+rules = [
+  { match = '<', scope = "operator", push = "type-params" },
+  { match = '@{ident}(?:@{type_args})?\??\.', scope = "type" },
+  { match = '\(', scope = "bracket", set = "params" },
+  { match = '@{ident}', scope = "function-def", symbol = "function", set = "fun-head" },
+]
+
+[contexts.fun-head]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "params" }]
+
+[contexts.type-params]
+rules = [{ match = '>', scope = "operator", pop = true }, { match = '<', scope = "operator", push = "type-params" }, { match = '[{};]', peek = true, pop = true }, { include = "main" }]
+
+[contexts.params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '\(', scope = "bracket", push = "group" },
+  { ident = "any", next = ":", not_next = "::", scope = "variable-parameter" },
+  { include = "main" },
+]
+
+[contexts.class-name]
+otherwise = "pop"
+rules = [
+  { words = "class", scope = "storage" },
+  { match = '@{ident}', scope = "type-def", symbol = "type", set = "class-head" },
+]
+
+[contexts.class-head]
+otherwise = "pop"
+rules = [
+  { match = '<', scope = "operator", push = "type-params" },
+  { words = ["modifier", "clause"], scope = "storage-modifier" },
+  { match = '\(', scope = "bracket", set = "params" },
+]
+
+[contexts.type-name]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "type-def", symbol = "type", pop = true }]
+
+[contexts.const-name]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "constant", symbol = "constant", pop = true }]

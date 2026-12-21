@@ -1,0 +1,30 @@
+{
+  "language": "php",
+  "snippets": [
+    {
+      "trigger": "php",
+      "label": "Start of a file",
+      "body": "<?php\n\ndeclare(strict_types=1);\n\n${1}"
+    },
+    {
+      "trigger": "fn",
+      "label": "Function",
+      "body": "function ${1:name}(${2}): ${3:void}\n{\n\t${4:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "cls",
+      "label": "Class",
+      "body": "final class ${1:${TM_FILENAME_BASE:Name}}\n{\n\tpublic function __construct(private readonly ${2:string} \\$${3:value})\n\t{\n\t}\n}"
+    },
+    {
+      "trigger": "fore",
+      "label": "Loop over an array",
+      "body": "foreach (\\$${1:items} as \\$${2:item}) {\n\t${3:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "try",
+      "label": "Try and catch",
+      "body": "try {\n\t${1:$TM_SELECTED_TEXT}\n} catch (${2:\\\\Throwable} \\$error) {\n\t${3:throw \\$error;}\n}"
+    }
+  ]
+}

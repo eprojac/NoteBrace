@@ -1,0 +1,36 @@
+[package]
+name = "notebrace-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "../../packaging/windows/build.rs"
+description = "notebrace: the command line for NoteBrace"
+
+[lints]
+workspace = true
+
+[lib]
+name = "notebrace_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "notebrace"
+path = "src/main.rs"
+
+[dependencies]
+notebrace-files.workspace = true
+serde_json.workspace = true
+
+# Starting the app without handing it the pipes of this process. `raw-dylib`: the import libraries of
+# MinGW-w64 do not know every function that winsafe names.
+[target.'cfg(windows)'.dependencies]
+winsafe = { version = "0.0.29", default-features = false, features = ["kernel", "raw-dylib"] }
+
+# The icon, the version and the manifest of the program for Windows.
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

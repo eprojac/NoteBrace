@@ -1,0 +1,120 @@
+name = "Dart"
+extensions = ["dart"]
+interpreters = ["dart"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 2 }
+
+#---
+extends = ["java"]
+
+[vars]
+escape = '\\(?:x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|u\{[0-9A-Fa-f]{1,6}\}|.)'
+definition = '(?:@{type_args})?\s*@{params}\s*(?:async\*?\s*|sync\*\s*)?(?:\{|=>)'
+params = '\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)'
+
+[lists]
+control = "if else for while do switch case default break continue return throw try catch finally rethrow yield await assert on"
+import = ""
+directive = "import export library part show hide deferred"
+operator = "new is as in"
+modifier = "static final const abstract external late required covariant factory get set operator sealed base async sync"
+clause = "extends implements with on"
+class = "class mixin extension"
+language = "this super"
+constant = "true false null"
+builtin = "void bool int double num dynamic var String Object Never Null"
+storage = "typedef"
+function_type = "Function"
+common = "List Map Set Iterable Future Stream Duration DateTime Exception Function print main"
+
+[contexts.main]
+before = [
+  { words = "directive", followed_by = '\s+(?:["\x27]|[a-z])', scope = "keyword" },
+  { words = "storage", scope = "storage", push = "type-name" },
+  { include = "functions" },
+  { ident = "any", not_after = [".", "= ", "@", "new "], next = "(", scope = "function-def", symbol = "function", push = "function-head" },
+]
+
+# `name(...) {` at the top or in a class is a definition.
+[contexts.functions]
+rules = [
+  { words = "control", next = "(", scope = "keyword-control" },
+  { words = "function_type", scope = "type" },
+  { ident = "any", not_after = ".", followed_by = '@{definition}', scope = "function-def", symbol = "function", push = "function-head" },
+]
+
+[contexts.function-head]
+otherwise = "pop"
+rules = [{ match = '<', scope = "operator", push = "type-params" }, { match = '\(', scope = "bracket", set = "params" }]
+
+[contexts.type-params]
+rules = [{ match = '>', scope = "operator", pop = true }, { match = '<', scope = "operator", push = "type-params" }, { include = "words" }, { include = "names" }]
+
+[contexts.type-name]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "type-def", symbol = "type", pop = true }]
+
+[contexts.params]
+before = [{ chars = "{}", scope = "bracket" }, { ident = "any", after = ["this.", "super."], scope = "variable-parameter" }, { ident = "any", after = [" ", "\t"], next = [",", ")", "=", "$", "}", "]"], scope = "variable-parameter" }]
+
+[contexts.block]
+before = [{ match = '\}', scope = "bracket", pop = true }, { include = "functions" }]
+
+[contexts.names]
+before = [{ ident = "any", followed_by = '@{type_args}\s*\(', scope = "function" }, { ident = "any", not_after = ["? ", "case "], next = ":", scope = "property" }]
+
+[contexts.class-body]
+before = [{ match = '\}', scope = "bracket", pop = true }, { match = '(operator)\s*(==|\[\]=?|[-+*/%~&|^<>]=?|<<|>>>?)', captures = { 1 = "storage", 2 = "function-def" }, symbol = { 0 = "function" } }, { include = "functions" }, { match = '=>', scope = "operator", push = "initializer" }]
+
+[contexts.comments]
+rules = [
+  { match = '///', scope = "doc-comment", push = "line-doc" },
+  { match = '//', scope = "comment", push = "line-comment" },
+  { match = '/\*\*', not_followed_by = '/', scope = "doc-comment", push = "block-doc" },
+  { match = '/\*', scope = "comment", push = "block-comment" },
+]
+
+[contexts.line-doc]
+scope = "doc-comment"
+eol = "close"
+
+[contexts.block-comment]
+before = [{ match = '/\*', scope = "comment", push = "block-comment" }]
+
+[contexts.strings]
+rules = [
+  { match = 'r("""|\x27\x27\x27)', scope = "string", push = "raw-lines", carry = "$1" },
+  { match = 'r(["\x27])', scope = "string", push = "raw-string", carry = "$1" },
+  { match = '"""|\x27\x27\x27', scope = "string", push = "lines", carry = "$0" },
+  { match = '["\x27]', scope = "string", push = "string", carry = "$0" },
+]
+
+[contexts.string]
+scope = "string"
+eol = "close"
+rules = [{ closer = "here", scope = "string", pop = true }, { match = '@{escape}', scope = "string-escape" }, { include = "interpolations" }]
+
+[contexts.lines]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }, { match = '@{escape}', scope = "string-escape" }, { include = "interpolations" }]
+
+[contexts.raw-string]
+scope = "string"
+eol = "close"
+rules = [{ closer = "here", scope = "string", pop = true }]
+
+[contexts.raw-lines]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }]
+
+[contexts.interpolations]
+rules = [
+  { match = '\$\{', scope = "string-interpolation", push = "interpolation" },
+  { match = '\$[A-Za-z_][A-Za-z0-9_]*', scope = "string-interpolation" },
+]
+
+[contexts.interpolation]
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { include = "block" }]

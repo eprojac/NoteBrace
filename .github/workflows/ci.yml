@@ -1,0 +1,162 @@
+# Checks every push to the main branch and every pull request.
+#
+# The actions are GitHub's own, named by their major version. Whoever wants them fixed for good puts
+# the full commit hash in its place; dependabot.yml keeps either up to date.
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # As in docker/*.Dockerfile. A newer one brings new lints, which should not fail somebody else's change.
+  RUST: "1.100"
+  # Not LLVM_COV, which the tool takes for the path of a program.
+  COVERAGE_TOOL: "0.9.4"
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # Nobody steps through these programs, and without the data for it they link in half the time.
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+jobs:
+  text:
+    name: Names, format, licences
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: No names of other editors, no personal data
+        run: packaging/check-names.sh
+      - name: Rust
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --component rustfmt --no-self-update
+          rustup default "$RUST"
+      - name: Format
+        run: cargo fmt --all --check
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cargo-deny
+          key: cargo-deny-0.22.3-${{ runner.os }}
+      - name: Known faults, licences and sources of the packages
+        run: |
+          [ -x ~/.cargo-deny/bin/cargo-deny ] || cargo install cargo-deny --version 0.22.3 --locked --root ~/.cargo-deny
+          ~/.cargo-deny/bin/cargo-deny check advisories licenses sources
+      - name: The list of packages in THIRD-PARTY.md
+        run: packaging/licences.py --check
+
+  test:
+    name: Lints and tests, ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: macos-latest
+          - system: ubuntu-latest
+            # The tests draw: on a screen that is only in memory, with Mesa's drivers without a graphics card.
+            # It would start over whenever the last window closes, and refuse an app that starts just then.
+            screen: xvfb-run -a -s -noreset
+          # With Microsoft's compiler, which is there already and is what most people build with on
+          # Windows. The programs of a release are made with MinGW-w64 and tested by docker/build.sh.
+          - system: windows-latest
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 90
+    env:
+      # Without a screen the tests of the app fail instead of being passed over.
+      NOTEBRACE_NEED_SCREEN: "1"
+      # A computer made for this run: the tests may change what the system knows about NoteBrace.
+      NOTEBRACE_FRESH_COMPUTER: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Libraries, a screen in memory and Mesa
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libfontconfig-dev pkg-config \
+            dbus desktop-file-utils libegl1 libgl1-mesa-dri libvulkan1 libx11-xcb1 libxcursor1 libxi6 \
+            libxkbcommon-x11-0 mesa-vulkan-drivers shared-mime-info xauth xdg-utils xvfb
+      - name: Rust
+        shell: bash
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --component clippy,llvm-tools --no-self-update
+          rustup default "$RUST"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: test-${{ matrix.system }}-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: test-${{ matrix.system }}-${{ env.RUST }}-
+      - name: Lints
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cargo/bin/cargo-llvm-cov*
+          key: cargo-llvm-cov-${{ env.COVERAGE_TOOL }}-${{ runner.os }}
+      - name: The tool that says which lines the tests run
+        shell: bash
+        run: cargo llvm-cov --version || cargo install cargo-llvm-cov --version "$COVERAGE_TOOL" --locked
+      - name: Tests
+        shell: bash
+        run: ${{ matrix.screen }} cargo llvm-cov --workspace --locked --no-fail-fast --lcov --output-path ${{ matrix.system }}.lcov
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ matrix.system }}
+          path: ${{ matrix.system }}.lcov
+          if-no-files-found: error
+
+  coverage:
+    name: The tests run every line
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          path: coverage
+          merge-multiple: true
+      # Some lines are for one system only, so a line counts when the tests of one of the three run it.
+      - name: Coverage
+        run: packaging/coverage.py --list coverage/*.lcov
+
+  oldest-rust:
+    name: The oldest Rust that builds it
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libfontconfig-dev pkg-config
+      - name: Rust 1.95
+        run: |
+          rustup toolchain install 1.95 --profile minimal --no-self-update
+          rustup default 1.95
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: oldest-rust-${{ hashFiles('Cargo.lock') }}
+          restore-keys: oldest-rust-
+      - name: Check
+        run: cargo check --workspace --locked

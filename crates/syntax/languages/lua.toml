@@ -1,0 +1,84 @@
+name = "Lua"
+extensions = ["lua", "luau", "rockspec", "wlua"]
+interpreters = ["lua", "luajit", "luau"]
+line_comment = "--"
+block_comment = ["--[[", "]]"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true, increase = '(?:\b(?:then|do|repeat|else)|\bfunction\b[^()]*\([^()]*\))\s*$', decrease = '^\s*(?:end\b.*|else|elseif\b.*|until\b.*)$' }
+
+#---
+symbols = { nesting = "indent" }
+
+[vars]
+ident = '[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*'
+escape = '\\(?:x[0-9A-Fa-f]{2}|u\{[0-9A-Fa-f]+\}|[0-9]{1,3}|z|.)'
+
+[lists]
+control = "if then elseif else end for while do repeat until break return goto in"
+operator = "and or not"
+function = "function"
+local = "local"
+language = "self _G _ENV"
+constant = "true false nil"
+common = "print pairs ipairs type tostring tonumber require pcall xpcall error assert select next rawget rawset setmetatable getmetatable unpack string table math io os"
+
+[contexts.main]
+rules = [
+  { match = '^#!.*', scope = "comment" },
+  { match = '--\[(=*)\[', scope = "comment", push = "block-comment", carry = ']$1]' },
+  { match = '--', scope = "comment", push = "comment" },
+  { match = '\[(=*)\[', scope = "string", push = "long-string", carry = ']$1]' },
+  { match = '["\x27]', scope = "string", push = "string", carry = "$0" },
+  { match = '0[xX][0-9A-Fa-f_]*(?:\.[0-9A-Fa-f_]*)?(?:[pP][+-]?[0-9]+)?|(?:[0-9][0-9_]*(?:\.[0-9_]*)?|\.[0-9][0-9_]*)(?:[eE][+-]?[0-9]+)?', scope = "number" },
+  { match = '::\s*@{ident}\s*::', scope = "label" },
+  { match = '(goto)\s+(@{ident})', captures = { 1 = "keyword-control", 2 = "label" } },
+  { match = '(<)\s*(const|close)\s*(>)', captures = { 1 = "punctuation", 2 = "storage-modifier", 3 = "punctuation" } },
+  { words = "function", scope = "storage", push = "function-name" },
+  { words = "local", scope = "storage" },
+  { ident = "any", followed_by = '\s*=\s*function\b', scope = "function-def", symbol = "function" },
+  { words = "control", scope = "keyword-control" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "language", scope = "variable-language" },
+  { words = "constant", scope = "constant" },
+  { ident = "constant", scope = "constant" },
+  { ident = "any", followed_by = '\s*(?:\(|"|\{|\x27|\[=*\[)', scope = "function" },
+  { ident = "any", after = [".", ":"], not_after = ["..", "::"], scope = "property" },
+  { chars = "{}[]()", scope = "bracket" },
+  { chars = "+-*/%^#&~|<>=", scope = "operator" },
+  { chars = ".,;:", scope = "punctuation" },
+]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ closer = "here", scope = "comment", pop = true }]
+
+[contexts.long-string]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }]
+
+[contexts.string]
+scope = "string"
+eol = "close-unless-escaped"
+rules = [
+  { closer = "here", scope = "string", pop = true },
+  { match = '@{escape}|\\$', scope = "string-escape" },
+  { match = '%[-+#0]*[0-9]*(?:\.[0-9]+)?[cdeEfgGiopqsuxX%]', scope = "string-escape" },
+]
+
+[contexts.function-name]
+otherwise = "pop"
+rules = [
+  { match = '\(', scope = "bracket", set = "params" },
+  { match = '((?:@{ident}[.:])*)(@{ident})', captures = { 1 = "namespace" }, scope = "function-def", symbol = "function", set = "function-head" },
+]
+
+[contexts.function-head]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "params" }]
+
+[contexts.params]
+rules = [{ match = '\)', scope = "bracket", pop = true }, { match = '--', scope = "comment", push = "comment" }, { ident = "any", scope = "variable-parameter" }, { chars = ",:", scope = "punctuation" }, { chars = ".", scope = "operator" }]

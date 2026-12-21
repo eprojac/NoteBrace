@@ -1,0 +1,42 @@
+[package]
+name = "notebrace-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "(MIT OR Apache-2.0) AND OFL-1.1" # the fonts in assets/fonts are under the OFL
+publish.workspace = true
+build = "../../packaging/windows/build.rs"
+description = "The egui front end; nothing below depends on it"
+
+[lints]
+workspace = true
+
+[dependencies]
+notebrace-engine.workspace = true
+notebrace-text.workspace = true
+notebrace-syntax.workspace = true
+notebrace-search.workspace = true
+notebrace-tools.workspace = true
+notebrace-files.workspace = true
+notebrace-config.workspace = true
+notebrace-kinds.workspace = true
+notebrace-meaning.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+egui.workspace = true
+# For the Picture view of bytes. All of these are read by pure Rust code.
+image = { workspace = true, features = ["jpeg", "gif", "bmp", "ico", "webp"] }
+egui_system_font_provider.workspace = true
+fontique.workspace = true
+skrifa.workspace = true
+craft-keymap = { workspace = true, features = ["egui"] }
+
+# The manifest that the test programs need on Windows.
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit"] }
+egui_kittest = { workspace = true, features = ["wgpu", "eframe"] }
+tempfile.workspace = true
+

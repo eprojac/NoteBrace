@@ -1,0 +1,28 @@
+# Asks for newer versions once a month, in one request for the packages and one for the actions. The
+# libraries named by a commit in Cargo.toml (egui, winit and craft-libs) are not in it: they are moved by
+# hand, all at once.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      packages:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "egui*"
+      - dependency-name: eframe
+      - dependency-name: ecolor
+      - dependency-name: emath
+      - dependency-name: "epaint*"
+      - dependency-name: winit
+      - dependency-name: "craft-*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

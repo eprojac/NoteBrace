@@ -1,0 +1,181 @@
+name = "Go"
+aliases = ["golang"]
+extensions = ["go"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true, increase = '^\s*(?:case\b.*|default\s*):\s*$' }
+default_indent = { tabs = true, width = 4 }
+
+#---
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*'
+escape = '\\(?:x[0-9A-Fa-f]{2}|[0-7]{3}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)'
+format = '%[-+#0]*(?:\*|[0-9]+)?(?:\.(?:\*|[0-9]+))?(?:\[[0-9]+\])?[bcdeEfFgGopqstTUvwxX%]'
+
+[lists]
+control = "if else for range switch case default break continue return goto fallthrough select defer go"
+keyword = "import"
+package = "package"
+func = "func"
+type = "type"
+const = "const"
+storage = "var struct interface map chan"
+interface = "interface"
+struct = "struct"
+constant = "true false nil iota"
+builtin = "bool byte complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr any comparable"
+common = "append cap clear close complex copy delete imag len make max min new panic print println real recover main Println Printf Errorf"
+
+[contexts.main]
+rules = [
+  { include = "comments" },
+  { include = "strings" },
+  { match = '(?:0[xX][0-9A-Fa-f_]+(?:\.[0-9A-Fa-f_]*)?(?:[pP][+-]?[0-9_]+)?|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(?:\.[0-9_]*)?(?:[eE][+-]?[0-9_]+)?|\.[0-9][0-9_]*(?:[eE][+-]?[0-9_]+)?)i?', scope = "number" },
+  { words = "func", scope = "storage", push = "func-name" },
+  { words = "type", followed_by = '\s*(?:\(|@{ident}|$)', scope = "storage", push = "type-name" },
+  { words = "const", scope = "storage", push = "const-name" },
+  { words = "package", scope = "keyword", push = "package-name" },
+  { words = "keyword", scope = "keyword" },
+  { words = "control", scope = "keyword-control" },
+  { words = ["interface", "struct"], followed_by = '\s*\{\s*(?:[^\s}]|$)', scope = "storage", push = "type-body" },
+  { words = "storage", scope = "storage" },
+  { words = "constant", scope = "constant" },
+  { words = "builtin", after = ".", next = "(", scope = "function" },
+  { words = "builtin", not_after = ".", scope = "type" },
+  { ident = "any", at_line_start = true, followed_by = ':\s*$', scope = "label" },
+  { ident = "any", followed_by = ':\s*(?:for|switch|select)\b', scope = "label" },
+  { ident = "any", followed_by = '\s*\(|\[[^\[\]()=]+\]\(', scope = "function" },
+  { ident = "any", at_line_start = true, followed_by = ':(?:[^=]|$)', scope = "property" },
+  { ident = "any", after = ["{", "{ ", ", "], followed_by = ':\s*[^=\s]', scope = "property" },
+  { ident = "type", after = ["*", "]", "&"], scope = "type" },
+  { ident = "type", followed_by = '\{', scope = "type" },
+  { ident = "any", after = ".", not_after = "..", scope = "property" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { chars = "}[]()", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>~:", scope = "operator" },
+  { chars = ".,;", scope = "punctuation" },
+]
+
+[contexts.block]
+rules = [{ match = '\}', scope = "bracket", pop = true }, { include = "main" }]
+
+# The fields of a struct, the methods of an interface.
+[contexts.type-body]
+otherwise = "pop"
+rules = [{ match = '\{', scope = "bracket", set = "fields" }]
+
+[contexts.fields]
+rules = [
+  { match = '\}', scope = "bracket", pop = true },
+  { ident = "any", at_line_start = true, next = "(", scope = "function-def", symbol = "method", push = "func-head" },
+  { ident = "any", at_line_start = true, followed_by = '(?:\s*,\s*@{ident})*\s+(?:@{ident}|[*\[(]|<-)', scope = "property" },
+  { include = "main" },
+]
+
+[contexts.comments]
+rules = [
+  { match = '//go:[a-z]+|//\s*\+build\b', scope = "attribute", push = "directive" },
+  { match = '//', scope = "comment", push = "line-comment" },
+  { match = '/\*', scope = "comment", push = "block-comment" },
+]
+
+[contexts.directive]
+scope = "attribute"
+eol = "close"
+
+[contexts.line-comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '\*/', scope = "comment", pop = true }]
+
+[contexts.strings]
+rules = [
+  { match = '"', scope = "string", push = "string" },
+  { match = '`', scope = "string", push = "raw-string" },
+  { match = '\x27(@{escape})\x27', scope = "string", captures = { 1 = "string-escape" } },
+  { match = '\x27(?:[^\x27\\\x80-\xff]|[\x80-\xff]{2,16})\x27', scope = "string" },
+]
+
+[contexts.string]
+scope = "string"
+eol = "close"
+rules = [
+  { match = '"', scope = "string", pop = true },
+  { match = '@{escape}|@{format}', scope = "string-escape" },
+]
+
+[contexts.raw-string]
+scope = "string"
+rules = [{ match = '`', scope = "string", pop = true }, { match = '@{format}', scope = "string-escape" }]
+
+[contexts.package-name]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "namespace", pop = true }]
+
+[contexts.func-name]
+otherwise = "pop"
+rules = [
+  { match = '\(', followed_by = '[^()]*\)\s*@{ident}\s*\(', scope = "bracket", push = "params" },
+  { match = '\(', scope = "bracket", set = "params" },
+  { ident = "any", after = [")", ") "], scope = "function-def", symbol = "method", set = "func-head" },
+  { ident = "any", scope = "function-def", symbol = "function", set = "func-head" },
+]
+
+[contexts.func-head]
+otherwise = "pop"
+rules = [{ match = '\[', scope = "bracket", push = "type-params" }, { match = '\(', scope = "bracket", set = "params" }]
+
+[contexts.type-params]
+rules = [{ match = '\]', scope = "bracket", pop = true }, { match = '\[', scope = "bracket", push = "type-params" }, { ident = "type", scope = "type" }, { include = "main" }]
+
+[contexts.params]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { match = '\(', scope = "bracket", push = "params" },
+  { words = "func", scope = "storage" },
+  { words = "storage", scope = "storage" },
+  { words = "builtin", scope = "type" },
+  { ident = "type", after = ["]", "*"], scope = "type" },
+  { ident = "any", not_after = ".", followed_by = '\s+(?:\.\.\.|[*\[A-Za-z_(<\x80-\xff])|\s*,', scope = "variable-parameter" },
+  { ident = "type", scope = "type" },
+  { include = "main" },
+]
+
+[contexts.type-name]
+otherwise = "pop"
+rules = [
+  { include = "comments" },
+  { match = '\(', scope = "bracket", set = "type-group" },
+  { ident = "any", scope = "type-def", symbol = "type", pop = true },
+]
+
+[contexts.type-group]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { ident = "any", at_line_start = true, scope = "type-def", symbol = "type" },
+  { include = "main" },
+]
+
+[contexts.const-name]
+otherwise = "pop"
+rules = [
+  { match = '\(', scope = "bracket", set = "const-group" },
+  { ident = "any", scope = "constant", symbol = "constant", pop = true },
+]
+
+[contexts.const-group]
+rules = [
+  { match = '\)', scope = "bracket", pop = true },
+  { ident = "any", at_line_start = true, scope = "constant", symbol = "constant" },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { include = "main" },
+]
+
+[contexts.parens]
+rules = [{ match = '\)', scope = "bracket", pop = true }, { match = '\(', scope = "bracket", push = "parens" }, { include = "main" }]

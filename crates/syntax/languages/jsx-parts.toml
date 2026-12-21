@@ -1,0 +1,52 @@
+name = "JSX parts"
+hidden = true
+
+#---
+[vars]
+tag = '[A-Za-z_$][A-Za-z0-9_$.:-]*'
+
+[contexts.main]
+before = [
+  { match = '<', after_value = false, followed_by = '>', scope = "punctuation", push = "jsx-fragment" },
+  { match = '<', after_value = false, followed_by = '@{tag}', not_followed_by = '[A-Za-z_$][A-Za-z0-9_$]*(?:\s*,|\s+extends\s|\s*=)', scope = "punctuation", push = "jsx-tag" },
+]
+
+[contexts.jsx-fragment]
+rules = [{ match = '>', scope = "punctuation", set = "jsx-children" }]
+
+[contexts.jsx-tag]
+otherwise = "jsx-attributes"
+rules = [{ match = '@{tag}', scope = "tag", set = "jsx-attributes" }]
+
+[contexts.jsx-attributes]
+rules = [
+  { include = "comments" },
+  { match = '/>', scope = "punctuation", pop = true, value = true },
+  { match = '>', scope = "punctuation", set = "jsx-children" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { match = '"', scope = "string", push = "jsx-double" },
+  { match = "'", scope = "string", push = "jsx-single" },
+  { match = '@{tag}', scope = "tag-attribute" },
+  { chars = "=", scope = "operator" },
+]
+
+[contexts.jsx-double]
+scope = "string"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '&#?[A-Za-z0-9]+;', scope = "string-escape" }]
+
+[contexts.jsx-single]
+scope = "string"
+rules = [{ match = "'", scope = "string", pop = true }, { match = '&#?[A-Za-z0-9]+;', scope = "string-escape" }]
+
+[contexts.jsx-children]
+rules = [
+  { match = '</\s*((?:@{tag})?)\s*>', captures = { 1 = "tag" }, scope = "punctuation", pop = true, value = true },
+  { match = '</', scope = "punctuation", set = "jsx-closing" },
+  { match = '<', followed_by = '>', scope = "punctuation", push = "jsx-fragment" },
+  { match = '<', followed_by = '@{tag}', scope = "punctuation", push = "jsx-tag" },
+  { match = '\{', scope = "bracket", push = "block" },
+  { match = '&#?[A-Za-z0-9]+;', scope = "string-escape" },
+]
+
+[contexts.jsx-closing]
+rules = [{ match = '@{tag}', scope = "tag" }, { match = '>', scope = "punctuation", pop = true, value = true }]

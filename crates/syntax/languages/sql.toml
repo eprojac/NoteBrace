@@ -1,0 +1,91 @@
+name = "SQL"
+aliases = ["mysql", "postgres", "postgresql", "sqlite", "plsql", "tsql", "pgsql"]
+extensions = ["sql", "ddl", "dml", "psql", "pgsql", "pls", "plsql", "mysql", "hql"]
+line_comment = "--"
+block_comment = ["/*", "*/"]
+brackets = ["()", "[]"]
+indent = { brackets = true }
+
+#---
+ignore_case = true
+symbols = { nesting = "flat" }
+
+[vars]
+ident = '[A-Za-z_\x80-\xff][A-Za-z0-9_$\x80-\xff]*'
+name = '(?:[A-Za-z_\x80-\xff][A-Za-z0-9_$\x80-\xff]*|"[^"]*"|`[^`]*`|\[[^\]]*\])(?:\.(?:[A-Za-z_\x80-\xff][A-Za-z0-9_$\x80-\xff]*|"[^"]*"|`[^`]*`|\[[^\]]*\]))*'
+
+[lists]
+control = "if then else elsif elseif end case when loop while for do begin return returns exit continue declare exception raise perform execute call leave iterate repeat until goto"
+keyword = "select from where insert into values update set delete create alter drop truncate table view index schema database sequence trigger function procedure type domain extension materialized temporary temp join inner left right full outer cross natural lateral on using group by order having limit offset fetch first next rows row only union intersect except all distinct as with recursive window over partition range unbounded preceding following current asc desc nulls last primary foreign key references unique check constraint default cascade restrict action no add column rename to grant revoke commit rollback savepoint transaction start isolation level read write committed serializable repeatable explain analyze vacuum reindex cluster lock share mode returning conflict nothing generated always identity stored virtual language immutable stable volatile strict security definer invoker parallel cost replace merge matched use show describe pragma engine charset collate auto_increment autoincrement go tablespace inherits owner enable disable row_format partitioned clustered tblproperties location external each after before instead of new old execute prepare deallocate cursor open close into top qualify pivot unpivot sample filter within ordinality rollup cube grouping sets"
+operator = "and or not in is like ilike similar between exists any some isnull notnull rlike regexp glob match overlaps div mod xor escape"
+constant = "true false null unknown current_date current_time current_timestamp current_user session_user localtime localtimestamp sysdate"
+builtin = "int integer bigint smallint tinyint mediumint int2 int4 int8 serial bigserial smallserial decimal numeric real double precision float float4 float8 money bit bool boolean char character varchar varchar2 nvarchar nchar varying text tinytext mediumtext longtext clob blob bytea binary varbinary date time timestamp timestamptz datetime datetime2 interval year zone uuid json jsonb xml array enum inet cidr macaddr point polygon geometry geography number string void record setof regclass"
+
+[contexts.main]
+rules = [
+  { match = '--', scope = "comment", push = "comment" },
+  { match = '#', at_line_start = true, scope = "comment", push = "comment" },
+  { match = '/\*', scope = "comment", push = "block-comment" },
+  { match = '(?:create|alter)\b(?:\s+(?:or\s+replace|temporary|temp|unlogged|global|local|materialized|recursive|unique|external|virtual|foreign|clustered|nonclustered|aggregate|definer\s*=\s*\S+))*\s+(?:table|view|function|procedure|trigger|index|type|schema|database|sequence|domain|role|user|policy|package)\s+(?:concurrently\s+)?(?:if\s+(?:not\s+)?exists\s+)?@{name}', peek = true, push = "create" },
+  { match = '\x27\\\x27', after = ["escape ", "ESCAPE ", "Escape "], scope = "string" },
+  { match = '(?:[neb]|_utf8|u&|x)?\x27', scope = "string", push = "string" },
+  { match = '"', scope = "variable", push = "quoted" },
+  { match = '`[^`]*`', scope = "variable" },
+  { match = '\[@{ident}(?: [^\]\[]*)?\]', scope = "variable" },
+  { match = '\$(@{ident})?\$', scope = "string", push = "dollar", carry = "$0" },
+  { match = '[$:@]@?[A-Za-z_][A-Za-z0-9_]*|\$[0-9]+|\?', not_after = ":", scope = "variable-parameter" },
+  { match = '0x[0-9a-f]+|[0-9]+(?:\.[0-9]*)?(?:e[+-]?[0-9]+)?|\.[0-9]+(?:e[+-]?[0-9]+)?', scope = "number" },
+  { match = '@{name}', after = ["into ", "INTO ", "references ", "REFERENCES "] },
+  { ident = "any", after = ".", next = "(", scope = "function" },
+  { ident = "any", after = ".", scope = "property" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "constant", scope = "constant" },
+  { words = "control", not_next = ".", scope = "keyword-control" },
+  { words = "keyword", not_next = [".", "("], scope = "keyword" },
+  { match = '(?:values|in|on|using|as|key|check|references|over|by|where|and|or|partition|unique|set|index|table|into|from|select|order|returning|distinct|all|exists|filter|group|having|sets|rollup|cube|with|union|except|intersect|join|limit|default)\b', next = "(", scope = "keyword" },
+  { words = "builtin", not_next = ".", scope = "type" },
+  { ident = "any", next = "(", scope = "function" },
+  { chars = "()[]{}", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>~:", scope = "operator" },
+  { chars = ".,;", scope = "punctuation" },
+]
+
+# The words from `create` to the name.
+[contexts.create]
+rules = [
+  { match = '(?:function|procedure|trigger)\b', followed_by = '\s+[A-Za-z"`\[]', scope = "keyword", set = "create-routine" },
+  { match = 'if\s+(?:not\s+)?exists\b', scope = "keyword" },
+  { words = "keyword", followed_by = '\s+[A-Za-z"`\[]', scope = "keyword" },
+  { match = '(?:policy|role|user|package|foreign|unlogged|recursive|aggregate|concurrently|nonclustered|or|local|global)\b', followed_by = '\s+[A-Za-z"`\[]', scope = "keyword" },
+  { match = 'definer\s*=\s*\S+', scope = "keyword" },
+  { match = '@{name}', scope = "type-def", symbol = "type", pop = true },
+]
+
+[contexts.create-routine]
+rules = [{ match = 'if\s+(?:not\s+)?exists\b', scope = "keyword" }, { match = '@{name}', scope = "function-def", symbol = "function", pop = true }]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.block-comment]
+scope = "comment"
+rules = [{ match = '/\*', scope = "comment", push = "block-comment" }, { match = '\*/', scope = "comment", pop = true }]
+
+[contexts.string]
+scope = "string"
+# Only some dialects escape with a backslash. `\'` ends the string if the line has no other quote, or
+# where the string is nothing but a backslash, as in `ESCAPE '\'`.
+rules = [
+  { match = '\x27\x27', scope = "string-escape" },
+  { match = '\\\x27', followed_by = '[^\x27]*$', scope = "string", pop = true },
+  { match = '\\[\\\x27nrt0%_]', scope = "string-escape" },
+  { match = '\x27', scope = "string", pop = true },
+]
+
+[contexts.quoted]
+scope = "variable"
+rules = [{ match = '""', scope = "string-escape" }, { match = '"', scope = "variable", pop = true }]
+
+[contexts.dollar]
+rules = [{ closer = "here", scope = "string", pop = true }, { include = "main" }]

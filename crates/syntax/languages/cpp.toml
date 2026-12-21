@@ -1,0 +1,170 @@
+name = "C++"
+aliases = ["c plus plus", "cplusplus"]
+extensions = ["cpp", "cc", "cxx", "c++", "hpp", "hh", "hxx", "h++", "h", "inl", "ipp", "tpp", "txx", "ino", "cppm", "ixx", "cu", "cuh"]
+line_comment = "//"
+block_comment = ["/*", "*/"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+
+#---
+extends = ["c"]
+
+[vars]
+qualifier = '(?:@{ident}(?:<[^<>(){};]*>)?::)+'
+type_args = '<[^<>(){};]*(?:<[^<>(){};]*(?:<[^<>(){};]*>[^<>(){};]*)*>[^<>(){};]*)*>'
+
+[lists]
+"+control" = "try catch throw co_await co_return co_yield"
+"+storage" = "constexpr consteval constinit mutable virtual explicit friend export"
+"+operator" = "new delete typeid decltype noexcept alignas and or not xor bitand bitor compl and_eq or_eq xor_eq not_eq static_cast dynamic_cast const_cast reinterpret_cast co_yield requires"
+"+builtin" = "wchar_t char8_t char16_t char32_t"
+"+struct" = "class"
+keyword = "using import module"
+access = "public private protected"
+access_like = "public private protected signals slots Q_SIGNALS Q_SLOTS"
+modifier_after = "override final"
+language = "this"
+namespace = "namespace"
+template = "template"
+typename = "typename"
+class = "class struct typename union"
+concept = "concept"
+operator_word = "operator"
+using = "using"
+"+common" = "std string vector map set pair tuple optional array deque list queue stack cout cin cerr endl move swap make_unique make_shared unique_ptr shared_ptr weak_ptr"
+
+[contexts.base]
+before = [
+  { match = '(?:L|u8|u|U)?R"([^()\\\s]{0,16})\(', scope = "string", push = "raw-string", carry = ')$1"' },
+  { match = '\[\[', scope = "attribute", push = "attributes" },
+]
+
+[contexts.raw-string]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true }]
+
+[contexts.attributes]
+scope = "attribute"
+rules = [{ match = '\]\]', scope = "attribute", pop = true }, { include = "strings" }]
+
+[contexts.words]
+before = [
+  { words = "enum", followed_by = '\s+(?:class|struct)\b', scope = "storage", push = "enum-class" },
+  { words = "namespace", after = "using ", scope = "storage" },
+  { words = "namespace", scope = "storage", push = "namespace-name" },
+  { words = "template", scope = "storage", push = "template-head" },
+  { words = "concept", scope = "storage", push = "concept-name" },
+  { words = "using", followed_by = '\s+@{ident}\s*(?:\[\[[^\]]*\]\]\s*)?=', scope = "keyword", push = "concept-name" },
+  { words = "keyword", scope = "keyword" },
+  { words = "typename", scope = "storage" },
+  { words = "access_like", next = ":", scope = "storage-modifier" },
+  { words = "modifier_after", followed_by = '\s*(?:[{;=:,]|override\b|final\b|$)', scope = "storage-modifier" },
+  { words = "language", scope = "variable-language" },
+  { match = '(operator)\s*(\(\s*\)|\[\s*\]|""\s*@{ident}|new\b(?:\[\])?|delete\b(?:\[\])?|co_await\b|[-+*/%^&|~!=<>,]+)', captures = { 1 = "storage", 2 = "function-def" }, symbol = { 0 = "function" } },
+  { words = "operator_word", scope = "storage" },
+]
+
+[contexts.enum-class]
+rules = [{ words = "struct", scope = "storage", set = "enum-name" }]
+otherwise = "pop"
+
+[contexts.main]
+before = [
+  { match = ':', after = [")", ") ", "noexcept "], not_followed_by = ':', scope = "punctuation", push = "constructor-init" },
+  { match = ':', at_line_start = true, not_followed_by = ':', scope = "punctuation", push = "constructor-init" },
+]
+
+[contexts.scope-names]
+before = [
+  { match = '(@{qualifier})(~?@{ident})', next = "(", captures = { 1 = "namespace", 2 = "function-def" }, symbol = { 0 = "method" } },
+  { match = '~@{ident}', next = "(", scope = "function-def", symbol = "function" },
+]
+
+[contexts.names]
+before = [
+  { ident = "any", followed_by = '\s*::', scope = "namespace" },
+  { ident = "any", followed_by = '@{type_args}::', scope = "type" },
+  { ident = "any", followed_by = '@{type_args}\s*\(', scope = "function" },
+  { ident = "any", after = "::", next = "<", scope = "type" },
+]
+
+[contexts.namespace-name]
+otherwise = "pop"
+rules = [
+  { include = "comments" },
+  { match = '\[\[', scope = "attribute", push = "attributes" },
+  { match = '@{ident}(?:::(?:inline\s+)?@{ident})*', scope = "namespace", symbol = "module", set = "namespace-head" },
+  { match = '\{', scope = "bracket", set = "declarations" },
+]
+
+[contexts.namespace-head]
+otherwise = "pop"
+rules = [{ include = "comments" }, { match = '\{', scope = "bracket", set = "declarations" }]
+
+[contexts.concept-name]
+otherwise = "pop"
+rules = [{ ident = "any", scope = "type-def", symbol = "type", pop = true }]
+
+[contexts.template-head]
+otherwise = "pop"
+rules = [{ include = "comments" }, { match = '<', scope = "operator", set = "template-params" }]
+
+[contexts.template-params]
+rules = [
+  { match = '>', scope = "operator", pop = true },
+  { match = '<', scope = "operator", push = "template-params" },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { match = '[;{]', peek = true, pop = true },
+  { include = "base" },
+  { words = "class", scope = "storage" },
+  { include = "words" },
+  { include = "names" },
+]
+
+[contexts.struct-name]
+before = [
+  { match = '\[\[', scope = "attribute", push = "attributes" },
+  { ident = "any", followed_by = '\s+@{ident}\s*(?:final\s*)?(?::[^:]|\{|$)', not_followed_by = '\s+final\b', scope = "macro" },
+  { ident = "any", followed_by = '\s*(?:@{type_args})?\s*(?:final\s*)?(?::(?:[^:]|$)|\{|$)', scope = "type-def", symbol = "type", set = "struct-head" },
+]
+
+[contexts.struct-head]
+before = [
+  { match = ';', peek = true, pop = true },
+  { words = "access", scope = "storage-modifier" },
+  { words = ["storage", "modifier_after"], scope = "storage-modifier" },
+  { ident = "any", next = "::", scope = "namespace" },
+  { ident = "any", scope = "type" },
+  { match = '\(', scope = "bracket", push = "parens" },
+  { chars = "<>.", scope = "operator" },
+  { chars = ",:", scope = "punctuation" },
+  { match = '@{number}', scope = "number" },
+]
+
+[contexts.struct-body]
+before = [
+  { match = '\}', scope = "bracket", pop = true },
+  { match = '~@{ident}', followed_by = '@{to_semicolon}', scope = "function-def", symbol = "declaration" },
+  { match = '~@{ident}', next = "(", scope = "function-def", symbol = "function" },
+  { match = ':', after = [")", ") ", "noexcept "], not_followed_by = ':', scope = "punctuation", push = "constructor-init" },
+  { match = ':', at_line_start = true, not_followed_by = ':', scope = "punctuation", push = "constructor-init" },
+  { match = '\{', scope = "bracket", push = "block" },
+]
+
+[contexts.members]
+before = [
+  { ident = "constant", next = "(", scope = "macro" },
+  { ident = "any", followed_by = '@{to_semicolon}', scope = "function-def", symbol = "declaration" },
+  { ident = "any", next = "(", scope = "function-def", symbol = "function" },
+]
+
+# `: a(1), b{2}` between the parameters and the body.
+[contexts.constructor-init]
+rules = [
+  { match = '(@{ident}(?:<[^<>(){};]*>)?)\s*(\()', captures = { 1 = "property", 2 = "bracket" }, push = "parens" },
+  { match = '(@{ident}(?:<[^<>(){};]*>)?)(\{)', captures = { 1 = "property", 2 = "bracket" }, push = "block" },
+  { match = '[{;}]', peek = true, pop = true },
+  { include = "base" },
+  { chars = ",:", scope = "punctuation" },
+  { include = "names" },
+]

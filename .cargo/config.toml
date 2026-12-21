@@ -1,0 +1,4 @@
+# Wine takes file names outside of ASCII, which some tests use, only in a locale that has them. A LANG
+# that is set already stays.
+[env]
+LANG = "C.UTF-8"

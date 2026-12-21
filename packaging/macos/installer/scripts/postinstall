@@ -1,0 +1,23 @@
+#!/bin/sh
+# Puts the command `notebrace` where every shell finds it. Runs after the app is in place: $2 is the folder
+# the app went to, $3 the disk. Never fails: without the link the app works as well.
+
+# Installed for one person there is no right to write to /usr/local.
+[ "$(id -u)" -eq 0 ] || exit 0
+
+command=${2%/}/NoteBrace.app/Contents/Resources/bin/notebrace
+link=${3%/}/usr/local/bin/notebrace
+[ -x "$command" ] || exit 0
+
+if [ -L "$link" ]; then
+  # An old link of ours is renewed. What somebody else put there stays.
+  case $(readlink "$link") in
+    */NoteBrace.app/Contents/Resources/bin/notebrace) rm -f "$link" ;;
+    *) exit 0 ;;
+  esac
+elif [ -e "$link" ]; then
+  exit 0
+fi
+
+mkdir -p "${link%/*}" && ln -s "$command" "$link"
+exit 0

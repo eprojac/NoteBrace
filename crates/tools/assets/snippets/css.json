@@ -1,0 +1,48 @@
+{
+  "languages": [
+    "css",
+    "scss"
+  ],
+  "snippets": [
+    {
+      "trigger": "grid",
+      "label": "Grid of cards",
+      "body": "display: grid;\ngrid-template-columns: repeat(auto-fill, minmax(${1:16rem}, 1fr));\ngap: ${2:1rem};"
+    },
+    {
+      "trigger": "center",
+      "label": "Center everything",
+      "body": "display: grid;\nplace-items: center;"
+    },
+    {
+      "trigger": "dark",
+      "label": "Dark mode",
+      "body": "@media (prefers-color-scheme: dark) {\n\t${1:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "row",
+      "label": "Items in a row",
+      "body": "display: flex;\nalign-items: ${1|center,start,end,stretch,baseline|};\ngap: ${2:1rem};"
+    },
+    {
+      "trigger": "mq",
+      "label": "Rules for wide windows",
+      "body": "@media (min-width: ${1:48rem}) {\n\t${2:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "root",
+      "label": "Custom properties",
+      "body": ":root {\n\t--${1:accent}: ${2:#5f9412};\n}"
+    },
+    {
+      "trigger": "anim",
+      "label": "Animation",
+      "body": "@keyframes ${1:appear} {\n\tfrom {\n\t\t${2:opacity: 0;}\n\t}\n\tto {\n\t\t${3:opacity: 1;}\n\t}\n}"
+    },
+    {
+      "trigger": "cut",
+      "label": "One line that ends in dots",
+      "body": "overflow: hidden;\ntext-overflow: ellipsis;\nwhite-space: nowrap;"
+    }
+  ]
+}

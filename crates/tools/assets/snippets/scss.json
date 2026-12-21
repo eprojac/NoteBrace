@@ -1,0 +1,30 @@
+{
+  "language": "scss",
+  "snippets": [
+    {
+      "trigger": "mix",
+      "label": "Mixin",
+      "body": "@mixin ${1:name}(\\$${2:value}) {\n\t${3:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "inc",
+      "label": "Use a mixin",
+      "body": "@include ${1:name}(${2});"
+    },
+    {
+      "trigger": "each",
+      "label": "Loop over a map",
+      "body": "@each \\$${1:name}, \\$${2:value} in ${3:\\$map} {\n\t.${4:item}-#{\\$$1} {\n\t\t${5:color}: \\$$2;\n\t}\n}"
+    },
+    {
+      "trigger": "use",
+      "label": "Load another file",
+      "body": "@use '${1:variables}' as ${2:vars};"
+    },
+    {
+      "trigger": "fn",
+      "label": "Function",
+      "body": "@function ${1:name}(\\$${2:value}) {\n\t@return ${3:\\$$2};\n}"
+    }
+  ]
+}

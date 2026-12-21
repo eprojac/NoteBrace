@@ -1,0 +1,122 @@
+# Makes the files of a release when a tag such as v0.1.0 is pushed, and a draft of the release with
+# them. Nobody sees the draft until somebody with the right to it looks it over and publishes it.
+#
+# Nothing is signed here, because no certificate is kept on GitHub. A signed disk image is made on a Mac,
+# as docs/building.md says, and added to the draft by hand.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# Not the usual shell of GitHub, which goes on when a part of a pipe fails, such as the sums.
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST: "1.100"
+
+jobs:
+  version:
+    name: The tag fits the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compare
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "The tag is $GITHUB_REF_NAME, but Cargo.toml has version $version" >&2
+            exit 1
+          fi
+      - name: No names of other editors, no personal data
+        run: packaging/check-names.sh
+
+  docker:
+    name: Packages for ${{ matrix.system }}
+    needs: version
+    strategy:
+      matrix:
+        system: [linux, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and test
+        run: docker/build.sh ${{ matrix.system }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages-${{ matrix.system }}
+          path: dist/${{ matrix.system }}/
+          if-no-files-found: error
+
+  macos:
+    name: App for macOS, not signed
+    needs: version
+    # It has Apple silicon, and so does what it makes.
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Rust
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --no-self-update
+          rustup default "$RUST"
+      - name: App and disk image
+        run: packaging/macos/disk-image.sh --unsigned
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  draft:
+    name: Draft of the release
+    needs: [docker, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      # The app for macOS was only built to see that it can be. The signed one comes from a Mac with the
+      # certificate: see docs/building.md.
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          pattern: packages-*
+          merge-multiple: true
+      - name: Sums
+        working-directory: files
+        run: |
+          find . -type f ! -name SHA256SUMS -printf '%P\0' | sort -z | xargs -0 sha256sum | tee ../SHA256SUMS
+          mv ../SHA256SUMS .
+      - name: Draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat >notes.md <<'END'
+          CHANGELOG.md has what is new, and the part Install of README.md says which file is for which system.
+
+          The disk image (`.dmg`) and the `.zip` for macOS hold the same app, for Macs with Apple silicon; it is
+          signed, and checked by Apple. The files for Windows and Linux are not signed, so Windows warns about
+          the installer at first;
+          docs/building.md in the source says how to build NoteBrace yourself. `SHA256SUMS` has the sums to
+          compare a download with: `sha256sum --ignore-missing -c SHA256SUMS`, on a Mac
+          `shasum -a 256 --ignore-missing -c SHA256SUMS`.
+
+          The licences of everything in NoteBrace are in each package.
+          END
+          find files -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" \
+            --draft --verify-tag --title "NoteBrace ${GITHUB_REF_NAME#v}" --notes-file notes.md

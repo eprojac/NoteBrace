@@ -1,0 +1,72 @@
+name = "Erlang"
+extensions = ["erl", "hrl", "escript", "xrl", "yrl"]
+file_names = ["rebar.config", "rebar.lock", "sys.config"]
+interpreters = ["escript"]
+line_comment = "%"
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true, increase = '(?:->|\b(?:of|begin|receive|try|after|catch))\s*$', decrease = '^\s*(?:end\b.*|of|after|catch)\s*$' }
+default_indent = { tabs = false, width = 4 }
+
+#---
+word_continue = "@"
+symbols = { nesting = "flat" }
+
+[vars]
+atom = '[a-z][A-Za-z0-9_@]*'
+escape = '\\(?:x[0-9A-Fa-f]{2}|x\{[0-9A-Fa-f]+\}|[0-7]{1,3}|\^.|.)'
+
+[lists]
+control = "if case of begin end receive after when fun try catch throw maybe else"
+operator = "and or not xor andalso orelse div rem band bor bxor bnot bsl bsr"
+constant = "true false undefined ok error"
+
+[contexts.main]
+rules = [
+  { match = '%%%|%%\s*@[a-z]', scope = "doc-comment", push = "doc" },
+  { match = '%', scope = "comment", push = "comment" },
+  { match = '(-\s*module)(\()(@{atom}|\x27[^\x27]*\x27)', at_line_start = true, captures = { 1 = "keyword", 2 = "bracket", 3 = "namespace" }, symbol = { 3 = "module" } },
+  { match = '(-\s*record)(\()(@{atom})', at_line_start = true, captures = { 1 = "keyword", 2 = "bracket", 3 = "type-def" }, symbol = { 3 = "type" } },
+  { match = '(-\s*(?:type|opaque))\s+(@{atom})', at_line_start = true, captures = { 1 = "keyword", 2 = "type-def" }, symbol = { 2 = "type" } },
+  { match = '(-\s*define)(\()([A-Za-z_][A-Za-z0-9_@]*)', at_line_start = true, captures = { 1 = "keyword", 2 = "bracket", 3 = "macro" }, symbol = { 3 = "macro" } },
+  { match = '-\s*(?:spec|callback)\b', at_line_start = true, scope = "keyword" },
+  { match = '-\s*@{atom}', at_line_start = true, scope = "keyword" },
+  { match = '^(?:@{atom}|\x27[^\x27]*\x27)', followed_by = '\s*\(', scope = "function-def", symbol = "clause" },
+  { match = '"""', scope = "string", push = "lines" },
+  { match = '"', scope = "string", push = "string" },
+  { match = '\x27', scope = "constant", push = "quoted-atom" },
+  { match = '\$(?:@{escape}|[^\\\x80-\xff]|[\x80-\xff]{2,8})', scope = "string" },
+  { match = '\?[A-Za-z_][A-Za-z0-9_@]*', scope = "macro" },
+  { match = '#@{atom}', scope = "type" },
+  { match = '[0-9]+#[0-9A-Za-z_]+|[0-9][0-9_]*(?:\.[0-9][0-9_]*(?:[eE][+-]?[0-9]+)?)?', scope = "number" },
+  { words = "control", scope = "keyword-control" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "constant", not_next = "(", scope = "constant" },
+  { match = '(@{atom})(:)(@{atom})', next = "(", captures = { 1 = "namespace", 2 = "punctuation", 3 = "function" } },
+  { match = '@{atom}', next = "(", scope = "function" },
+  { match = '@{atom}', scope = "constant" },
+  { match = '[A-Z_][A-Za-z0-9_@]*', scope = "variable" },
+  { chars = "{}[]()", scope = "bracket" },
+  { chars = "+-*/=<>!|:#", scope = "operator" },
+  { chars = ".,;", scope = "punctuation" },
+]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.doc]
+scope = "doc-comment"
+eol = "close"
+
+[contexts.string]
+scope = "string"
+rules = [{ match = '"', scope = "string", pop = true }, { match = '@{escape}', scope = "string-escape" }, { match = '~[-0-9*.]*[cfegswpWPBX#bxn~i+]', scope = "string-escape" }]
+
+[contexts.lines]
+scope = "string"
+rules = [{ match = '"""', at_line_start = true, scope = "string", pop = true }]
+
+[contexts.quoted-atom]
+scope = "constant"
+eol = "close"
+rules = [{ match = '\x27', scope = "constant", pop = true }, { match = '@{escape}', scope = "string-escape" }]

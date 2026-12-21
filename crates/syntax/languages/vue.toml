@@ -1,0 +1,26 @@
+name = "Vue"
+aliases = ["vuejs"]
+extensions = ["vue"]
+block_comment = ["<!--", "-->"]
+brackets = ["<>", "{}", "[]", "()"]
+indent = { brackets = true, increase = '<[A-Za-z][^<>/]*>\s*$', decrease = '^\s*</[A-Za-z][A-Za-z0-9:-]*>\s*$' }
+
+#---
+extends = ["html"]
+
+[vars]
+directive = '(?:v-[A-Za-z0-9:.\[\]_-]+|[:@#][A-Za-z0-9:.\[\]_-]+)'
+
+[contexts.main]
+before = [{ match = '\{\{', scope = "string-interpolation", push = ["mustache", "typescript:"] }]
+
+[contexts.mustache]
+until = '\}\}'
+rules = [{ match = '\}\}', scope = "string-interpolation", pop = true }]
+
+[contexts.attributes]
+before = [
+  { match = '(@{directive})\s*(=)\s*(")', captures = { 1 = "keyword-control", 2 = "operator", 3 = "string" }, push = ["code-in-double", "typescript:"] },
+  { match = '(@{directive})\s*(=)\s*(\x27)', captures = { 1 = "keyword-control", 2 = "operator", 3 = "string" }, push = ["code-in-single", "typescript:"] },
+  { match = '@{directive}', scope = "keyword-control" },
+]

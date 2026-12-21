@@ -1,0 +1,24 @@
+[package]
+name = "notebrace-search"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Fuzzy matching, find and replace, the project file index and find in files"
+
+[lints]
+workspace = true
+
+[dependencies]
+fancy-regex.workspace = true
+regex.workspace = true
+regex-automata.workspace = true
+ignore.workspace = true
+encoding_rs.workspace = true
+chardetng.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+

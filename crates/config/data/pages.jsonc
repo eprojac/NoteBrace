@@ -1,0 +1,396 @@
+// The pages of the settings window: every setting once, with the words it is shown and found by.
+//
+// page:  id, title, detail, groups
+//        sample    shows a piece of text on top that the settings act on
+// group: title (may be empty), rows
+// row:   setting   name in settings.jsonc, or else
+//        run       a command, behind a button called `button`
+//        title     what it is, short
+//        detail    one sentence in plain words; it is read, and searched by its meaning
+//        words     other words people use for it; only searched
+//        choices   for settings with a few values: [value, what to call it]
+//        step, unit, scale   for numbers: what one click adds, what is shown behind the number,
+//                  and what the number shown is multiplied with in the settings file
+//        look      a special control: theme, schemes, font, caret, encoding, dictionary, languages, types,
+//                  commands, keys
+//        needs     another setting that has to be on for this one to do anything, or name=value
+//        only      "window menu" for what a Mac does not have
+[
+  {
+    "id": "look", "sample": true, "title": "Appearance", "detail": "Colours and the size of everything around the text.",
+    "groups": [
+      {"title": "Colours", "rows": [
+        {"setting": "theme", "title": "Colour mode", "detail": "Light, dark, or the same as your system. You can also name one theme to always use.", "look": "theme",
+          "words": "theme, dark mode, light mode, eyes hurt at night, too bright, glare, day, black or white background, bright, colour scheme, appearance, follow the system, palette"},
+        {"setting": "theme_light", "title": "Theme for light mode", "detail": "The colours used when everything is light.", "look": "schemes",
+          "words": "day theme, bright colours, white background, light colour scheme, syntax highlighting, palette"},
+        {"setting": "theme_dark", "title": "Theme for dark mode", "detail": "The colours used when everything is dark.", "look": "schemes",
+          "words": "night theme, black background, dark colour scheme, syntax colours, syntax highlighting, palette"}
+      ]},
+      {"title": "Size and motion", "rows": [
+        {"setting": "interface_scale", "title": "Size of the window's parts", "detail": "Makes menus, tabs, the side bar and buttons larger or smaller. The text you write has a size of its own.", "step": 10, "unit": "%", "scale": 0.01,
+          "words": "zoom, interface, whole interface bigger, menus too small, high resolution screen, scale, buttons"},
+        {"setting": "smooth_motion", "title": "Smooth motion", "detail": "Scrolling and panels glide. Turn it off and everything changes at once.",
+          "words": "animation, animations, effects, fade, transitions, motion sickness, slow computer"},
+        {"setting": "dim_other_groups", "title": "Dim the panes you are not using", "detail": "With the window split, only the pane you type in keeps its full colours.",
+          "words": "split view, inactive, grey out, which pane is active, focus, faded"}
+      ]}
+    ]
+  },
+  {
+    "id": "text", "sample": true, "title": "Text and Caret", "detail": "The letters you read and the caret you type with.",
+    "groups": [
+      {"title": "Letters", "rows": [
+        {"setting": "text_font", "title": "Font", "detail": "The typeface of the text. Empty means JetBrains Mono, which comes with the editor.", "look": "font",
+          "words": "typeface, font family, monospace, Courier, Menlo, Consolas, lettering, letters"},
+        {"setting": "text_size", "title": "Text size", "detail": "How large the letters are.", "step": 1, "unit": "pt",
+          "words": "font size, bigger text, larger letters, smaller, too small to read, zoom in, eyesight"},
+        {"setting": "ligatures", "title": "Joined signs", "detail": "Draws pairs such as -> or != as one sign, if the font can.",
+          "words": "ligatures, arrows, combine characters, merged symbols, not equal sign"},
+        {"setting": "space_above_lines", "title": "Space above lines", "detail": "Extra room over each line.", "step": 1, "unit": "pt",
+          "words": "line height, line spacing, gap, padding, dense, rows too close together, top"},
+        {"setting": "space_below_lines", "title": "Space below lines", "detail": "Extra room under each line.", "step": 1, "unit": "pt",
+          "words": "line height, line spacing, gap, padding, dense, rows too close together, bottom"},
+        {"setting": "text_margin", "title": "Space beside the text", "detail": "Empty room at the left and right edge of the text.", "step": 2, "unit": "pt",
+          "words": "margin, padding, border, text touches the edge, sides, inset, distance from the edge"}
+      ]},
+      {"title": "Caret", "rows": [
+        {"setting": "caret_motion", "title": "How the caret moves", "detail": "The caret can fade, blink, pulse, or simply stay on.", "look": "caret",
+          "choices": [["fade", "Fade"], ["blink", "Blink"], ["pulse", "Pulse"], ["steady", "Steady"]],
+          "words": "cursor, blinking cursor, flashing, stop blinking, cursor style, flicker"},
+        {"setting": "caret_thick", "title": "Thick caret", "detail": "A wider line that is easier to find.",
+          "words": "cursor width, wide cursor, thicker cursor, cursor hard to see, lose the cursor, insertion point too thin, vertical bar"},
+        {"setting": "caret_block", "title": "Caret as wide as a letter", "detail": "A block that covers the letter, as in a terminal.",
+          "words": "block cursor, box cursor, rectangle cursor, terminal cursor"},
+        {"setting": "tint_caret_line", "title": "Tint the caret's line", "detail": "Gives the line you are on a soft background.",
+          "words": "highlight current line, active line, row background, where am I, shade the row, cursorline, cursor row"}
+      ]},
+      {"title": "Reading help", "rows": [
+        {"setting": "mark_brackets", "title": "Mark matching brackets", "detail": "Shows the partner of the bracket next to the caret.",
+          "words": "highlight brackets, parentheses, braces, pair, where does this bracket close"},
+        {"setting": "mark_tags", "title": "Mark matching tags", "detail": "Shows the partner of the HTML or XML tag around the caret.",
+          "words": "highlight html tags, opening and closing tag, xml, pair of tags"},
+        {"setting": "mark_same_text", "title": "Mark the same text elsewhere", "detail": "Select a word, and every other place with it lights up.",
+          "words": "highlight occurrences, same word, selection highlight, other copies of the selected word, repeated words"},
+        {"setting": "visible_blanks", "title": "Show spaces and tabs", "detail": "Draws blanks as small marks.",
+          "choices": [["never", "Never"], ["selected", "In selected text"], ["always", "Always"]],
+          "words": "whitespace, white space, invisible characters, dots for spaces, hidden characters"}
+      ]}
+    ]
+  },
+  {
+    "id": "edges", "sample": true, "title": "Gutter and Guides", "detail": "Line numbers, arrows, thin lines and the small picture of the file.",
+    "groups": [
+      {"title": "Left of the text", "rows": [
+        {"setting": "show_gutter", "title": "Gutter", "detail": "The strip left of the text with line numbers, marks of changes, bookmarks and arrows.",
+          "words": "left column, strip beside the text, hide everything on the left, margin column"},
+        {"setting": "line_numbers", "title": "Line numbers", "detail": "Counts the lines at their left.", "needs": "show_gutter",
+          "words": "numbers on the left, number the rows, hide line numbers"},
+        {"setting": "count_from_caret", "title": "Count from the caret", "detail": "Each line shows how far it is from the one you are on.", "needs": "line_numbers",
+          "words": "relative line numbers, distance from current line, lines up and down, rows from the cursor, relativenumber"},
+        {"setting": "strong_caret_number", "title": "Strong number for the caret's line", "detail": "The number of the line you are on stands out.", "needs": "line_numbers",
+          "words": "highlight current line number, bold number, active line number, cursor line number"},
+        {"setting": "fold_arrows", "title": "Fold arrows", "detail": "Small arrows that fold a block of text away.", "needs": "show_gutter",
+          "words": "folding, collapse code, hide a function, triangles, expand, code folding buttons"},
+        {"setting": "fold_arrows_on_hover", "title": "Arrows only under the pointer", "detail": "Fold arrows appear when the pointer comes near.", "needs": "fold_arrows",
+          "words": "hide fold arrows, arrows vanish, fade fold buttons, always show arrows"}
+      ]},
+      {"title": "In the text", "rows": [
+        {"setting": "column_guides", "title": "Column guides", "detail": "Thin upright lines at columns of your choice, such as 80 and 120.",
+          "words": "ruler, vertical line, 80 characters, print margin, line length limit, right margin, colorcolumn, vertical guide"},
+        {"setting": "indent_lines", "title": "Indent lines", "detail": "Thin lines that show which block a line belongs to.",
+          "choices": [["every", "Every level"], ["current", "The caret's level stronger"]],
+          "words": "indentation guides, vertical lines in blocks, nesting, levels"},
+        {"setting": "scroll_beyond_end", "title": "Scroll past the last line", "detail": "The end of the text can move up to the top of the window.",
+          "words": "overscroll, empty space after the end, scroll beyond the end, blank area at the bottom"},
+        {"setting": "wheel_speed", "title": "Wheel speed", "detail": "How far one turn of the mouse wheel scrolls.", "step": 0.25, "unit": "x",
+          "words": "scroll speed, mouse wheel, trackpad, scrolls too fast, scrolls too slowly"}
+      ]},
+      {"title": "Minimap", "rows": [
+        {"setting": "minimap", "title": "Minimap", "detail": "A small picture of the whole file at the right edge. Click it to go there.",
+          "words": "overview, tiny preview of the file, code map, thumbnail on the right, remove the mini picture, zoomed out code"},
+        {"setting": "minimap_width", "title": "Width of the minimap", "detail": "How much room the small picture takes.", "step": 10, "unit": "pt", "needs": "minimap",
+          "words": "overview size, narrower, wider, thumbnail width"},
+        {"setting": "minimap_outline", "title": "Outline the visible part", "detail": "A line around the part of the minimap that is on screen.", "needs": "minimap",
+          "words": "border in the overview, box, frame, viewport in minimap"}
+      ]}
+    ]
+  },
+  {
+    "id": "secrets", "sample": true, "title": "Secrets and Long Values", "detail": "What shows as stars or in a shorter form. Your files stay as they are.",
+    "groups": [
+      {"title": "While others watch", "rows": [
+        {"setting": "hide_secrets", "title": "Hide secrets", "detail": "Shows passwords, keys, tokens and all of .env files as stars. It cannot find every secret: look before you share.",
+          "words": "streaming, streamer mode, screen sharing, blur passwords, mask api keys, presentation, recording, tokens, credentials, dotenv, censor, star out, conceal private values, live stream"}
+      ]},
+      {"title": "Long values", "rows": [
+        {"setting": "shorten_long_values", "title": "Shorten long values", "detail": "Leaves out the middle of very long words and numbers, such as 0x60806040\u2026. Click the dots to see all of it. Copying takes all.",
+          "words": "truncate, ellipsis, hex, hexadecimal, 0x, blockchain, ethereum, bytecode, calldata, signature, hash, base64, long words, collapse long strings, abbreviate"},
+        {"setting": "shorten_from", "title": "Shorten from", "detail": "Words with at least this many characters are shortened.", "step": 10, "unit": "characters", "needs": "shorten_long_values",
+          "words": "maximum word length, how long before it is cut, truncate limit, threshold"}
+      ]}
+    ]
+  },
+  {
+    "id": "typing", "title": "Typing", "detail": "What the editor does for you while you write.",
+    "groups": [
+      {"title": "Helping hands", "rows": [
+        {"setting": "close_brackets", "title": "Close brackets and quotes", "detail": "Typing an opening bracket or quote adds the closing one.",
+          "words": "auto close, automatic brackets, second bracket appears, extra quote, pairs, parentheses, autopairs"},
+        {"setting": "close_tags", "title": "Finish closing tags", "detail": "In HTML and XML, typing </ writes the rest of the tag.",
+          "words": "auto close html tags, end tag, complete tag, closing div"},
+        {"setting": "beautify_data", "title": "Data that comes on one line", "detail": "JSON and what looks like it can be laid out over many lines when you open or paste it.",
+          "choices": [["offer", "Ask"], ["always", "Always"], ["never", "Never"]],
+          "words": "beautify json, format json, pretty print, minified, one long line, reformat, python dict, format code, code formatter, auto format"},
+        {"setting": "drag_selection", "title": "Drag text with the mouse", "detail": "Selected text can be pulled to another place.",
+          "words": "drag and drop, move text with the mouse, text moves by accident"},
+        {"setting": "copy_whole_line", "title": "Copy the line when nothing is selected", "detail": "Copy and cut then take the whole line the caret is on.",
+          "words": "copy without selection, cut line, copy empty selection, copy current line, copy without highlighting, clipboard gets a whole row"},
+        {"setting": "word_breaks", "title": "Characters that end a word", "detail": "Double-clicking and moving word by word stop at these.",
+          "words": "word separators, double click selects too much, hyphen, underscore, jump by words"}
+      ]},
+      {"title": "Suggestions", "rows": [
+        {"setting": "suggestions", "title": "Suggest while typing", "detail": "Offers ways to finish the word you are writing.",
+          "words": "autocomplete, completion, popup while typing, finish words, code completion, word list, code hints, stop the popup"},
+        {"setting": "suggestion_delay", "title": "Wait before suggesting", "detail": "How long the list waits after a key.", "step": 20, "unit": "ms", "needs": "suggestions",
+          "words": "autocomplete delay, popup too fast, popup too slow, milliseconds, latency"},
+        {"setting": "suggestion_order", "title": "Order of the suggestions", "detail": "Whether the list sorts itself again while you type on.", "needs": "suggestions",
+          "choices": [["best_first", "Best first, always"], ["settled", "Calm"], ["fixed", "Never moves"]],
+          "words": "autocomplete order, list jumps around, sorting of completions, keep order"},
+        {"setting": "tab_takes_suggestion", "title": "Tab takes a suggestion", "detail": "The Tab key writes the marked entry.", "needs": "suggestions",
+          "words": "accept completion with tab, tab key, confirm suggestion"},
+        {"setting": "enter_takes_suggestion", "title": "Enter takes a suggestion", "detail": "The Enter key writes the marked entry.", "needs": "suggestions",
+          "words": "accept completion with return, enter inserts the wrong word, new line instead"},
+        {"setting": "suggestion_file_limit", "title": "No suggestions in files above", "detail": "In larger files the list opens only when you ask for it.", "step": 1, "unit": "MB", "scale": 1000000, "needs": "suggestions",
+          "words": "autocomplete in big files, large file size limit, slow completion"},
+        {"setting": "tab_expands_snippets", "title": "Tab writes snippets", "detail": "Type a short word such as for, press Tab, and get the whole block.",
+          "words": "snippet, abbreviations, templates, expand shortcut, boilerplate"}
+      ]}
+    ]
+  },
+  {
+    "id": "keys", "title": "Keys", "detail": "Which keys do what.",
+    "groups": [
+      {"title": "", "rows": [
+        {"setting": "key_scheme", "title": "Key scheme", "detail": "Keys you already know from another editor. Your own bindings come on top of them.", "look": "keys",
+          "choices": [["notebrace", "NoteBrace"], ["vscode", "VS Code"], ["sublime", "Sublime Text"], ["vim", "Vim"]],
+          "words": "keyboard shortcuts, keys from my old editor, keymap, vscode, visual studio code keybindings, sublime, vim, vi mode, modal editing, normal mode, hotkeys I am used to"},
+        {"run": "settings.keys", "button": "Open", "title": "Your own keys", "detail": "Give any command a key, or another one. The keys of the scheme stand beside your own.",
+          "words": "change a shortcut, remap a key, custom key bindings, hotkeys, key file"},
+        {"run": "app.keyList", "button": "Show", "title": "List of all keys", "detail": "The keys of the chosen scheme on one page.",
+          "words": "cheat sheet, keyboard reference, overview of shortcuts, which key does what, learn the keys"}
+      ]},
+      {"title": "Vim", "rows": [
+        {"setting": "vim_ctrl_keys", "title": "Ctrl keys as in Vim", "detail": "Ctrl+V selects a block and Ctrl+D scrolls. Off: Ctrl+C copies and Ctrl+V pastes.", "needs": "key_scheme=vim",
+          "words": "control keys in normal mode, ctrl+c copies, ctrl+v pastes, visual block, ctrl+w, ctrl+r, conflicts with shortcuts"},
+        {"setting": "vim_clipboard", "title": "Yank to the system clipboard", "detail": "What is yanked or deleted can be pasted in other programs, and p puts what was copied there.", "needs": "key_scheme=vim",
+          "words": "clipboard=unnamedplus, unnamed, share registers, copy from vim, paste into vim, plus register"},
+        {"setting": "vim_leave_insert", "title": "Letters that leave insert mode", "detail": "Typed one after the other they do what Esc does, such as jk. Empty for none.", "needs": "key_scheme=vim",
+          "words": "jk, jj, escape with letters, inoremap jk esc, leave insert mode without esc"}
+      ]}
+    ]
+  },
+  {
+    "id": "indent", "sample": true, "title": "Indentation and Wrapping", "detail": "Tabs, spaces, and what happens to long lines.",
+    "groups": [
+      {"title": "Indentation", "rows": [
+        {"setting": "indent_width", "title": "Indent width", "detail": "How many columns one level takes.", "step": 1, "unit": "",
+          "words": "tab size, tab width, two spaces, four spaces, how wide is a tab, shiftwidth, 2 or 4 spaces"},
+        {"setting": "indent_with_spaces", "title": "Indent with spaces", "detail": "The Tab key writes spaces instead of a tab.",
+          "words": "tabs or spaces, soft tabs, convert tabs, insert spaces, tab character, expandtab, spaces for tab"},
+        {"setting": "indent_from_file", "title": "Take it from the file", "detail": "An opened file says by itself whether it uses tabs or spaces, and how many.",
+          "words": "detect indentation, guess tabs or spaces, automatic indentation style, keep the style of the file, wrong indentation in a file, ignores my indent width"},
+        {"setting": "indent_new_lines", "title": "Indent new lines", "detail": "A new line starts as deep as the one above it.",
+          "words": "auto indent, enter keeps the indentation, start of the new line, newline starts at the left edge, carry the indentation over"},
+        {"setting": "indent_after_brackets", "title": "Go deeper after a bracket", "detail": "A line after an opening bracket starts one level deeper, and the closing bracket comes back.",
+          "words": "smart indent, indent inside braces, block indentation"},
+        {"setting": "clear_unused_indent", "title": "Clear indentation you did not use", "detail": "Blanks the editor added go away when the line stays empty.",
+          "words": "trailing spaces on empty lines, leftover spaces, automatic white space"},
+        {"setting": "shift_tab_outdents", "title": "Shift+Tab goes back a level", "detail": "Takes one level of indentation away.",
+          "words": "unindent, outdent, reverse tab, move text left"}
+      ]},
+      {"title": "Long lines", "rows": [
+        {"setting": "wrap_lines", "title": "Wrap long lines", "detail": "Long lines go on below instead of running out of the window.",
+          "choices": [[true, "On"], ["auto", "In prose only"], [false, "Off"]],
+          "words": "word wrap, line break, sideways scrolling, horizontal scroll bar, text runs off the screen, soft wrap"},
+        {"setting": "wrap_column", "title": "Wrap at column", "detail": "Where a long line is wrapped. 0 is the edge of the window.", "step": 10, "unit": "",
+          "words": "wrap width, maximum line length, 80 characters, narrow text, textwidth, wrap at a fixed width"},
+        {"setting": "wrap_keeps_indent", "title": "Keep the depth when wrapping", "detail": "The wrapped part starts as deep as the line itself.",
+          "words": "indent wrapped lines, hanging indent, continuation lines, breakindent"}
+      ]}
+    ]
+  },
+  {
+    "id": "spelling", "title": "Spelling", "detail": "Checking the words you write.",
+    "groups": [
+      {"title": "", "rows": [
+        {"setting": "check_spelling", "title": "Check spelling", "detail": "Underlines words that are not in the dictionary.",
+          "words": "spell check, typos, red underline, spelling mistakes, misspelled words, proofreading"},
+        {"setting": "spelling_language", "title": "Language of the dictionary", "detail": "English is built in. Other dictionaries go into the folder Dictionaries beside your settings.", "look": "dictionary", "needs": "check_spelling",
+          "words": "British English, American English, dictionary, spelling language, German words"},
+        {"setting": "spelling_additions", "title": "Words you added", "detail": "Counted as correct from now on.", "needs": "check_spelling",
+          "words": "custom dictionary, my own words, names, add word, learn spelling"},
+        {"setting": "spelling_passes", "title": "Words to pass over", "detail": "Not checked, and not offered as corrections.", "needs": "check_spelling",
+          "words": "ignore words, skip words, ignored spelling, stop flagging project names, do not mark as misspelled"}
+      ]}
+    ]
+  },
+  {
+    "id": "files", "title": "Files and Saving", "detail": "How files are opened, kept and written.",
+    "groups": [
+      {"title": "Between two starts", "rows": [
+        {"setting": "reopen_last_files", "title": "Open the last files again", "detail": "The next start shows what was open when you quit.",
+          "words": "restore session, remember tabs, start with an empty window, previous files"},
+        {"setting": "keep_unsaved_text", "title": "Keep unsaved text", "detail": "What you did not save is there again next time. Quitting asks only about changed files above 64 MB.",
+          "words": "lost work, unsaved changes, quit without saving, recover, do not ask to save, crash"}
+      ]},
+      {"title": "Saving", "rows": [
+        {"setting": "save_when_leaving", "title": "Save when you leave a file", "detail": "Going to another tab or program saves the file.",
+          "words": "auto save, autosave, save automatically, save on focus change"},
+        {"setting": "trim_lines_on_save", "title": "Trim the ends of lines", "detail": "Takes spaces and tabs at line ends away when you save.",
+          "choices": [["never", "Never"], ["except_caret", "Except at the caret"], ["always", "Always"]],
+          "words": "trailing whitespace, remove spaces at the end of lines, clean up on save"},
+        {"setting": "end_with_newline_on_save", "title": "End files with a line break", "detail": "Adds one when you save a file that has none.",
+          "words": "final newline, newline at end of file, last line empty, no newline warning in git, missing end of line"},
+        {"setting": "new_file_line_ending", "title": "Line breaks of new files", "detail": "Windows writes them differently from Mac and Linux.",
+          "choices": [["system", "As this system"], ["unix", "LF"], ["windows", "CRLF"]],
+          "words": "line endings, CRLF, LF, carriage return, Windows or Unix newline"}
+      ]},
+      {"title": "Opening", "rows": [
+        {"setting": "follow_changes_on_disk", "title": "Follow changes by other programs", "detail": "A file changed elsewhere loads again, unless you have unsaved changes in it.",
+          "words": "reload file, file changed on disk, refresh, external changes, update automatically, autoread, refresh from disk"},
+        {"setting": "new_file_encoding", "title": "Encoding of new files", "detail": "UTF-8 is right for nearly everything.", "look": "encoding",
+          "words": "character set, utf-8, unicode, save with accents, default file encoding"},
+        {"setting": "older_file_encoding", "title": "Encoding of older files", "detail": "Tried for files that are not UTF-8.", "look": "encoding",
+          "words": "strange characters, broken accents, garbled text, latin1, windows 1252, character set, question marks instead of letters"},
+        {"setting": "large_file_limit", "title": "A file is large from", "detail": "Larger files open as plain text, without colours and other costly help, so that they stay quick.", "step": 8, "unit": "MB", "scale": 1048576,
+          "words": "big files, slow with huge files, size limit, performance, no colours in a big file"},
+        {"setting": "language_by_ending", "title": "Language by file ending", "detail": "Says which language files with an ending are written in, such as tpl = html.", "look": "languages",
+          "words": "syntax for extension, wrong colours for a file type, file extension, treat as, associate extension with language, map suffix to language, highlighting mode"}
+      ]}
+    ]
+  },
+  {
+    "id": "types", "title": "File Types", "detail": "Which files open in NoteBrace when you double-click them.",
+    "groups": [
+      {"title": "Endings of your own", "rows": [
+        {"setting": "own_file_types", "title": "Other files", "detail": "Type the ending of a file name, and NoteBrace opens such files from then on.", "look": "types",
+          "words": "default app, default editor, open with, associate, association, double click, file extension, custom extension"}
+      ]}
+    ]
+  },
+  {
+    "id": "project", "title": "Project and Search", "detail": "Which files belong to your work, and how you find things in them.",
+    "groups": [
+      {"title": "Finding", "rows": [
+        {"setting": "find_starts_with_selection", "title": "Find starts with the selected text", "detail": "Opening the find panel looks for what you have selected.",
+          "words": "search box filled in, search for selection, find selected word, prefill search, search with the highlighted word"},
+        {"setting": "find_inside_selected_lines", "title": "Find inside selected lines", "detail": "With several lines selected, the find panel looks only there.",
+          "words": "search in selection, replace in selection only, limit search"}
+      ]},
+      {"title": "Files of the project", "rows": [
+        {"setting": "hidden_files", "title": "Hidden files", "detail": "Left out of the side bar, the list of files and the search.",
+          "words": "exclude files, hide file types, ignore files, patterns, do not show"},
+        {"setting": "hidden_folders", "title": "Hidden folders", "detail": "Left out of the side bar, the list of files and the search.",
+          "words": "exclude folders, node_modules, hide directory, ignore folder, build output"},
+        {"setting": "unsearched_files", "title": "Files that are not searched", "detail": "Shown in the side bar, but left out of the list of files and the search.",
+          "words": "skip pictures in search, binary files, exclude from search, pdf, images, keep images out of the file list"},
+        {"setting": "use_gitignore", "title": "Leave out what Git ignores", "detail": "Also hides what the project's .gitignore files name.",
+          "words": "gitignore, ignored files, respect gitignore, hide ignored"},
+        {"setting": "index_project", "title": "Read the project in the background", "detail": "So that functions and classes can be found in all of its files.",
+          "words": "indexing, symbols, find definitions, uses processor, battery, background work, go to definition, tags, symbols of the workspace"}
+      ]}
+    ]
+  },
+  {
+    "id": "window", "title": "Window", "detail": "Side bar, tabs and the bar at the bottom.",
+    "groups": [
+      {"title": "Side bar", "rows": [
+        {"setting": "side_bar", "title": "Side bar", "detail": "The open files and the folders of the project, at the left.",
+          "words": "file tree, folder list, explorer, navigation, hide the files on the left, sidebar"},
+        {"setting": "side_bar_width", "title": "Width of the side bar", "detail": "You can also drag its edge.", "step": 10, "unit": "pt", "needs": "side_bar",
+          "words": "file tree width, wider folder list, narrow sidebar, file names cut off in the side bar"},
+        {"setting": "click_previews_file", "title": "One click only previews", "detail": "A single click in the side bar shows a file without keeping a tab for it. Double-click to keep it.", "needs": "side_bar",
+          "words": "preview tab, single click opens file, temporary tab, tab gets replaced"}
+      ]},
+      {"title": "Tabs", "rows": [
+        {"setting": "tab_bar", "title": "Tabs", "detail": "The row of open files above the text.",
+          "words": "show tabs, hide tabs, tab strip, open files at the top"},
+        {"setting": "tab_close_buttons", "title": "Close buttons on tabs", "detail": "A small cross on each tab.", "needs": "tab_bar",
+          "words": "x on tabs, close by accident, cross, remove close button"},
+        {"setting": "tab_width", "title": "Width of a tab", "detail": "While there is room for all of them.", "step": 10, "unit": "pt", "needs": "tab_bar",
+          "words": "file names cut off in tabs, wider tabs, narrower tabs, tab size at the top"},
+        {"setting": "tint_unsaved_tabs", "title": "Colour tabs with unsaved changes", "detail": "The name of a changed file gets a colour.", "needs": "tab_bar",
+          "words": "modified files, unsaved tabs, which files are not saved, highlight changed tabs, dirty tab"},
+        {"setting": "last_tab_closes_window", "title": "The last tab closes the window", "detail": "Otherwise an empty window stays.",
+          "words": "close window when empty, quit after the last file, empty window stays open, keep the app open without tabs, close the last file"}
+      ]},
+      {"title": "Bars", "rows": [
+        {"setting": "menu_bar", "title": "Menu bar", "detail": "The menus at the top of the window.", "only": "window menu",
+          "words": "file edit view menus, hide the menu, menus at the top"},
+        {"setting": "status_bar", "title": "Status bar", "detail": "The line at the bottom with the caret's place, messages and more.",
+          "words": "bottom bar, footer, information line, hide the bottom line"},
+        {"setting": "status_position", "title": "Line and column", "detail": "Where the caret is, in the status bar.", "needs": "status_bar",
+          "words": "caret position, which line am I on, cursor position, column number, footer"},
+        {"setting": "status_indent", "title": "Tabs or spaces", "detail": "How the file is indented, in the status bar.", "needs": "status_bar",
+          "words": "show tab size, indentation at the bottom, footer, spaces label"},
+        {"setting": "status_language", "title": "Language of the file", "detail": "Such as Rust or Markdown, in the status bar.", "needs": "status_bar",
+          "words": "show syntax name, file type at the bottom, programming language, footer"},
+        {"setting": "status_encoding", "title": "Encoding of the file", "detail": "Such as UTF-8, in the status bar.", "needs": "status_bar",
+          "words": "show character set, utf-8 at the bottom, footer"},
+        {"setting": "status_line_ending", "title": "Line breaks of the file", "detail": "Such as LF or CRLF, in the status bar.", "needs": "status_bar",
+          "words": "show line ending, CRLF at the bottom, Windows or Unix format, end of line type in the footer"}
+      ]}
+    ]
+  },
+  {
+    "id": "code", "title": "Git and Builds", "detail": "Changes since the last commit, and running your project.",
+    "groups": [
+      {"title": "Git", "rows": [
+        {"setting": "git_colors", "title": "Colour changed files", "detail": "New, changed and conflicting files get a colour in the side bar.",
+          "words": "git status, modified files in the tree, version control, branch"},
+        {"setting": "change_marks", "title": "Mark changed lines", "detail": "Small marks beside lines that differ from the last commit.",
+          "words": "git diff, what did I change, coloured bars beside lines, added and deleted lines, version control"}
+      ]},
+      {"title": "Definitions", "rows": [
+        {"setting": "hover_shows_definitions", "title": "Show definitions under the pointer", "detail": "Rest the pointer on a name to see where it is defined.",
+          "words": "popup on hover, tooltip, mouse over a function, where does this come from"},
+        {"setting": "language_servers", "title": "Start language servers", "detail": "They find definitions and implementations, and may run code of the project. A project cannot start one.",
+          "choices": [["when_asked", "When I ask"], ["with_project", "With the project"], ["off", "Never"]],
+          "words": "LSP, language server protocol, go to definition, go to implementation, code intelligence, rust-analyzer, clangd, pyright, gopls"},
+        {"setting": "language_server_commands", "title": "Your own language servers", "detail": "Used instead of the usual one. Write the language, an equals sign and the command.", "look": "commands",
+          "words": "LSP command, path of a language server, custom server, server arguments, rust-analyzer path, clangd path"}
+      ]},
+      {"title": "Builds", "rows": [
+        {"setting": "build_saves_first", "title": "Save before a build", "detail": "So that the build sees what you just wrote.",
+          "choices": [["none", "Nothing"], ["file", "This file"], ["all", "All files"]],
+          "words": "save before compiling, run uses old code, save all on run"},
+        {"setting": "build_opens_panel", "title": "Open the output when a build starts", "detail": "Shows what the build prints.",
+          "words": "compiler output, terminal panel, results of running, bottom panel pops up"},
+        {"setting": "errors_beside_lines", "title": "Show errors beside their lines", "detail": "The messages of a build stand where the mistake is.",
+          "words": "inline errors, compiler errors in the text, warnings, error messages between lines"}
+      ]}
+    ]
+  },
+  {
+    "id": "own", "title": "Own Files", "detail": "Everything you can change is kept in plain files. These open them.",
+    "groups": [
+      {"title": "Settings as files", "rows": [
+        {"run": "settings.text", "button": "Open", "title": "All settings as text", "detail": "The defaults on the left, your own file on the right.",
+          "words": "settings.json, edit settings by hand, configuration file, json, copy my settings to another computer, dotfiles"},
+        {"run": "settings.language", "button": "Open", "title": "Settings for one language", "detail": "For the language of the file in front: its own indentation, for example.",
+          "words": "per language settings, only for python, language specific, different tabs for makefiles"},
+        {"run": "settings.folder", "button": "Show", "title": "Folder with your files", "detail": "Themes, snippets, builds, dictionaries and everything above, to copy or to back up.",
+          "words": "config folder, backup, where are settings stored, sync settings, data directory"}
+      ]},
+      {"title": "Your own additions", "rows": [
+        {"run": "tools.newSnippet", "button": "New", "title": "Snippets", "detail": "Text you write often, put in with a few letters and Tab.",
+          "words": "templates, boilerplate, text expansion, abbreviations, macros for text"},
+        {"run": "tools.newBuild", "button": "New", "title": "Builds", "detail": "How your project is compiled, run or tested.",
+          "words": "build system, compile command, run command, task runner, make, test command"},
+        {"run": "settings.palette", "button": "Open", "title": "Entries in the list of commands", "detail": "Your own names for commands you use often.",
+          "words": "command palette, custom commands, aliases, rename a command"}
+      ]}
+    ]
+  }
+]

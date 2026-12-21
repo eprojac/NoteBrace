@@ -1,0 +1,35 @@
+{
+  "language": "csharp",
+  "snippets": [
+    {
+      "trigger": "cls",
+      "label": "Class",
+      "body": "public class ${1:${TM_FILENAME_BASE:Name}}\n{\n\t${2}\n}"
+    },
+    {
+      "trigger": "prop",
+      "label": "Property",
+      "body": "public ${1:string} ${2:Name} { get; ${3|set,init,private set|}; }"
+    },
+    {
+      "trigger": "rec",
+      "label": "Record",
+      "body": "public record ${1:Name}(${2:string Title});"
+    },
+    {
+      "trigger": "fore",
+      "label": "Loop over a collection",
+      "body": "foreach (var ${1:item} in ${2:items})\n{\n\t${3:$TM_SELECTED_TEXT}\n}"
+    },
+    {
+      "trigger": "try",
+      "label": "Try and catch",
+      "body": "try\n{\n\t${1:$TM_SELECTED_TEXT}\n}\ncatch (${2:Exception} ${3:error})\n{\n\t${4:throw;}\n}"
+    },
+    {
+      "trigger": "test",
+      "label": "Test method",
+      "body": "[Fact]\npublic void ${1:DoesSomething}()\n{\n\tAssert.Equal(${2:expected}, ${3:actual});\n}"
+    }
+  ]
+}

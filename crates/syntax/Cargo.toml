@@ -1,0 +1,20 @@
+[package]
+name = "notebrace-syntax"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Syntax highlighting: the line lexer, the language definitions and symbol extraction"
+
+[lints]
+workspace = true
+
+[dependencies]
+regex.workspace = true
+regex-automata.workspace = true
+serde.workspace = true
+toml.workspace = true
+log.workspace = true
+
+

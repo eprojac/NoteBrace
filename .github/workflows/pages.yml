@@ -1,0 +1,55 @@
+# Builds the manual in site/ and puts it on GitHub Pages. A pull request only builds it, which also checks
+# its links, menu paths, keys and settings against the app.
+#
+# Pages has to be switched on once, with "GitHub Actions" as its source: Settings > Pages of the repository.
+name: Manual
+
+on:
+  push:
+    branches: [main, master]
+    paths: [site/**, crates/config/data/**, crates/meaning/data/**, assets/app-icon/icon.svg, docs/building.md, .github/workflows/pages.yml]
+  pull_request:
+    paths: [site/**, crates/config/data/**, crates/meaning/data/**, assets/app-icon/icon.svg, docs/building.md, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build the manual
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Only the standard library of Python: no packages to install.
+      - name: Pages
+        run: python3 site/make.py _site
+      - if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Put it on GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,78 @@
+name = "Q#"
+aliases = ["qs", "q sharp"]
+extensions = ["qs"]
+line_comment = "//"
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 4 }
+
+#---
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '[A-Za-z_][A-Za-z0-9_]*'
+number = '(?:0[xX][0-9A-Fa-f_]+|0[bB][01_]+|0[oO][0-7_]+|(?:[0-9][0-9_]*(?:\.[0-9][0-9_]*)?|\.[0-9][0-9_]*)(?:[eE][+-]?[0-9_]+)?)L?'
+
+[lists]
+control = "if elif else for while in repeat until fixup within apply return fail"
+storage = "let mutable set use borrow"
+import = "open import export"
+modifier = "internal body adjoint controlled intrinsic auto distribute invert self is"
+operator = "not and or new w Adjoint Controlled as"
+constant = "true false Zero One PauliI PauliX PauliY PauliZ Adj Ctl"
+builtin = "Int BigInt Double Bool Qubit Pauli Result Range String Unit"
+common = "H X Y Z S T CNOT CCNOT SWAP Rx Ry Rz R1 M MResetZ Measure Reset ResetAll Message Length Microsoft Quantum Intrinsic Canon Math"
+
+[contexts.main]
+rules = [
+  { match = '//', scope = "comment", push = "comment" },
+  { match = '\$"', scope = "string", push = "interpolated" },
+  { match = '"', scope = "string", push = "string" },
+  { match = '@{number}', scope = "number" },
+  { match = '@@{ident}', scope = "attribute" },
+  { match = '\x27@{ident}', scope = "type" },
+  { match = '(namespace)(\s+)([A-Za-z_][A-Za-z0-9_.]*)', captures = { 1 = "storage", 3 = "namespace" }, symbol = { 3 = "module" } },
+  { match = '(operation|function)(\s+)(@{ident})', captures = { 1 = "storage", 3 = "function-def" }, symbol = { 3 = "function" } },
+  { match = '(newtype|struct)(\s+)(@{ident})', captures = { 1 = "storage", 3 = "type-def" }, symbol = { 3 = "type" } },
+  { words = "import", scope = "keyword", push = "import-path" },
+  { words = "control", scope = "keyword-control" },
+  { words = "storage", scope = "storage" },
+  { words = "modifier", scope = "storage-modifier" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "constant", scope = "constant" },
+  { words = "builtin", scope = "type" },
+  { ident = "any", next = "(", scope = "function" },
+  { ident = "type", after = [": ", "-> ", "=> "], scope = "type" },
+  { chars = "{}[]()", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>?~", scope = "operator" },
+  { chars = ".,;:", scope = "punctuation" },
+]
+
+[contexts.import-path]
+eol = "pop"
+rules = [
+  { match = ';', scope = "punctuation", pop = true },
+  { match = '//', scope = "comment", push = "comment" },
+  { ident = "any", scope = "namespace" },
+  { chars = ".,", scope = "punctuation" },
+  { chars = "*", scope = "operator" },
+]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.string]
+scope = "string"
+rules = [{ match = '\\.', scope = "string-escape" }, { match = '"', scope = "string", pop = true }]
+
+[contexts.interpolated]
+scope = "string"
+rules = [
+  { match = '\\.', scope = "string-escape" },
+  { match = '"', scope = "string", pop = true },
+  { match = '\{', scope = "string-interpolation", push = "interpolation" },
+]
+
+[contexts.interpolation]
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { include = "main" }]

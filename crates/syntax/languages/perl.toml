@@ -1,0 +1,192 @@
+name = "Perl"
+aliases = ["perl5", "raku"]
+extensions = ["pl", "pm", "t", "pod", "psgi", "cgi", "plx"]
+file_names = ["cpanfile", "Makefile.PL", "Build.PL"]
+interpreters = ["perl", "plackup"]
+line_comment = "#"
+block_comment = ["=pod", "=cut"]
+brackets = ["{}", "[]", "()"]
+indent = { brackets = true }
+default_indent = { tabs = false, width = 4 }
+
+#---
+symbols = { nesting = "brackets" }
+
+[vars]
+ident = '[A-Za-z_][A-Za-z0-9_]*'
+path = '@{ident}(?:(?:::|\x27)@{ident})*'
+escape = '\\(?:x\{[0-9A-Fa-f]*\}|x[0-9A-Fa-f]{1,2}|[0-7]{1,3}|N\{[^}]*\}|.)'
+open = '[(\[{<]'
+mark = '[|/!^~+:;,.\x27"#%_-]'
+
+[lists]
+control = "if elsif else unless while until for foreach do last next redo return goto continue die eval given when default try catch finally"
+use = "use no require"
+keyword = "print say warn exit defined undef ref bless wantarray sprintf printf"
+storage = "my our local state"
+sub = "sub"
+package = "package"
+operator = "and or not xor eq ne lt gt le ge cmp x"
+language = "__PACKAGE__ __FILE__ __LINE__ __SUB__"
+end = "__END__ __DATA__"
+common = "print printf say open close push pop shift unshift splice keys values each join split map grep sort reverse length substr index sprintf chomp die warn defined exists delete scalar ref bless main"
+
+[contexts.main]
+rules = [
+  { match = '^=[A-Za-z]\w*', scope = "comment", push = "pod" },
+  { match = '^__(?:END|DATA)__\s*$', scope = "comment", push = "data" },
+  { match = '#', scope = "comment", push = "comment" },
+  { include = "strings" },
+  { match = '0[xX][0-9A-Fa-f_]+|0[bB][01_]+|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?|\.[0-9][0-9_]*', scope = "number", value = true },
+  { include = "variables" },
+  { match = '-[a-zA-Z]', after_value = false, followed_by = '\s+[$"\x27]', scope = "keyword-operator" },
+  { words = "sub", scope = "storage", push = "sub-name" },
+  { words = "package", scope = "storage", push = "package-name" },
+  { ident = "any", followed_by = '\s*=>', scope = "property" },
+  { ident = "any", after = "{", followed_by = '\}', scope = "property" },
+  { ident = "any", after = "->", scope = "function", value = true },
+  { words = "use", scope = "keyword", push = "use-name" },
+  { words = "control", scope = "keyword-control" },
+  { words = "storage", scope = "storage" },
+  { words = "operator", scope = "keyword-operator" },
+  { words = "keyword", scope = "keyword" },
+  { words = "language", scope = "variable-language", value = true },
+  { match = '@{ident}(?:::@{ident})+', next = "(", scope = "function", value = true },
+  { match = '@{ident}(?:::@{ident})+(?:::)?', scope = "namespace", value = true },
+  { ident = "constant", scope = "constant", value = true },
+  { ident = "type", scope = "type", value = true },
+  { ident = "any", scope = "function" },
+  { chars = ")]}", scope = "bracket", value = true },
+  { chars = "([{", scope = "bracket" },
+  { chars = "+-*/%&|^!=<>?~\\.", scope = "operator" },
+  { chars = ",;:", scope = "punctuation" },
+]
+
+[contexts.variables]
+rules = [
+  { match = '\$#?\$*(?:@{path}|\^[A-Z]|\{\^?@{ident}\})', scope = "variable", value = true },
+  { match = '\$\$', not_followed_by = '[A-Za-z0-9_{$:]', scope = "variable-language", value = true },
+  { match = '\$#?[{$]', scope = "variable", peek = true },
+  { match = '\$(?:[0-9]+|[&`\x27+!@/\\,;.<>()\[\]0_"|?:^~=%-])', scope = "variable-language", value = true },
+  { match = '@(?:\$*@{path}|_|-|\+)', scope = "variable", value = true },
+  { match = '[%&]\$*(?:@{path}|\+|-)', after_value = false, scope = "variable", value = true },
+  { match = '[$@%&]#?', followed_by = '[{$]', scope = "variable" },
+]
+
+[contexts.comment]
+scope = "comment"
+eol = "close"
+
+[contexts.pod]
+scope = "comment"
+rules = [{ match = '^=cut\b.*', scope = "comment", pop = true }]
+
+[contexts.data]
+scope = "comment"
+
+[contexts.strings]
+rules = [
+  { match = '<<~?\x27([^\x27]+)\x27', after_value = false, scope = "string", push_next_line = "heredoc-raw", carry = "$1", value = true },
+  { match = '<<~?"([^"]+)"', scope = "string", push_next_line = "heredoc", carry = "$1", value = true },
+  { match = '<<~?([A-Z_][A-Z0-9_]*)\b', after = [" ", "(", ",", "="], scope = "string", push_next_line = "heredoc", carry = "$1", value = true },
+  { match = '<<~?(@{ident})', after_value = false, scope = "string", push_next_line = "heredoc", carry = "$1", value = true },
+  { match = '"', scope = "string", push = "double" , carry = '"'},
+  { match = '`', scope = "string", push = "double" , carry = '`'},
+  { match = '\x27', scope = "string", push = "single", carry = '$0' },
+
+  { match = '(?:qq|qx)\s*(@{open})', not_after = ["->", "$", "@", "%", "&"], not_followed_by = '\s*=>', scope = "string", push = "double", carry = "$~1" },
+  { match = '(?:qq|qx)(@{mark})', not_after = ["->", "$", "@", "%", "&"], scope = "string", push = "double", carry = "$1" },
+  { match = '(?:qw|q)\s*(@{open})', not_after = ["->", "$", "@", "%", "&"], scope = "string", push = "single", carry = "$~1" },
+  { match = '(?:qw|q)(@{mark})', not_after = ["->", "$", "@", "%", "&"], scope = "string", push = "single", carry = "$1" },
+  { match = '(?:qr|m)\s*(@{open})', not_after = ["->", "$", "@", "%", "&"], scope = "string-regex", push = "regex", carry = "$~1" },
+  { match = '(?:qr|m)(@{mark})', not_after = ["->", "$", "@", "%", "&"], not_followed_by = '[=>]', scope = "string-regex", push = "regex", carry = "$1" },
+  { match = '(?:s|tr|y)\s*(@{open})', not_after = ["->", "$", "@", "%", "&"], scope = "string-regex", push = "replace-bracket", carry = "$~1" },
+  { match = '(?:s|tr|y)([|/!^~+:#,.%])', not_after = ["->", "$", "@", "%", "&"], not_followed_by = '[=>]', scope = "string-regex", push = "replace", carry = "$1" },
+  { match = '/', after = ["=~ ", "=~", "!~ ", "split "], scope = "string-regex", push = "regex", carry = "/" },
+  { match = '/', after_value = false, followed_by = '(?:[^/\\]|\\.)*/', scope = "string-regex", push = "regex", carry = "/" },
+  { match = '<(?:\$?@{ident}|STDIN)?>', after_value = false, scope = "variable-language", value = true },
+]
+
+[contexts.interpolations]
+rules = [
+  { match = '@{escape}', scope = "string-escape" },
+  { match = '[$@]\{\s*@{ident}\s*\}|\$\$*@{path}(?:->)?(?:\[[^\]\s]*\]|\{[^}\s]*\})*|@@{path}|\$[0-9&]', scope = "string-interpolation" },
+  { match = '[$@]\{', scope = "string-interpolation", push = "interpolation" },
+]
+
+[contexts.interpolation]
+rules = [{ match = '\}', scope = "string-interpolation", pop = true }, { match = '\{', scope = "bracket", push = "block" }, { include = "main" }]
+
+[contexts.block]
+rules = [{ match = '\}', scope = "bracket", pop = true, value = true }, { match = '\{', scope = "bracket", push = "block" }, { include = "main" }]
+
+[contexts.double]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true, value = true }, { closer = "opener", scope = "string", push = "double", carry = "same" }, { include = "interpolations" }]
+
+[contexts.single]
+scope = "string"
+rules = [{ closer = "here", scope = "string", pop = true, value = true }, { closer = "opener", scope = "string", push = "single", carry = "same" }, { match = '\\.', scope = "string-escape" }]
+
+[contexts.regex]
+scope = "string-regex"
+rules = [{ closer = "here", scope = "string-regex", set = "flags" }, { include = "regex-parts" }]
+
+[contexts.regex-parts]
+rules = [
+  { closer = "opener", scope = "string-regex", push = "regex-inside", carry = "same" },
+  { match = '@{escape}', scope = "string-escape" },
+  { match = '\$@{ident}', scope = "string-interpolation" },
+]
+
+[contexts.regex-inside]
+scope = "string-regex"
+rules = [{ closer = "here", scope = "string-regex", pop = true }, { include = "regex-parts" }]
+
+[contexts.replace]
+scope = "string-regex"
+rules = [{ closer = "here", scope = "string-regex", set = "replacement", carry = "same" }, { include = "regex-parts" }]
+
+[contexts.replace-bracket]
+scope = "string-regex"
+rules = [{ closer = "here", scope = "string-regex", set = "replace-next" }, { include = "regex-parts" }]
+
+[contexts.replace-next]
+otherwise = "pop"
+rules = [{ match = '(@{open})', scope = "string", set = "replacement", carry = "$~1" }, { match = '(@{mark})', scope = "string", set = "replacement", carry = "$1" }]
+
+[contexts.replacement]
+scope = "string"
+rules = [{ closer = "here", scope = "string-regex", set = "flags" }, { closer = "opener", scope = "string", push = "double", carry = "same" }, { include = "interpolations" }]
+
+[contexts.flags]
+eol = "pop"
+otherwise = "pop"
+rules = [{ match = '[a-z]+', scope = "string-regex", pop = true, value = true }, { match = '\s', peek = true, pop = true }]
+
+[contexts.heredoc]
+scope = "string"
+rules = [{ closer = "indented-line", scope = "string", pop = true }, { include = "interpolations" }]
+
+[contexts.heredoc-raw]
+scope = "string"
+rules = [{ closer = "indented-line", scope = "string", pop = true }]
+
+[contexts.sub-name]
+otherwise = "pop"
+rules = [{ match = '@{path}', scope = "function-def", symbol = "function", set = "sub-head" }]
+
+[contexts.sub-head]
+otherwise = "pop"
+rules = [{ match = '\(', scope = "bracket", set = "sub-params" }]
+
+[contexts.sub-params]
+rules = [{ match = '\)', scope = "bracket", pop = true }, { match = '[$@%]@{ident}', scope = "variable-parameter" }, { chars = "$@%&*;\\+_", scope = "operator" }, { include = "main" }]
+
+[contexts.use-name]
+otherwise = "pop"
+rules = [{ match = '@{path}', scope = "namespace", pop = true }, { match = 'v?[0-9][0-9._]*', scope = "number", pop = true }]
+
+[contexts.package-name]
+otherwise = "pop"
+rules = [{ match = '@{path}', scope = "namespace", symbol = "module", pop = true }]

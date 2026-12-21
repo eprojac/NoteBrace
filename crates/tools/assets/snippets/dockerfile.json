@@ -1,0 +1,30 @@
+{
+  "language": "dockerfile",
+  "snippets": [
+    {
+      "trigger": "img",
+      "label": "Small image",
+      "body": "FROM ${1:debian:stable-slim}\nWORKDIR ${2:/app}\nCOPY . .\nCMD [\"${3:./run}\"]"
+    },
+    {
+      "trigger": "multi",
+      "label": "Build in one stage, ship another",
+      "body": "FROM ${1:rust:1} AS build\nWORKDIR /src\nCOPY . .\nRUN ${2:cargo build --release}\n\nFROM ${3:debian:stable-slim}\nCOPY --from=build ${4:/src/target/release/app} /usr/local/bin/${5:app}\nCMD [\"$5\"]"
+    },
+    {
+      "trigger": "apt",
+      "label": "Install packages without leftovers",
+      "body": "RUN apt-get update \\\\\n\t&& apt-get install -y --no-install-recommends ${1:ca-certificates} \\\\\n\t&& rm -rf /var/lib/apt/lists/*"
+    },
+    {
+      "trigger": "user",
+      "label": "Run without root rights",
+      "body": "RUN useradd --system --create-home ${1:app}\nUSER $1"
+    },
+    {
+      "trigger": "health",
+      "label": "Health check",
+      "body": "HEALTHCHECK --interval=${1:30s} --timeout=${2:3s} CMD ${3:curl -fsS http://localhost:8080/ || exit 1}"
+    }
+  ]
+}
