@@ -3,7 +3,7 @@
 What is new for people who use NoteBrace, newest version first. Versions are numbered as
 `major.minor.patch`; before 1.0 settings, keys and files may still change from one minor version to the next.
 
-## 0.1.1 (unreleased)
+## 0.1.1, 2026-12-24
 
 - The editor in web pages, compiled to WebAssembly: highlighting, Beautify, the files of a project in the side bar,
   Find in Files, several carets, panes, and the key schemes, those of VS Code, Sublime Text and Vim too. Try it on the first page of the
