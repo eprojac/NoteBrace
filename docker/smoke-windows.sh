@@ -58,7 +58,9 @@ PY
 relaunch() (
   set -e
   local folder=$1 label=$2 work profile note pid turn
-  work=$(mktemp -d)
+  # Use a private fresh directory under the disposable Wine user profile. Outside
+  # it the app correctly requires Windows ACL tools that Wine does not implement.
+  work=$(mktemp -d "$home/NoteBrace-smoke.XXXXXX")
   trap 'rm -rf -- "$work"' EXIT
   profile=$work/profile
   note=$work/relaunch.txt
