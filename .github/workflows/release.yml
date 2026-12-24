@@ -43,6 +43,8 @@ jobs:
     name: Packages for ${{ matrix.system }}
     needs: version
     strategy:
+      # Always finish independent platform packages even if one smoke check fails.
+      fail-fast: false
       matrix:
         system: [linux, windows]
     runs-on: ubuntu-latest
