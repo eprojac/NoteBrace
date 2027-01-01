@@ -40,7 +40,7 @@ winit.workspace = true
 craft-platform = { workspace = true, features = ["appearance"] }
 eframe = { workspace = true, features = ["wayland", "x11"] }
 # The version craft-dialogs uses. "xdg-portal" is its choice too.
-rfd = { version = "0.17.2", default-features = false, features = ["xdg-portal"] }
+rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
 # "wayland-csd-adwaita" draws the title bar where the desktop leaves that to the program, as on GNOME.
 winit = { workspace = true, features = ["wayland", "wayland-dlopen", "wayland-csd-adwaita"] }
 
@@ -48,7 +48,7 @@ winit = { workspace = true, features = ["wayland", "wayland-dlopen", "wayland-cs
 # A message for someone who started the app without a console.
 rfd = { version = "0.17.2", default-features = false }
 # The PATH of the user, for the command.
-windows-registry = "0.6"
+windows-registry = "0.101"
 
 # The icon, the version and the manifest of the program for Windows.
 [build-dependencies]

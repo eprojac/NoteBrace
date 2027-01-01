@@ -30,7 +30,7 @@ objc2-uniform-type-identifiers = { version = "0.3", default-features = false, fe
 
 [target.'cfg(windows)'.dependencies]
 craft-platform.workspace = true
-windows-registry = "0.6"
+windows-registry = "0.101"
 
 # The manifest that the test programs need on Windows.
 [build-dependencies]
